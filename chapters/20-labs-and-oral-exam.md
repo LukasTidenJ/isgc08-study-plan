@@ -105,6 +105,8 @@
 
 ## Oral examination prep
 
+> Drill companion: **[oral-exam-simulator.md](../oral-exam-simulator.md)** — 30 questions with answer skeletons + escalations + weak-answer traps, a rapid-fire bank, a 25-minute mock exam script with examiner rules, and a scoring tracker. The 13 questions below are the *format* rehearsal; the simulator is the *substance* rehearsal. Start it in Round 1 (after Ch. 12–19), re-answer *Your code* questions after Labb 4 inkr. 1 and again after inkr. 2.
+
 **Format**: muntlig examination on Labb 4 (both increments) with **Eclipse** mandatory. Expect: show/run the app; walk through the architecture; trace a click through the layers; change/trace something live; explain design choices; ask pattern theory and trade-offs; ask the VG features.
 
 **What to prepare in Eclipse**

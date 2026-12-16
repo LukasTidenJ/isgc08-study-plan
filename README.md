@@ -96,6 +96,7 @@ Course modules and what they demand from you:
 
 - [`resources.md`](resources.md) — every book chapter, tutorial and link used in the plan, in one place.
 - [`templates/labb-selfreview.md`](templates/labb-selfreview.md) — generic self-review checklist for a UML model / MVC lab submission (use before supervision sessions).
+- [`oral-exam-simulator.md`](oral-exam-simulator.md) — 30 oral-exam questions with answer skeletons, escalations and weak-answer traps, a 25-drill rapid-fire bank, a 25-minute mock exam script, and a scoring tracker. Use from Chapter 12 onward; final timed run in the week before the *muntlig examination*.
 
 ---
 
