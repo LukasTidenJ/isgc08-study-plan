@@ -1,6 +1,6 @@
 # 12 — Extra exercises
 
-**Allowed concepts:** lessons 01–12 — design pattern definition, GoF description sections, three families, SOLID, coupling/cohesion, section-by-section reading, JDK patterns recognition.
+**Allowed concepts:** lessons 00–12 — design pattern definition, GoF description sections, three families, SOLID, coupling/cohesion, section-by-section reading, JDK patterns recognition.
 
 ## Exercise 1 — Spot the SOLID violation and fix it
 

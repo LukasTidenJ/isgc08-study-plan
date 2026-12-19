@@ -1,6 +1,6 @@
 # 19 — Extra exercises
 
-**Allowed concepts:** lessons 01–19 — Chain of Responsibility (Handler/ConcreteHandler/Client, successor, stop-at-first vs all-chance, unhandled semantics, ordering), Composite + CoR, sequence diagrams, `example_chain_of_responsibility` step-debug.
+**Allowed concepts:** lessons 00–19 — Chain of Responsibility (Handler/ConcreteHandler/Client, successor, stop-at-first vs all-chance, unhandled semantics, ordering), Composite + CoR, sequence diagrams, `example_chain_of_responsibility` step-debug.
 
 ## Exercise 1 — Logger levels chain
 

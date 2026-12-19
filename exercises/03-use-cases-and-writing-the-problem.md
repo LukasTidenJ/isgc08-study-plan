@@ -1,6 +1,6 @@
 # 03 — Extra exercises
 
-**Allowed concepts:** lessons 01–03 — use-case diagrams, actors, boundary, `<<include>>`/`<<extend>>`, written use-case descriptions.
+**Allowed concepts:** lessons 00–03 — use-case diagrams, actors, boundary, `<<include>>`/`<<extend>>`, written use-case descriptions.
 
 ## Exercise 1 — Gym membership
 

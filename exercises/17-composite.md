@@ -1,6 +1,6 @@
 # 17 — Extra exercises
 
-**Allowed concepts:** lessons 01–17 — Composite (Component/Leaf/Composite/Client, recursion, transparent vs safe), cycle and encapsulation guards, Composite vs Decorator, class diagrams.
+**Allowed concepts:** lessons 00–17 — Composite (Component/Leaf/Composite/Client, recursion, transparent vs safe), cycle and encapsulation guards, Composite vs Decorator, class diagrams.
 
 ## Exercise 1 — Expression tree
 

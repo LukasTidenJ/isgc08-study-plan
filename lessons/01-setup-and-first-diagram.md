@@ -1,73 +1,101 @@
-# 01 — Setup and first diagram
+# 01 — Setup and your first picture
 
-**Goal:** Get one working loop going: write a `.puml` file, render it to `.svg`, see it in a GitHub README, commit, push.
+**Goal:** Get one diagram from a text file to a picture that shows on GitHub. Nothing more.
 
-**Before this:** nothing.
+**Before this:** `lessons/00-uml-from-zero.md` — you can read the three diagram types.
 
-**Time:** 45–75 min.
+**Time:** 45–60 min.
 
 ---
 
 ## The idea
 
-Four tools run this whole course.
+Three things, and no more than three:
 
-**Eclipse** is your Java IDE. You must use it at the oral exam even if you write code elsewhere, so use it from today — your workspace is already at `~/eclipse-workspace`. **git + GitHub** versions everything: your notes, your diagrams, and the labs. **Markdown** is what GitHub shows when you open a `README.md` — in this course, that markdown page *is* the "wiki" the labs require.
+1. A **`.puml` file** is a text file. You write the diagram in it using PlantUML words.
+2. The **PlantUML program** turns that text file into a **picture file** (`.svg`). You don't edit the picture; if you want to change the picture, you change the text and run PlantUML again.
+3. **GitHub** shows a picture in a `README.md` only if two things are true: the picture is committed as a real file in the repo, *and* the README has an `![...]` line pointing to it.
 
-**PlantUML** turns text into UML diagrams. You write lines like `A --> B` and it draws the boxes and arrows. That makes diagrams diffable and editable like code.
-
-One trap catches almost everyone: **GitHub does not render PlantUML code blocks.** A fenced ```plantuml block shows up as plain text in the README. So every diagram lives **twice** in your repo:
+So every diagram is **three files** in a little team:
 
 ```
 diagrams/
-  hello.puml    <- the source you edit
-  hello.svg     <- the rendered picture you commit and embed
+  hello.puml    <- you edit this (text)
+  hello.svg     <- PlantUML made this (picture, never edit)
+README.md       <- the page; one line embeds hello.svg so it shows as a picture
 ```
 
-```markdown
-![Sequence: hello toolchain](diagrams/hello.svg)
+**One trap:** GitHub does *not* show PlantUML code as a picture. If you paste the text into the README, GitHub prints the text. You must commit the `.svg` image and point at the image.
 
-*Demo · sequence diagram · smoke test*
+**Where things go on this machine** (same in every lesson):
+
+| What | Path |
+|---|---|
+| Your notes repo (root) | `~/Documents/Skola/ISGC08 java och UML` |
+| Diagrams | `~/Documents/Skola/ISGC08 java och UML/diagrams` |
+| `plantuml.jar` (the PlantUML program, already installed) | `~/tools/plantuml.jar` |
+
+The folder name has a **space**, so always wrap the path in quotes: `"$HOME/Documents/Skola/ISGC08 java och UML/diagrams"`. A plain `diagrams/hello.puml` only works when the terminal is standing in the folder that contains `diagrams/`.
+
+**Handy trick:** at the top of the terminal, type
+
+```bash
+D="$HOME/Documents/Skola/ISGC08 java och UML"
 ```
 
-That's it. Source + rendered image + an embed line. Do this from day one and Labb 1's "diagrams visible in the wiki" requirement is already handled.
+Then `"$D/diagrams/hello.puml"` means your diagram file until you close the terminal. All the commands below use `$D`.
 
 ## Type it
 
-Your paths on this machine (same in every lesson):
+Do these in order, and look at the result after each step. If a step looks different from the "you should see" line, stop there and fix that step before moving on.
 
-- `plantuml.jar` → `~/tools/plantuml.jar` (already installed, v1.2026.10)
-- diagrams → `~/Documents/Skola/ISGC08 java och UML/diagrams/`
-
-**The folder name contains a space — always quote the path.** A bare `diagrams/hello.puml` only works when your terminal is standing in the folder that *contains* `diagrams/`, which is why it said "No file found" earlier.
-
-1. Check the jar and make sure the diagrams folder exists:
+**Step 1 — check the program is there.** Open Terminal (Spotlight `⌘Space` → "Terminal") and type:
 
 ```bash
+D="$HOME/Documents/Skola/ISGC08 java och UML"
 ls ~/tools/plantuml.jar
-mkdir -p "$HOME/Documents/Skola/ISGC08 java och UML/diagrams"
 ```
 
-2. Create `~/Documents/Skola/ISGC08 java och UML/diagrams/hello.puml` (you already have this one):
+*You should see:* `/Users/lukastidenjonsson/tools/plantuml.jar`.
 
-```plantuml
+**Step 2 — make the diagrams folder and the text file.** Copy-paste this whole block:
+
+```bash
+mkdir -p "$D/diagrams"
+cat > "$D/diagrams/hello.puml" <<'EOF'
 @startuml
 Alice -> Bob : hello toolchain
 @enduml
+EOF
 ```
 
-3. Render it with the **full, quoted path**:
+*You should see:* no message (that means it worked). Open the file to look at it:
 
 ```bash
-java -jar ~/tools/plantuml.jar -tsvg "$HOME/Documents/Skola/ISGC08 java och UML/diagrams/hello.puml"
-ls -la "$HOME/Documents/Skola/ISGC08 java och UML/diagrams/"
+open -a SproutStudio "$D/diagrams/hello.puml"
 ```
 
-You should see `hello.puml` and `hello.svg`. Open `hello.svg` in a browser.
+You should see three lines of text: `@startuml`, `Alice -> Bob : hello toolchain`, `@enduml`. Every PlantUML file starts with `@startuml` and ends with `@enduml`.
 
-4. Put this in `~/Documents/Skola/ISGC08 java och UML/README.md`. That folder **is** your notes repo root, and `diagrams/` sits right under it, so the relative image link works on GitHub:
+**Step 3 — turn the text into a picture.** Back in the terminal:
 
-```markdown
+```bash
+java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/hello.puml"
+ls "$D/diagrams"
+```
+
+*You should see:* two files, `hello.puml` and `hello.svg`. Look at the picture:
+
+```bash
+open "$D/diagrams/hello.svg"
+```
+
+You should see a small diagram: the boxes **Alice** and **Bob** with one arrow from Alice to Bob labelled `hello toolchain`.
+
+**Step 4 — put the picture in a README.** Copy-paste:
+
+```bash
+cat > "$D/README.md" <<'EOF'
 # My ISGC08 notes
 
 ## Diagrams
@@ -75,12 +103,15 @@ You should see `hello.puml` and `hello.svg`. Open `hello.svg` in a browser.
 ![Sequence: hello toolchain](diagrams/hello.svg)
 
 *Demo · sequence diagram · smoke test*
+EOF
 ```
 
-5. Make the course folder a git repo and push it. The `.gitignore` keeps the big epub/lecture files, your practice code and the nested study-plan repo out of the notes repo:
+The line `![...](diagrams/hello.svg)` says: "show the file `diagrams/hello.svg` here". The path is relative to the README — that works because `README.md` and the `diagrams/` folder are in the same place.
+
+**Step 5 — commit and push.** Make the course folder a git repo and send it to GitHub:
 
 ```bash
-cd "$HOME/Documents/Skola/ISGC08 java och UML"
+cd "$D"
 cat > .gitignore <<'EOF'
 .DS_Store
 *.epub
@@ -96,83 +127,85 @@ git commit -m "setup: first rendered PlantUML diagram"
 gh repo create isgc08-notes --public --source=. --remote=origin --push
 ```
 
-6. Open the repo page on GitHub. Refresh. The image should be there.
+*You should see:* `git commit` prints a few files changed; `gh repo create` prints the new repo URL.
 
-> Don't want to touch the terminal for every render? Install the PlantUML plugin in Eclipse: **Help → Install New Software…** → update site `https://plantuml.github.io/plantuml-eclipse/` → install *PlantUML Feature* + *PlantUML Library Feature* → **Window → Show View → PlantUML**. You still need `plantuml.jar` for the CLI render.
+**Step 6 — check on GitHub.** Open the URL it printed (or `https://github.com/LukasTidenJ/isgc08-notes`). You should see the README with the little Alice→Bob picture. If you only see a row of raw text or a broken-image icon, the file didn't get committed or the path is wrong — run `git status` and `ls "$D/diagrams"`.
+
+> Don't want to touch the terminal for every render? You already have SproutStudio: it can export an `.svg` sitting next to your `.puml` (menu → Export → SVG). The terminal command above is the one we'll use in lessons, because it's the same every time.
 
 ## Exercise — build it yourself
 
-Add the first real diagram to your notes repo (`~/Documents/Skola/ISGC08 java och UML`).
+Make a **second** diagram, your own, and get it onto GitHub. No syntax to invent — copy, change two words.
 
-1. Start in the repo root: `cd "$HOME/Documents/Skola/ISGC08 java och UML" && git status` — it is a git repo after step 5 above.
-2. Create `diagrams/basics-notation-class.puml` (i.e. `~/Documents/Skola/ISGC08 java och UML/diagrams/basics-notation-class.puml`): a class diagram with **two** classes, `Library` and `Book`, joined by a `"1" -- "0..*"` association with role label `holds >`.
-3. Render it and open the SVG:
+1. Make a copy of `hello.puml` called `hello2.puml`:
+   ```bash
+   cd "$D"
+   cp diagrams/hello.puml diagrams/hello2.puml
+   ```
+2. Open `diagrams/hello2.puml` in SproutStudio. Change `Alice` to your own name and `Bob` to a friend's name; change `hello toolchain` to `Hej!`. Save (`⌘S`).
+3. Render it: `java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/hello2.puml"`. Open the `.svg` to check.
+4. Add this to `README.md` **under** the first diagram (keep the first one):
 
-```bash
-java -jar ~/tools/plantuml.jar -tsvg "$HOME/Documents/Skola/ISGC08 java och UML/diagrams/basics-notation-class.puml"
-open "$HOME/Documents/Skola/ISGC08 java och UML/diagrams/basics-notation-class.svg"
-```
+   ```markdown
+   ![Sequence: hello again](diagrams/hello2.svg)
 
-4. Embed it in `~/Documents/Skola/ISGC08 java och UML/README.md` with a **caption line** underneath:
+   *Demo · sequence diagram · my first change*
+   ```
+5. Commit and push:
+   ```bash
+   cd "$D"
+   git add diagrams/hello2.puml diagrams/hello2.svg README.md
+   git commit -m "diagrams: hello2 with my name"
+   git push
+   ```
+6. Refresh the GitHub page. You should see **two** pictures.
 
-```markdown
-*Analysis · class diagram · library and books*
-```
-
-5. Commit with a message saying what changed (`diagrams: library class box + multiplicity`), push, and confirm on the GitHub page that the image renders and the caption is visible.
-
-**Rules:** commit both the `.puml` and the `.svg`. No diagram pasted as text only.
+**Rules:** commit the `.svg` too — the `.puml` alone is not a picture. Keep the caption line under each image.
 
 ## Solution — compare after you finish
 
-`diagrams/basics-notation-class.puml`:
+`diagrams/hello2.puml`:
 
 ```plantuml
 @startuml
-class Library {
-  - name : String
-}
-class Book {
-  - title : String
-  - author : String
-}
-Library "1" -- "0..*" Book : holds >
+Lukas -> Anna : Hej!
 @enduml
 ```
 
-README section:
+README section (both diagrams):
 
 ```markdown
 ## Diagrams
 
-![Analysis class diagram: library and books](diagrams/basics-notation-class.svg)
+![Sequence: hello toolchain](diagrams/hello.svg)
 
-*Analysis · class diagram · library holds books*
+*Demo · sequence diagram · smoke test*
+
+![Sequence: hello again](diagrams/hello2.svg)
+
+*Demo · sequence diagram · my first change*
 ```
 
-Commands that must all work (run from the notes repo root, `~/Documents/Skola/ISGC08 java och UML`):
+Commands that work from anywhere:
 
 ```bash
 D="$HOME/Documents/Skola/ISGC08 java och UML"
-java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/basics-notation-class.puml"
-cd "$D"
-git add diagrams/ README.md
-git commit -m "diagrams: library class box + multiplicity"
-git push
+java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/hello2.puml"
+cd "$D" && git add diagrams/ README.md && git commit -m "diagrams: hello2 with my name" && git push
 ```
 
 **Why it works:**
 
-- **The SVG is a file in the repo**, so GitHub serves it as an image — no PlantUML renderer needed on GitHub.
-- **The caption names the type and the phase.** The labs require every diagram to say what kind it is and whether it's analysis or design; you make that a habit now, not on deadline.
-- **The `.puml` stays next to the image** so the diagram is editable and diffable.
-- **`Library "1" -- "0..*" Book`** means one library holds zero or more books; each book is in exactly one library. In lesson 04 you'll learn to read it from the *other* end.
+- **`Alice -> Bob : hello` is a sequence diagram:** two participants, one arrow from the first to the second, the text after `:` is the label. Changing the names changes the boxes; nothing else to learn yet.
+- **The `.svg` is a file in the repo,** so GitHub shows it as an image. It needs no PlantUML on GitHub's side.
+- **The embed path is relative** (`diagrams/hello2.svg`) because `README.md` and the folder `diagrams/` sit side by side in your repo root.
+- **The caption names type and phase.** Labb 1 requires every diagram to say what kind it is and whether it's analysis or design; you are building that habit on day one.
 
 ## Check yourself
 
-1. Why does `![...](diagrams/hello.svg)` show a picture on GitHub while a ```` ```plantuml ```` block does not?
-2. What three things must a diagram in your repo have to pass the course's markdown requirement?
+1. You changed the text in `hello.puml`. What must you do before GitHub shows the change?
+2. Why does `![hello](diagrams/hello.svg)` show a picture while pasting the three `@startuml …` lines into the README does not?
 
-**Key:** 1. GitHub renders images from files/links (PNG, JPG, SVG, GIF) and Mermaid blocks, but not PlantUML blocks. 2. The rendered image file, the embed line pointing at it, and a caption naming the diagram's type and phase.
+**Key:** 1. Render again so the `.svg` is updated, then commit + push both files. 2. GitHub renders image files; it does not render PlantUML text.
 
-**Next:** `lessons/02-oo-theory-the-java-way.md` — the object-oriented vocabulary, in Java.
+**Next:** `lessons/02-oo-theory-the-java-way.md` — the object-oriented words, slowly, in Java.

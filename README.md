@@ -38,7 +38,7 @@ Render any diagram from anywhere — the `.svg` lands next to the `.puml`:
 java -jar ~/tools/plantuml.jar -tsvg "$HOME/Documents/Skola/ISGC08 java och UML/diagrams/hello.puml"
 ```
 
-6. Open **`lessons/01-setup-and-first-diagram.md`** and follow it. Do not read ahead.
+6. **Never drawn a UML diagram before? Start with [`lessons/00-uml-from-zero.md`](lessons/00-uml-from-zero.md).** It's 25 minutes of just *looking* at three pictures — no software, no syntax. Then open **`lessons/01-setup-and-first-diagram.md`** and follow it. Do not read ahead.
 
 If setup fails, the troubleshooting list at the bottom of lesson 01 covers the usual suspects. Do not install anything else yet.
 
@@ -56,7 +56,7 @@ Every lesson has the same shape:
 | **Solution** | Compare after you finish. Read the **Why it works** bullets. |
 | **Check yourself** | Two quick questions with answers. |
 
-A lesson takes **30–60 minutes** (a few pattern lessons take ~60–75). If a lesson feels long, stop after **Type it** and come back — the exercise will still be there.
+A lesson takes **20–60 minutes** (a few pattern lessons take ~60–75). If a lesson feels long, stop after **Type it** and come back — the exercise will still be there.
 
 Don't skip **Type it**. Reading UML and reading Java feel like learning; drawing it and typing it is learning.
 
@@ -70,17 +70,20 @@ Use them when the lesson exercise felt short, or when you want one more rep befo
 
 ---
 
-## The 20 lessons
+## The 21 lessons (00–20)
 
-### Part 1 — Tools and foundations (lessons 01–05)
+### Part 1 — Tools and foundations (lessons 00–05)
+
+> **Go slow here.** Lessons 00–05 assume you have never seen a UML diagram. Lesson 00 is reading only; lesson 01 is just getting one picture onto GitHub; lessons 03–05 each build **one diagram type, one small step at a time**. If a lesson feels like too much, stop after *Type it* and come back tomorrow.
 
 | # | Lesson | You make | Done |
 |---:|---|---|---|
-| 01 | [Setup and first diagram](lessons/01-setup-and-first-diagram.md) | A repo where a rendered diagram shows in README | [ ] |
-| 02 | [OO theory, the Java way](lessons/02-oo-theory-the-java-way.md) | An `Account` hierarchy + a class diagram | [ ] |
-| 03 | [Use-case diagrams](lessons/03-use-cases-and-writing-the-problem.md) | Library use-case diagram + one written use case | [ ] |
-| 04 | [Class diagrams: analysis vs design](lessons/04-class-diagrams-analysis-vs-design.md) | Café order model, analysis + design | [ ] |
-| 05 | [Sequence diagrams](lessons/05-sequence-diagrams.md) | ATM withdrawal: analysis + design pair | [ ] |
+| 00 | [UML from zero](lessons/00-uml-from-zero.md) | Read three diagram types (no software) | [ ] |
+| 01 | [Setup and first diagram](lessons/01-setup-and-first-diagram.md) | One `.puml` → `.svg` picture shown in a GitHub README | [ ] |
+| 02 | [OO theory, the Java way](lessons/02-oo-theory-the-java-way.md) | `AnimalDemo` + an `Account` hierarchy, step by step | [ ] |
+| 03 | [Use-case diagrams](lessons/03-use-cases-and-writing-the-problem.md) | Your first use-case diagram, built line by line + one written use case | [ ] |
+| 04 | [Class diagrams: analysis vs design](lessons/04-class-diagrams-analysis-vs-design.md) | One class box → attributes → methods → a line: pet clinic, analysis + design | [ ] |
+| 05 | [Sequence diagrams](lessons/05-sequence-diagrams.md) | Two columns → answer arrow → `alt`: ATM withdrawal, analysis + design pair | [ ] |
 
 **Checkpoint:** Labb 1 is a design lab — start it after lesson 05 (see [`labs/labb1-design-model.md`](labs/labb1-design-model.md)).
 

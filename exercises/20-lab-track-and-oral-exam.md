@@ -1,6 +1,6 @@
 # 20 — Extra exercises
 
-**Allowed concepts:** lessons 01–20 — everything, plus the lab track, self-review gates and oral exam preparation. Toy/lab support only — **no lab designs**.
+**Allowed concepts:** lessons 00–20 — everything, plus the lab track, self-review gates and oral exam preparation. Toy/lab support only — **no lab designs**.
 
 ## Exercise 1 — Requirement traceability table for Labb 1
 

@@ -1,6 +1,6 @@
 # 18 — Extra exercises
 
-**Allowed concepts:** lessons 01–18 — Facade (intent, 2 participants, goal-named methods, god-class avoidance), Adapter vs Facade vs Mediator vs Proxy vs Decorator, class/sequence diagrams.
+**Allowed concepts:** lessons 00–18 — Facade (intent, 2 participants, goal-named methods, god-class avoidance), Adapter vs Facade vs Mediator vs Proxy vs Decorator, class/sequence diagrams.
 
 ## Exercise 1 — Facade for a battery charger start-up
 

@@ -1,8 +1,8 @@
 # 02 — OO theory, the Java way
 
-**Goal:** Explain class, object, encapsulation, inheritance, composition, polymorphism and abstraction — and show each in a small Java program.
+**Goal:** Understand the object-oriented words — class, object, encapsulation, inheritance, composition, polymorphism — by typing a small Java program and watching it run.
 
-**Before this:** `lessons/01-setup-and-first-diagram.md` — you can render a diagram and push a repo.
+**Before this:** `lessons/01-setup-and-first-diagram.md` — you have a working diagrams folder and repo.
 
 **Time:** 45–60 min.
 
@@ -10,92 +10,152 @@
 
 ## The idea
 
-A **class** is a blueprint: fields (state) plus methods (behaviour). An **object** is one instance of it, with its own state. A variable that refers to an object holds its address, and `null` means "no object".
+You know basic Java. Here are the object-oriented words explained slowly, with the Java you already know.
 
-**Encapsulation** means the object keeps its state `private` and offers methods for the outside to use. The object protects its own rules. In Java the visibilities are `private` (only this class), package-private (same package, no keyword), `protected` (subclasses) and `public` (everyone).
+**Class and object.** A **class** is a description — a recipe. An **object** is one actual thing made from that recipe. `class Dog { … }` is the recipe; `new Dog("Rex")` makes one actual dog, with its own name. `new` is the verb that makes an object.
 
-**Inheritance** (`class Dog extends Animal`) shares code between "is-a" classes. It also **couples** the subclass to the superclass: change the parent, and children can break. **Composition** (`class Car { private Engine engine; }`) is "has-a": the car holds an engine and can swap it. *Favour composition over inheritance* — that's GoF's advice and it will come back in every pattern.
+**Field and method.** A **field** is a variable that lives inside each object (the object's memory). A **method** is something the object can do. `Dog` has a field `name` and a method `speak()`.
 
-**Polymorphism** is the thing that makes design patterns possible. When you call a method through a supertype reference, **the object's real class decides which method runs.** The *static* type (what the variable is declared as) decides what compiles; the *dynamic* type (what the object actually is) decides what runs:
+**Encapsulation.** Mark fields **`private`** so only the class's own methods can change them. Anyone outside uses the methods you offer. That way an object protects its own rules. `private String name;` means "you can't read this directly, use the method".
+
+**Inheritance.** `class Dog extends Animal` means: *a Dog is a kind of Animal*. The Dog gets everything Animal has, plus its own extras. You use it when "is-a" is really true. Here is the **slow version** of the most important thing in this course:
 
 ```java
-Animal a = new Dog();   // static type Animal, dynamic type Dog
-a.speak();              // runs Dog's speak(), not Animal's
+Animal a = new Dog("Rex");   // a variable of type Animal holds a Dog object
+a.speak();                   // which speak() runs? Dog's! not Animal's
 ```
 
-**Abstraction** means naming the role, not the detail: an `abstract class Animal` can declare `abstract void speak();` and leave the implementation to each subclass.
+Read that again. The variable is declared as `Animal` (**static type**), but the object inside it is really a `Dog` (**dynamic type**). When you call a method, **the object's real class decides which method runs.** That is **polymorphism** — "many shapes". It means you can tell a whole list of different animals to speak, in one line, without asking "are you a dog or a cat?".
+
+**Composition.** Instead of `class Car extends Engine`, write `class Car { private Engine engine; }` — a car *has* an engine. "Has-a" is often safer than "is-a": you can swap the engine, and changing `Engine` doesn't break `Car`.
+
+**Abstract.** A method can be declared without a body: `abstract void speak();` in an `abstract class Animal`. Each subclass must write it. You can't create `new Animal()` — you create the subclasses.
+
+That's the whole vocabulary. Everything later in the course builds on the sentence "the object's real class decides which method runs".
 
 ## Type it
 
-Create `AnimalDemo.java` in `playground/`:
+Create `playground/AnimalDemo.java` (make the folder if it's missing: `mkdir -p "$D/playground"`).
 
 ```java
 public class AnimalDemo {
+
     static abstract class Animal {
-        private final String name;
+        private final String name;                 // private field: each animal remembers its own name
         Animal(String name) { this.name = name; }
-        String name() { return name; }
-        abstract void speak();
+        String name() { return name; }             // method to read it
+        abstract void speak();                     // no body: each subclass must write speak()
     }
-    static class Dog extends Animal {
-        private final String sound = "woof";
-        Dog(String n) { super(n); }
-        void speak() { System.out.println(name() + ": " + sound); }
+
+    static class Dog extends Animal {              // Dog IS an Animal
+        Dog(String n) { super(n); }                // super(n) = run Animal's constructor
+        void speak() { System.out.println(name() + ": woof"); }
     }
+
     static class Cat extends Animal {
         Cat(String n) { super(n); }
         void speak() { System.out.println(name() + ": meow"); }
     }
 
     public static void main(String[] args) {
-        Animal a = new Dog("Rex");   // static type Animal, dynamic type Dog
-        a.speak();
-        for (Animal x : new Animal[]{ new Dog("Fido"), new Cat("Misse") }) {
-            x.speak();               // no if, no instanceof — the object decides
+        Animal a = new Dog("Rex");                 // static type Animal, dynamic type Dog
+        a.speak();                                  // prints "Rex: woof" — the object decides!
+
+        Animal[] all = { new Dog("Fido"), new Cat("Misse") };
+        for (Animal x : all) {
+            x.speak();                              // one line, no if, no instanceof
         }
     }
 }
 ```
 
+Run it:
+
 ```bash
+D="$HOME/Documents/Skola/ISGC08 java och UML"
+cd "$D"
 javac -d out playground/AnimalDemo.java
 java -cp out AnimalDemo
 ```
 
-Now **change one thing**: add a `Snake` class with `speak()` printing `"hiss"`. Notice you changed only the new class and the list — not the loop. Write that down: each subclass overrides, and the client never learns a new name.
+*You should see:*
+
+```
+Rex: woof
+Fido: woof
+Misse: meow
+```
+
+**Now change one thing:** add a third class `Snake extends Animal` whose `speak()` prints `"hiss"`, and add `new Snake("Kaa")` to the array. Notice you did **not** change the loop. That's polymorphism: the loop never learned the name `Snake`.
 
 ## Exercise — build it yourself
 
-Build `AccountDemo`: a small bank hierarchy.
-
-1. Create `AccountDemo.java` in `playground/`.
-2. `abstract class Account` with a `private long balance`, a constructor taking the opening balance, `long balance()`, `void deposit(long cents)`, and `abstract String kind()`.
-3. Two subclasses: `SavingsAccount` (`kind()` returns `"savings"`) and `CheckingAccount` (`kind()` returns `"checking"`).
-4. `SavingsAccount` adds `void addInterest()` which adds 2% to its balance (use integer cents: `balance = balance + balance * 2 / 100` — make the field protected or add a protected `addToBalance` method; your choice, say which and why).
-5. In `main`, create a `List<Account>` (use `List.of(...)` for now), loop and print lines `"<kind>: <balance> cents"` with no `instanceof`.
-6. Draw the class diagram of your hierarchy in PlantUML: `Account`, the two subclasses, the `<|--` arrow, the field and the three method signatures. Render it and embed it in your notes `README.md` with a caption.
-
-**Rules:** `balance` must not be `public`. Use `<|--` for inheritance in the diagram. No `if` checking the account type.
-
-## Solution — compare after you finish
+Build a tiny bank example: one abstract class and two subclasses. The first lines are written for you — fill in the rest.
 
 ```java
 import java.util.List;
 
 public class AccountDemo {
+
     static abstract class Account {
-        private long balance;
+        private long balance;                                    // cents
         Account(long opening) { this.balance = opening; }
         long balance() { return balance; }
         void deposit(long cents) { balance += cents; }
         protected void addToBalance(long cents) { balance += cents; }
-        abstract String kind();
+        abstract String kind();                                  // "savings" or "checking"
     }
+
+    // 1. TODO: class SavingsAccount extends Account
+    //    - constructor takes opening, calls super(opening)
+    //    - method addInterest(): adds 2% of balance (use addToBalance(...))
+    //    - kind() returns "savings"
+
+    // 2. TODO: class CheckingAccount extends Account
+    //    - constructor takes opening, calls super(opening)
+    //    - kind() returns "checking"
+
+    public static void main(String[] args) {
+        SavingsAccount s = new SavingsAccount(10_000);
+        s.addInterest();
+        // 3. TODO: make a List<Account> with s and a new CheckingAccount(5_000)
+        // 4. TODO: loop it and print  kind() + ": " + balance() + " cents"
+    }
+}
+```
+
+5. Run it. *You should see* `savings: 10200 cents` and `checking: 5000 cents`.
+6. Draw a class diagram of your hierarchy in `diagrams/account-class.puml`: `Account` box (with its field and methods), the two subclass boxes, and inheritance arrows. Start from this skeleton and fill in the blanks:
+
+```plantuml
+@startuml
+abstract class Account {
+  - balance : long
+  + balance() : long
+  + deposit(cents : long) : void
+  {abstract} + kind() : String
+}
+class SavingsAccount
+class CheckingAccount
+Account <|-- SavingsAccount
+Account <|-- CheckingAccount
+@enduml
+```
+
+7. Render it (`java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/account-class.puml"`) and embed it in your README with a caption:
+   `*Analysis · class diagram · accounts*`.
+
+**Rules:** `balance` is `private`. No `if` checking the account type. The two `<|--` arrows stay in the diagram.
+
+## Solution — compare after you finish
+
+```java
     static class SavingsAccount extends Account {
         SavingsAccount(long opening) { super(opening); }
         void addInterest() { addToBalance(balance() * 2 / 100); }
         String kind() { return "savings"; }
     }
+
     static class CheckingAccount extends Account {
         CheckingAccount(long opening) { super(opening); }
         String kind() { return "checking"; }
@@ -109,47 +169,19 @@ public class AccountDemo {
             System.out.println(a.kind() + ": " + a.balance() + " cents");
         }
     }
-}
-```
-
-Diagram:
-
-```plantuml
-@startuml
-abstract class Account {
-  - balance : long
-  + Account(opening : long)
-  + balance() : long
-  + deposit(cents : long) : void
-  # addToBalance(cents : long) : void
-  {abstract} + kind() : String
-}
-class SavingsAccount {
-  + SavingsAccount(opening : long)
-  + addInterest() : void
-  + kind() : String
-}
-class CheckingAccount {
-  + CheckingAccount(opening : long)
-  + kind() : String
-}
-Account <|-- SavingsAccount
-Account <|-- CheckingAccount
-@enduml
 ```
 
 **Why it works:**
 
-- **`private balance` + protected `addToBalance`** keeps the invariant (no negative junk) inside `Account`, while `SavingsAccount` can still implement interest without making the field public.
-- **`Account a : accounts`** means every item in the list can be asked `.kind()` and `.balance()`, because both are declared on `Account`. The loop never mentions `SavingsAccount`.
-- **`Account <|-- SavingsAccount`** is a solid line with a hollow triangle: inheritance (`extends`). A dashed line with hollow triangle (`<|..`) means `implements` — you'll use that from lesson 06.
-- **Putting `kind()` on the superclass** is polymorphic behaviour: adding a third account kind adds a class and zero lines in `main`.
+- **`private balance` + protected `addToBalance`** lets the subclass add interest without opening the field to everyone.
+- **`Account a : accounts`** — the loop asks for `kind()` and `balance()`, which exist on `Account`, so it works for any account kind. The object's real class runs its own `kind()`.
+- **`Account <|-- SavingsAccount`** is the inheritance arrow: solid line, hollow triangle pointing at the parent (the class being extended).
 
 ## Check yourself
 
-1. `Account a = new SavingsAccount(100);` — which `kind()` runs when you call `a.kind()`, and which type decides *that it compiles*?
-2. Why is `class Car { private Engine engine; }` usually safer than `class Car extends Engine`?
+1. `Animal a = new Dog("Rex");` — which type decides what `a.speak()` does?
+2. Why is `class Car { private Engine engine; }` often safer than `class Car extends Engine`?
 
-**Key:** 1. `SavingsAccount.kind()` runs (dynamic type); `Account` decides it compiles (static type). 2. Composition keeps a "has-a" relationship replaceable and avoids inheriting all of `Engine`'s API into `Car`; inheritance means every change in `Engine` can break `Car`, and the "is-a" claim ("a car is an engine") is false.
+**Key:** 1. The object's real class, `Dog` (dynamic type) — `Animal` only decides that the line compiles. 2. Composition ("has-a") lets you swap the engine and does not make a car inherit all of `Engine`'s methods; inheritance is for a real "is-a".
 
-**Next:** `lessons/03-use-cases-and-writing-the-problem.md` — turn requirements into actors and use cases.
+**Next:** `lessons/03-use-cases-and-writing-the-problem.md` — draw your first use-case diagram, one line at a time.

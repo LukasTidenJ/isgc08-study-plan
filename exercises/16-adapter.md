@@ -1,6 +1,6 @@
 # 16 — Extra exercises
 
-**Allowed concepts:** lessons 01–16 — Adapter (Target/Adaptee/Adapter/Client, object adapter, semantic translation), class diagrams, plus Adapter vs Facade/Decorator/Proxy distinctions.
+**Allowed concepts:** lessons 00–16 — Adapter (Target/Adaptee/Adapter/Client, object adapter, semantic translation), class diagrams, plus Adapter vs Facade/Decorator/Proxy distinctions.
 
 ## Exercise 1 — Three adapters for one legacy API
 

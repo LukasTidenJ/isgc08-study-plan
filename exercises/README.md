@@ -6,7 +6,7 @@ These are for extra reps. They are not required by the labs, and there are no de
 
 ## The one rule
 
-An exercise for lesson **NN** may use **only lessons 01–NN**. It must never rely on a concept from a later lesson.
+An exercise for lesson **NN** may use **only lessons 00–NN**. It must never rely on a concept from a later lesson.
 
 Examples:
 
@@ -29,6 +29,7 @@ If a solution needs something from a later lesson, the exercise is wrong. Simpli
 
 | Lesson | Extra exercises |
 |---:|---|
+| 00 | [UML from zero](00-uml-from-zero.md) |
 | 01 | [Setup and first diagram](01-setup-and-first-diagram.md) |
 | 02 | [OO theory, the Java way](02-oo-theory-the-java-way.md) |
 | 03 | [Use-case diagrams](03-use-cases-and-writing-the-problem.md) |
@@ -55,7 +56,7 @@ If a solution needs something from a later lesson, the exercise is wrong. Simpli
 Every exercise page looks like this:
 
 - `# NN — Extra exercises`
-- one line: **Allowed concepts:** lessons 01–NN.
+- one line: **Allowed concepts:** lessons 00–NN.
 - `## Exercise 1 — Title`
   - **Goal:** what you should produce.
   - **Build:** numbered steps.

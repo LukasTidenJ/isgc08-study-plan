@@ -1,6 +1,6 @@
 # 15 — Extra exercises
 
-**Allowed concepts:** lessons 01–15 — GoF catalogue/families, Factory Method, Abstract Factory, Simple Factory, consequences, `example_factory`.
+**Allowed concepts:** lessons 00–15 — GoF catalogue/families, Factory Method, Abstract Factory, Simple Factory, consequences, `example_factory`.
 
 ## Exercise 1 — Simple Factory, built on a map
 

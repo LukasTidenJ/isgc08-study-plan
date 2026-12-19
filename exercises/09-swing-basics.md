@@ -1,6 +1,6 @@
 # 09 — Extra exercises
 
-**Allowed concepts:** lessons 01–09 — `JFrame`, `JPanel`, `JButton`, `JLabel`, `JTextArea`, `JTextField`, `JScrollPane`, `JMenuBar`/`JMenu`/`JMenuItem`, `JOptionPane`, `JFileChooser`, layouts (`BorderLayout`, `FlowLayout`, `GridLayout`, `BoxLayout`), custom `paintComponent`, `repaint`, `SwingUtilities.invokeLater`.
+**Allowed concepts:** lessons 00–09 — `JFrame`, `JPanel`, `JButton`, `JLabel`, `JTextArea`, `JTextField`, `JScrollPane`, `JMenuBar`/`JMenu`/`JMenuItem`, `JOptionPane`, `JFileChooser`, layouts (`BorderLayout`, `FlowLayout`, `GridLayout`, `BoxLayout`), custom `paintComponent`, `repaint`, `SwingUtilities.invokeLater`.
 
 No events beyond "click runs code" (10): no mouse dragging, no key bindings, no file I/O.
 

@@ -1,6 +1,6 @@
 # 08 — Extra exercises
 
-**Allowed concepts:** lessons 01–08 — `List`, `ArrayList`, `LinkedList`, `Vector`, `Set`, `HashSet`, `Map`, `HashMap`, `TreeMap`, `Deque`, `Comparator`, `Comparable`, generics, `equals`/`hashCode`, `removeIf`.
+**Allowed concepts:** lessons 00–08 — `List`, `ArrayList`, `LinkedList`, `Vector`, `Set`, `HashSet`, `Map`, `HashMap`, `TreeMap`, `Deque`, `Comparator`, `Comparable`, generics, `equals`/`hashCode`, `removeIf`.
 
 ## Exercise 1 — Timing and choosing
 

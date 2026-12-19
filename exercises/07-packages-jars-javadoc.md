@@ -1,6 +1,6 @@
 # 07 — Extra exercises
 
-**Allowed concepts:** lessons 01–07 — packages, javac/java with `-cp`, JARs (`jar cfe`, manifest), external JARs, javadoc.
+**Allowed concepts:** lessons 00–07 — packages, javac/java with `-cp`, JARs (`jar cfe`, manifest), external JARs, javadoc.
 
 ## Exercise 1 — Layer layout and lint
 

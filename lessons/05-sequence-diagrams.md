@@ -1,8 +1,8 @@
 # 05 — Sequence diagrams
 
-**Goal:** Draw a **design sequence diagram** where every message is a real method call on real classes, and pair it with an analysis version.
+**Goal:** Draw a sequence diagram step by step: two participants, one arrow, then answers, then an `alt` fork. Then learn the difference between analysis and design versions.
 
-**Before this:** `lessons/04-class-diagrams-analysis-vs-design.md`
+**Before this:** lessons 00–04. You can build a class diagram box by box.
 
 **Time:** 50–70 min.
 
@@ -10,82 +10,118 @@
 
 ## The idea
 
-A **sequence diagram** shows **which object sends which message to which object, in what order** — a scenario over time, top to bottom.
+A **sequence diagram** answers: *who sends a message to whom, and in what order?*
 
-Each participant is a **lifeline** box at the top. In an **analysis** diagram the lifelines are conceptual roles (a member, the system); in a **design** diagram the lifelines are **real classes from your design class diagram** and the messages are **real method signatures** (`+ saveToFile(path : Path) : boolean`). A solid arrow `->` is a call; a dashed arrow `-->` is the return; `activate`/`deactivate` mark when an object is busy. `alt`/`else` are mutually exclusive branches with a condition; `opt` is a condition that may or may not happen; `loop` repeats. `create`/`destroy` make/drop an object.
+- Each participant gets a **column** (a lifeline) at the top: `participant ":ATM" as ATM`. The `as ATM` is a short nickname you use in the rest of the file. (An actor is written `actor User` — same idea.)
+- Time runs **down** the page. The first line of the file happens first.
+- **A solid arrow** `A -> B : text` is a **message** from A to B. The text after the colon is the message name: `ATM -> Bank : checkBalance(card)`.
+- **A dashed arrow** `A --> B : text` is an **answer** going back: `Bank --> ATM : true`.
+- **`activate` / `deactivate`** draws a thin bar on a column for the time that object is busy. Optional at first, neat later.
+- **`alt` / `else` / `end`** is a fork: two possibilities depending on a condition. Write the condition in square brackets:
 
-The **layer rule** in this course: keep the columns in layers (View, Controller, Model). When a message crosses a layer boundary, it must go through **one boundary class** for that layer — never a View calling Model directly, never the Model calling the View.
+```plantuml
+alt [approved]
+  Bank --> ATM : true
+else [refused]
+  Bank --> ATM : false
+end
+```
 
-**Analysis vs design sequence:**
+Two other fragments exist (`opt` = maybe happens, `loop` = repeats). Learn them when you need them; `alt` is the important one because failure paths matter.
 
-| | Analysis | Design |
-|---|---|---|
-| Lifelines | conceptual roles (`:Order`) | real classes (`:OrderPanel`, `:OrderController`, `:OrderModel`) |
-| Messages | user-language intents ("open file") | method names + typed parameters + return type |
-| Timing | the goal-level flow | exact call chain, who calls whom, error paths |
-| Purpose | validate the scenario with the requirement | show the code-level interaction that realises it |
+**Analysis vs design.** The same scenario in two versions:
 
-**The course's counting rule (Labb 1):** at least **one design sequence diagram per analysis sequence diagram.** If you drew 3 analysis scenarios, you owe 3 design diagrams.
+- **Analysis** sequence diagram: the columns are *concepts* (`:Customer`, `:System`, `:Bank`) and the message text is plain English ("check balance").
+- **Design** sequence diagram: the columns are **the classes from your design class diagram** (`:ATMView`, `:ATMController`, `:BankFacade`) and the message text is the **method** you would write (`+ withdraw(card, 500) : Result`).
 
-## Type it
+A simple example of the difference:
 
-Toy: a **vending machine**: *"The customer inserts coins and picks a product. If the product is sold out, the machine shows 'sold out'. Otherwise it dispenses the product and returns change."*
+| Analysis | Design |
+|---|---|
+| `User -> :Machine : pick product` | `VendingView -> VendingController : onProductChosen("A3")` |
+| `:Machine -> :Stock : is it available?` | `VendingController -> VendingFacade : buy("A3") : Change` |
 
-Analysis lifelines and messages (intents only):
+**The course's counting rule (Labb 1):** every analysis sequence diagram needs **at least one** design sequence diagram. So if you draw 3 analysis scenarios, draw 3 design ones. Keep names paired: `analysis-sequence-save.puml` ↔ `design-sequence-save.puml`.
+
+## Type it — build it up
+
+Create `diagrams/practice-sequence.puml` and build in small steps, rendering after each.
+
+**Step 1 — two columns and one message.**
 
 ```plantuml
 @startuml
-actor Customer
-participant ":Machine"
-participant ":Stock"
-Customer -> ":Machine" : pick product
-":Machine" -> ":Stock" : is it available?
-alt sold out
-  ":Stock" --> ":Machine" : no
-  ":Machine" --> Customer : show sold out
-else available
-  ":Stock" --> ":Machine" : yes
-  ":Machine" -> ":Stock" : take one
-  ":Machine" --> Customer : dispense + change
+actor User
+participant ":Machine" as M
+User -> M : insert coin
+@enduml
+```
+
+Render (`java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/practice-sequence.puml"`) and open the `.svg`.
+*You should see* `User` and `:Machine` across the top, and one solid arrow from User to `:Machine` with `insert coin` on it.
+
+**Step 2 — a third participant and an answer.**
+
+```plantuml
+@startuml
+actor User
+participant ":Machine" as M
+participant ":Stock" as S
+User -> M : insert coin
+M -> S : isAvailable(product)
+S --> M : true
+M --> User : show "ready"
+@enduml
+```
+
+Render → three columns; the two dashed arrows go back to the left. `true` answers the question `isAvailable`, and the last answer goes back to User.
+
+**Step 3 — the fork with `alt`.** Replace the middle with:
+
+```plantuml
+@startuml
+actor User
+participant ":Machine" as M
+participant ":Stock" as S
+User -> M : pick product
+M -> S : isAvailable(product)
+alt [available]
+  S --> M : true
+  M --> User : dispense product
+else [sold out]
+  S --> M : false
+  M --> User : show "sold out"
 end
 @enduml
 ```
 
-Design version — real classes, real signatures:
+Render → the arrows are split into two boxes. Each box has its condition in `[ ]`: `alt [available]` and `else [sold out]`. Conditions are **not optional decoration** — a fork without a condition is a bug.
+
+**Step 4 — activate bars (optional but nice).** Add `activate M` after the first arrow and `deactivate M` at the end:
 
 ```plantuml
-@startuml
-actor Customer
-participant ":VendingView" as V
-participant ":VendingController" as C
-participant ":VendingMachineFacade" as F
-Customer -> V : pressButton("A3")
-V -> C : onProductChosen(code : "A3")
-C -> F : buy(code : String) : Change
-F -> F : takeProduct("A3")
-alt product missing
-  F --> C : null
-  C --> V : showMessage("sold out")
-else product in stock
-  F --> C : Change(25)
-  C --> V : dispense("A3", 25)
-end
-@enduml
+User -> M : pick product
+activate M
+M -> S : isAvailable(product)
+...
+deactivate M
 ```
 
-Note the design version introduces the **Facade** (`:VendingMachineFacade`) as the single Model-boundary class — that's lesson 18's pattern, used early in a sequence diagram.
+Render → a narrow bar now runs down `:Machine` while it is working.
 
 ## Exercise — build it yourself
 
-Bank **ATM withdrawal** — main flow only: *"The card holder requests cash. The ATM asks the bank whether the account has enough money. If yes, the ATM dispenses the cash and tells the bank to debit the account; if no, it shows 'insufficient funds' and returns the card."*
+An **ATM withdrawal**: *"The card holder requests cash. The ATM asks the bank whether the account has enough money. If yes, the ATM dispenses cash and asks the bank to debit the account. If no, it shows 'insufficient funds'."*
 
-1. Write the numbered scenario steps in `notes/atm-scenario.md`.
-2. Draw the **analysis** sequence diagram `diagrams/analysis-sequence-withdraw.puml`: lifelines `:CardHolder`, `:ATM`, `:Bank`; messages as intents; one `alt` for sufficient/insufficient; one `opt` if you like (e.g. receipt).
-3. Draw the **design** sequence diagram `diagrams/design-sequence-withdraw.puml`: lifelines are real classes from a small design class model (e.g. `:ATMView`, `:ATMController`, `:BankFacade`, `:Bank`), messages are full signatures, with activation bars and returns.
-4. Ensure exactly **one class from each layer** is the one that crosses its boundary.
-5. Render both, embed with captions: `*Analysis · sequence diagram · withdraw cash*` and `*Design · sequence diagram · withdraw cash*`.
+You'll make **one analysis** and **one design** diagram, and then pair them.
 
-**Rules:** design lifelines have real class names; match method names you can actually write in Java; every `alt` has a written condition; one class per layer crosses a boundary.
+1. Copy `practice-sequence.puml` to `diagrams/analysis-sequence-withdraw.puml`. Columns: `:CardHolder` (actor), `:ATM`, `:Bank`. Messages in plain English: "request cash", "check balance", then an `alt [sufficient]` / `else [insufficient]` with the two outcomes. Render + embed with caption `*Analysis · sequence diagram · withdraw cash*`.
+2. Copy the analysis file to `diagrams/design-sequence-withdraw.puml`. Rename the columns to real classes: `:ATMView`, `:ATMController`, `:BankFacade`, `:BankService`. Turn every message into a method call with parentheses: `withdraw(card, 500)`, `checkBalance(card, 500)`, `debit(card, 500)`. Keep the `alt [approved]` / `else [refused]`.
+3. Check the **one-class-per-layer rule**: `:ATMView` should only talk to `:ATMController`, and the controller should only enter the Model through `:BankFacade`. No arrow from View straight to Model.
+4. Embed the design diagram with caption `*Design · sequence diagram · withdraw cash*`, commit + push.
+5. Count: analysis diagrams = 1, design diagrams = 1 → rule satisfied.
+
+**Rules:** design columns are real class names; every message on a design arrow has `()`; every `alt` has a condition in `[ ]`.
 
 ## Solution — compare after you finish
 
@@ -94,19 +130,19 @@ Analysis:
 ```plantuml
 @startuml
 actor ":CardHolder" as H
-participant ":ATM"
-participant ":Bank"
-H -> ":ATM" : request cash
-":ATM" -> ":Bank" : check balance
-alt sufficient
-  ":Bank" --> ":ATM" : approved
-  ":ATM" --> H : dispense cash
-  ":ATM" -> ":Bank" : debit account
-  ":ATM" --> H : return card
-else insufficient
-  ":Bank" --> ":ATM" : refused
-  ":ATM" --> H : show insufficient funds
-  ":ATM" --> H : return card
+participant ":ATM" as A
+participant ":Bank" as B
+H -> A : request cash
+A -> B : check balance
+alt [sufficient]
+  B --> A : approved
+  A --> H : dispense cash
+  A -> B : debit account
+  A --> H : return card
+else [insufficient]
+  B --> A : refused
+  A --> H : show "insufficient funds"
+  A --> H : return card
 end
 @enduml
 ```
@@ -120,7 +156,6 @@ participant ":ATMView" as V
 participant ":ATMController" as C
 participant ":BankFacade" as F
 participant ":BankService" as B
-
 H -> V : insertCard()
 V -> C : onCardInserted()
 H -> V : enterAmount(500)
@@ -128,15 +163,15 @@ V -> C : onWithdrawRequested(500)
 activate C
 C -> F : withdraw(card, 500) : Result
 activate F
-F -> B : checkBalance(card, 500)
+F -> B : checkBalance(card, 500) : boolean
 activate B
 B --> F : true
 deactivate B
-alt approved
+alt [approved]
   F -> B : debit(card, 500)
   F --> C : Result.ok()
   C --> V : showCash(500)
-else refused
+else [refused]
   F --> C : Result.insufficient()
   C --> V : showMessage("insufficient funds")
 end
@@ -148,17 +183,16 @@ deactivate C
 
 **Why it works:**
 
-- **The analysis lifelines are concepts** (`:CardHolder`, `:ATM`, `:Bank`), the design lifelines are **classes you will write** (`:ATMView`, `:ATMController`, `:BankFacade`, `:BankService`) — same names as in your class diagram.
-- **`alt` has a condition** (`approved`) and `else` gives the alternative branch. No fragment without a guard.
-- **Every message is a method call** (`withdraw(card, 500) : Result`, `showMessage("insufficient funds")`) — you can check each one against the class diagram.
-- **One boundary class per layer**: the View only calls `:ATMController`, and the Controller only enters the Model through `:BankFacade`. `:BankService` is never called from the View or Controller directly.
-- **Returns carry data** (`Result.ok()` / `Result.insufficient()`) — the design decides *how* failure gets back, which is exactly what an analysis diagram can't tell you.
+- **Analysis uses concepts** as columns (`:ATP`, `:Bank`) and plain words on arrows; **design uses classes** (`:ATMView`, `:ATMController`…) and method-looking messages. Same scenario, two levels of detail.
+- **Each `alt` has a condition** (`[sufficient]`, `[approved]`) and the `else` holds the other branch — so the failure path is designed, not forgotten.
+- **The layer rule:** `:ATMView` calls only `:ATMController`; `:ATMController` reaches the Model only through `:BankFacade`; `:BankService` is never called by the View or the Controller. That's what "one class per layer crosses the boundary" means.
+- **`activate`/`deactivate`** show who is busy while the call runs — useful to see nesting.
 
 ## Check yourself
 
 1. In the design diagram, why is `:BankService` never called by `:ATMView`?
-2. Your analysis has 3 sequence diagrams and your design has 2. What's wrong and what do you do?
+2. You have 3 analysis sequence diagrams and 2 design ones. What must you do?
 
-**Key:** 1. The layer-boundary rule: only one class per layer may communicate across that boundary (Controller through the Facade), so the View depends only on the Controller. 2. You violate the course rule "at least one design sequence diagram per analysis sequence diagram" — add a third design diagram matching the missing analysis scenario.
+**Key:** 1. The layer-boundary rule: only one class per layer (the controller, via the facade) may communicate across the layer boundary. 2. Draw the missing third design diagram — one design diagram per analysis diagram is the course rule.
 
-**Next:** `lessons/06-interfaces-abstract-polymorphism.md` — the Java tool that makes the patterns work.
+**Next:** `lessons/06-interfaces-abstract-polymorphism.md` — the Java tool the patterns are made of.

@@ -1,8 +1,8 @@
 # 04 — Class diagrams: analysis vs design
 
-**Goal:** Draw an **analysis** class diagram (problem concepts) and a **design** class diagram (code-level: types, signatures, relationships).
+**Goal:** Build a class diagram from an empty page, one small piece at a time. First a single box, then data, then methods, then a line between two boxes.
 
-**Before this:** `lessons/03-use-cases-and-writing-the-problem.md`
+**Before this:** lessons 00–03. You have seen a class diagram in lesson 00 and can render a `.puml`.
 
 **Time:** 45–60 min.
 
@@ -10,161 +10,186 @@
 
 ## The idea
 
-An **analysis class diagram** describes the *problem*: the concepts in the domain (Library, Book, Member, Loan), their attributes, and how they relate with multiplicities. No visibility markers, no Java types, no method signatures — or only responsibilities. A domain expert should be able to read it.
+A **class diagram** is a drawing of your classes. Every class is **one box with three rooms**:
 
-A **design class diagram** describes the *solution*: the classes you will write, with visibility (`+` public, `-` private, `#` protected), Java types on every attribute, **full method signatures** (visibility, return type, typed parameters), relationship attributes shown, and the relationships you will implement: association, aggregation, composition, inheritance (`<|--`), realisation (`<|..`), dependency (`..>`).
+```
++---------------------------+
+|          Book             |  1. the class name
++---------------------------+
+| - title : String          |  2. attributes — the data each object keeps in a field
+| - pages : int             |
++---------------------------+
+| + borrow() : void         |  3. methods — what the object can do
+| + isLong() : boolean      |
++---------------------------+
+```
 
-| | Analysis | Design |
-|---|---|---|
-| Words | domain words | solution words (`Repository`, `Controller`…) |
-| Attributes | `borrowedOn` | `- borrowedOn : LocalDate` |
-| Methods | omitted, or a responsibility name | `+ returnBook(day : LocalDate) : boolean` |
-| Visibility | not shown | `+ - #` |
-| Relationships | associations + multiplicities | all of them + navigability + interfaces |
-| Validated against | requirements, domain expert | code |
+Three small things to know about the rooms:
 
-**Reading multiplicities.** Put the multiplicity at each **end**, and read it *from the other class's point of view*:
+- The **sign** in front of a field or method: **`-` means private**, **`+` means public**. (You know these from Java.) A `#` means protected. Write them.
+- The **type** comes after a colon: `title : String`, `pages : int`. Every attribute needs one. In Java that field would be `private String title;`.
+- A method **always has parentheses and a return type**: `borrow() : void`, `isLong() : boolean`. Even if it takes no arguments, write the empty `()`.
+
+**A line between two boxes** is an **association** — the classes know about each other. On each end of the line there is a number, the **multiplicity**: how many objects can be connected to *one* object on the other side.
+
+| Write | Means |
+|---|---|
+| `1` | exactly one |
+| `0..1` | zero or one (optional) |
+| `0..*` or `*` | zero or many |
+| `1..*` | at least one |
 
 ```
 Library "1" -- "0..*" Book : holds >
 ```
 
-"Each Book is held by exactly **1** Library; each Library holds **0..\*** Books." The number near an end says how many objects of **that end's class** are associated with **one** object of the other class.
+Read it **from the other end's point of view**: "one Library holds 0..\* Books, and each Book is held by 1 Library". Add a word on the line (`: holds >`) so the reader knows what the connection means. The `>` says which way you'd read the connection — A knows its B.
 
-**Four relationship kinds to keep apart:**
+Two special diamonds (you'll only need them occasionally): `A *-- B` (filled diamond) = **composition** — A owns its B-parts, if A is deleted its parts go too. `A o-- B` (empty) = **aggregation** — A has B-parts, but they can exist without A. When unsure, use a plain `--` line.
 
-| PlantUML | Name | Meaning | In code |
-|---|---|---|---|
-| `A -- B` | association | objects know each other / relate | `class A { B b; }` (usually) |
-| `A o-- B` | aggregation | has-a; parts can live independently | `List<B> bs` field, reference passed in |
-| `A *-- B` | composition | part-of; the whole creates/owns the parts' lifecycle | `List<B> bs`, created inside A |
-| `A <\|-- B` / `A <\|.. B` | inheritance / realisation | `extends` / `implements` | `class B extends A` / `implements A` |
-| `A ..> B` | dependency | uses temporarily (parameter, local) | parameter type |
+### Analysis vs design
 
-`>` on a line marks **navigability**: `A --> B` means A holds a reference to B. Add role labels (`: holds >`) when the end's meaning isn't obvious.
+The same classes appear in two versions, with a clear job each:
 
-## Type it
+| | **Analysis** diagram | **Design** diagram |
+|---|---|---|
+| Contains | the problem's concepts (Book, Member, Loan) | your code's classes |
+| Attributes | name only: `title` | name **and type**: `- title : String` |
+| Methods | not written (or only the idea) | **full**: `+ borrow() : void` |
+| Visibility | not shown | `+` and `-` shown |
+| Validated against | the requirements | your Java code |
 
-A café order, analysis level:
+Work order: **analysis first** (what things exist?), **then design** (exact types and methods). Both are required in Labb 1, and every diagram must be labelled which one it is.
 
-```plantuml
-@startuml
-class Customer {
-  name
-}
-class Order {
-  placedAt
-  total
-}
-class OrderLine {
-  quantity
-}
-class Product {
-  name
-  price
-}
-Customer "1" -- "0..*" Order : places >
-Order "1" *-- "1..*" OrderLine : contains >
-OrderLine "0..*" -- "1" Product : refers to >
-@enduml
-```
+## Type it — build it up
 
-Read each arrow: a Customer places 0..* Orders; each Order contains 1..* OrderLines and *owns* them (composition: deleting the order deletes its lines); each OrderLine refers to exactly 1 Product.
+Do the steps in order. Render after each one and watch the box grow.
 
-Now the same at **design** level:
+**Step 1 — a class with just a name.** Make `diagrams/practice-class.puml`:
 
 ```plantuml
 @startuml
-class Customer {
-  - id : int
-  - name : String
-  + addOrder(o : Order) : void
-  + orders() : List<Order>
-}
-class Order {
-  - placedAt : LocalDate
-  - lines : List<OrderLine>
-  + addLine(p : Product, qty : int) : void
-  + total() : long
-}
-class OrderLine {
-  - quantity : int
-  + subtotal() : long
-}
-class Product {
-  - name : String
-  - priceCents : long
-  + priceCents() : long
-}
-Customer "1" -- "0..*" Order : places >
-Order "1" *-- "1..*" OrderLine : contains >
-OrderLine "0..*" --> "1" Product : product >
+class Book
 @enduml
 ```
 
-Same relationship counts, plus: visibility, real types, full signatures, and a name for the reference (`product`).
+Render: `java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/practice-class.puml"` → open the `.svg`. You see one box: `Book`.
+
+**Step 2 — add the data.** A box gets a curly-brace block. Inside it, one line per attribute. Start the attribute with `-` (private), then name, colon, type:
+
+```plantuml
+@startuml
+class Book {
+  - title : String
+  - pages : int
+}
+@enduml
+```
+
+Render → the middle room now has two lines.
+
+**Step 3 — add what it can do.** Add method lines after the attributes (PlantUML doesn't care about blank lines, but writing them neatly helps you read it later):
+
+```plantuml
+@startuml
+class Book {
+  - title : String
+  - pages : int
+  + borrow() : void
+  + isLong() : boolean
+}
+@enduml
+```
+
+Render → a bottom room has appeared.
+
+**Step 4 — add a second class and a line.** Add a `Member` class and one association line with multiplicities on both ends and a label:
+
+```plantuml
+@startuml
+class Book {
+  - title : String
+  - pages : int
+  + borrow() : void
+  + isLong() : boolean
+}
+class Member {
+  - name : String
+}
+Member "1" -- "0..*" Book : borrows >
+@enduml
+```
+
+Render → two boxes joined by a line, `1` near Member, `0..*` near Book. Read it: "one Member borrows 0..\* Books; each Book is borrowed by 1 Member" (not perfectly true in a library, but that's the drawing).
+
+**Step 5 — try a diamond.** Change `--` to `*--` and the label to `owns >`. Render. The line now has a filled diamond at Member. Composition: "the Member owns the Books; they go when the member goes" — does that make sense for a library? No! So for a library you would go back to plain `--`. That's how you decide the line type: **read it out loud and ask whether "parts die with the whole" is true.**
 
 ## Exercise — build it yourself
 
-Build a **training-gym membership** model, analysis then design.
+A **pet clinic**. You have two classes: `Pet` (has `name` and `species`, and can `describe()` itself) and `Owner` (has `name` and `phone`). One owner can own zero or more pets; each pet has one owner.
 
-1. Write the concepts (5–6 classes) in `notes/gym-analysis.md`.
-2. Draw `diagrams/gym-analysis-class.puml`: classes, attributes (names only), one association with multiplicity + role, one composition.
-3. Draw `diagrams/gym-design-class.puml`: visibility, Java types for every attribute, at least 8 full method signatures, multiplicities at both ends, role labels on associations, one composition.
-4. Write a 4-line note in `notes/gym.md`: for each relationship, say why it is association/aggregation/composition.
-5. Render both, embed both with captions naming **analysis** and **design** respectively.
+1. Copy your practice file to `diagrams/clinic-analysis.puml`. Delete the Book/Member parts. Write the **analysis** version: two class boxes with attribute **names only** (no types, no methods) and one association line with the label `owns >` and multiplicities that read "one Owner owns 0..\* Pets; each Pet has 1 Owner".
+2. Render and look at it. Embed in README with caption `*Analysis · class diagram · pet clinic*`.
+3. Copy it to `diagrams/clinic-design.puml`. Turn it into the **design** version: add visibility (`-`/`+`), **types on every attribute** (`name : String`, `phone : String`, `species : String`), and add the two methods `+ describe() : String` on `Pet` and `+ pets() : int` on `Owner`? — no: `+ describe() : String` on `Pet` and `+ contact() : String` on `Owner`.
+4. Add a third class `Visit` with `- date : LocalDate` and `- costCents : int` and `+ price() : int`. Connect: one Pet has 0..\* Visits, each Visit belongs to 1 Pet. Use a **composition** `*--` (delete the pet → its visit records go too) and write the label `has >`.
+5. Render both, embed the design one with caption `*Design · class diagram · pet clinic*`, commit + push.
 
-**Rules:** Every attribute in the design diagram has a datatype. Every method has a full signature. No attribute without a type. Composition must be justified — not just "it looked nice".
+**Rules:** in the design diagram, every attribute has a type and every method has `()` and a return type. Multiplicities on **both** ends of every line. Two diagrams, two labels.
 
 ## Solution — compare after you finish
 
+Analysis (fragment):
+
 ```plantuml
 @startuml
-class Member {
-  - id : int
+class Pet {
+  name
+  species
+}
+class Owner {
+  name
+  phone
+}
+Owner "1" -- "0..*" Pet : owns >
+@enduml
+```
+
+Design (fragment):
+
+```plantuml
+@startuml
+class Pet {
   - name : String
-  - joinedOn : LocalDate
-  + id() : int
-  + name() : String
-  + addSubscription(months : int) : void
+  - species : String
+  + describe() : String
 }
-class Subscription {
-  - startsOn : LocalDate
-  - months : int
-  + endDate() : LocalDate
-  + isActiveOn(day : LocalDate) : boolean
-}
-class Session {
-  - when : LocalDateTime
-  - capacity : int
-  + book(m : Member) : boolean
-  + attendees() : List<Member>
-}
-class MembershipPlan {
+class Owner {
   - name : String
-  - monthlyCents : long
-  + priceFor(months : int) : long
+  - phone : String
+  + contact() : String
 }
-Member "1" -- "0..*" Subscription : holds >
-Member "0..*" -- "0..*" Session : books >
-Session "1" o-- "0..*" Member : attendees >
-Subscription "0..*" --> "1" MembershipPlan : plan >
+class Visit {
+  - date : LocalDate
+  - costCents : int
+  + price() : int
+}
+Owner "1" -- "0..*" Pet : owns >
+Pet "1" *-- "0..*" Visit : has >
 @enduml
 ```
 
 **Why it works:**
 
-- **Every attribute is typed** (`- id : int`, `- joinedOn : LocalDate`) — that's the design requirement, and it's checked before anything else.
-- **`Member "1" -- "0..*" Subscription`** reads: one member holds zero-to-many subscriptions; each subscription belongs to one member. Written in code as a `List<Subscription>` on `Member` (or `member` field on `Subscription`), and the multiplicity is what tells you which side.
-- **A subscription has a plan (many-to-one)**, not a composition — a `MembershipPlan` exists on its own (you can delete a subscription and keep the plan). `Session "1" o-- "0..*" Member` is aggregation: the session lists members but doesn't own them.
-- **Full signatures** like `+ book(m : Member) : boolean` show the parameters, return type and visibility — you can type them straight into Java.
-- **The analysis diagram has no visibility or types**, which is correct: it describes the concepts, not the code.
+- **Design = analysis + types + visibility + methods.** The boxes are the same concepts; only the amount of code-level detail differs.
+- **`Owner "1" -- "0..*" Pet`** reads: one owner owns zero-to-many pets; each pet has exactly one owner. Write the `1` next to Owner and `0..*` next to Pet — the number sits at the end of the thing being counted.
+- **`Pet "1" *-- "0..*" Visit`** — a filled diamond next to `Pet` means Pet is the whole that owns the visits; the `0..*` next to Visit says how many visits one pet can have.
+- **`+ describe() : String`** has visibility, parentheses and a return type — that is what "full signature" means, and the Labb 1 spec requires it.
 
 ## Check yourself
 
-1. `Order "1" *-- "1..*" OrderLine` — how many OrderLines does an Order have, and what does the star mean for their lifetime?
-2. Name one concrete difference between the analysis and design versions of the same class.
+1. In `Library "1" -- "0..*" Book : holds >`, how many libraries can a book belong to?
+2. Name two things a **design** class diagram has that an **analysis** diagram does not.
 
-**Key:** 1. One to many (at least one) OrderLines; the `*--` composition means the lines' lifecycle is tied to the order — when the order goes, its lines go. 2. Design has visibility, Java types, and full method signatures (plus implementation-level relationships); analysis has bare domain names and concepts only.
+**Key:** 1. Exactly one (`1`). 2. Attribute types, visibility (`+`/`-`), and full method signatures.
 
-**Next:** `lessons/05-sequence-diagrams.md` — who talks to whom, in what order.
+**Next:** `lessons/05-sequence-diagrams.md` — who says what to whom, in order.

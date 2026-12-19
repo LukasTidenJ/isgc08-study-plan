@@ -1,6 +1,6 @@
 # 06 — Extra exercises
 
-**Allowed concepts:** lessons 01–06 — interfaces, abstract classes, `implements`, `extends`, polymorphism, default methods, functional interfaces, class-diagram `..|>`.
+**Allowed concepts:** lessons 00–06 — interfaces, abstract classes, `implements`, `extends`, polymorphism, default methods, functional interfaces, class-diagram `..|>`.
 
 No collections beyond `List.of` (08); no Swing (09).
 

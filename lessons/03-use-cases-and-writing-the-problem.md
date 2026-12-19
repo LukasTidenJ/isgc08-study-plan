@@ -1,8 +1,8 @@
 # 03 — Use-case diagrams & writing the problem textually
 
-**Goal:** Turn a plain requirement paragraph into a correct use-case diagram and a short written use case.
+**Goal:** Draw your first use-case diagram yourself — building it up one small step at a time — and write a short use-case description.
 
-**Before this:** `lessons/02-oo-theory-the-java-way.md` — you can render diagrams and push a repo.
+**Before this:** lessons 00–02. You have read a use-case diagram (lesson 00) and can render diagrams (lesson 01).
 
 **Time:** 40–55 min.
 
@@ -10,126 +10,183 @@
 
 ## The idea
 
-A **use-case diagram** shows *who uses the system* (actors) and *what goals they achieve* (use cases). Nothing else. Draw a rectangle for the **system boundary** and write the system name on it. Put **actors outside** the rectangle — an actor is a **role** (Customer, Librarian, Bank), not a person and not a module. Put **use cases inside** — each named **verb + object from the actor's world**: "Borrow book", "Save file", "Pay fine" — not "OpenButton", not "DBHandler".
+A **use-case diagram** shows:
 
-An **association** is a plain line between an actor and a use case. No arrows — a use case is a goal the actor initiates or takes part in.
+- **who** uses the system → the **actors** (stick figures, outside the box),
+- **what the system is** → a rectangle with the system's name (**system boundary**),
+- **what the actors can achieve** → **use cases** (ovals inside the box),
+- and **who can do what** → a plain line from an actor to a use case.
 
-Two relationships connect use cases:
+Only those four things go in the picture. Not classes, not buttons, not database tables.
 
-| Relationship | Means | Draw |
-|---|---|---|
-| `<<include>>` | the base use case **always** performs this one (like a subroutine) | dashed arrow `..>` from **base → included**, label `<<include>>` |
-| `<<extend>>` | this use case is an **optional/conditional** extension of the base | dashed arrow `..>` from **extending → base**, label `<<extend>>` |
+**Actors** are **roles**, not job titles or people: `Member`, `Librarian`, `Customer`. Someone can be several actors at once.
 
-Beginners overuse both. If the base use case can run without it, it's not an include. If everyone always does it, it's not an extend.
+**Use cases** are named **verb + object**, from the actor's point of view: `Borrow book`, `Save file`, `Pay fine`. Good test: can you say "the actor wants to ___"? Then it's a use case.
 
-**Not** in a use-case diagram: classes, sequence flows, decision boxes, "database", "the View", the "Login screen". A **written use-case description** goes *outside* the diagram: name, actors, precondition, a numbered main-success scenario (5–9 steps alternating actor/system, using intents not widget names), alternative flows numbered `3a`, `5a`…, postcondition.
+Two optional extras that link two use cases:
+
+- `<<include>>`: one use case **always** needs another one first. Arrow `..>` points **from** the one that needs it **to** the one it needs. Example: `Borrow book` always does `Check membership`.
+- `<<extend>>`: an **optional** variation. Arrow `..>` points **from** the optional one **to** the normal one. Example: `Pay fine` can extend `Borrow book` (only sometimes does the member also pay).
+
+For beginners: **draw plain lines first, add include/extend only if you can defend it in one sentence.** Most diagrams need zero or one of each.
+
+**The written use case.** A picture of ovals says little about the order of events. A short text does. It has:
+
+```
+Name:        Borrow book
+Actor:       Member
+Precondition: the member is identified
+Main success scenario:
+  1. Member chooses a book.
+  2. System checks the membership is active.
+  3. System records the loan.
+  4. System shows a confirmation.
+Postcondition: the member holds one loan
+Alternatives:
+  2a. Membership not active → system shows an error; end.
+```
+
+Note: step 2 does **not** say "clicks the green button". Use cases talk about **goals and information**, not buttons. The button belongs to the design, later.
 
 ## Type it
 
-Requirements for a **cinema ticket desk**: *"A customer can buy a ticket for a showing. To buy, the customer first chooses a seat. The customer pays by card; if card payment fails the booking is cancelled. A customer may also book seats without paying immediately."*
+We build one diagram in four small steps. After each step, render and look.
 
-PlantUML:
-
-```plantuml
-@startuml
-left to right direction
-actor Customer
-actor "Card issuer" as Bank
-rectangle "Cinema booking system" {
-  usecase "Buy ticket" as UC1
-  usecase "Choose seat" as UC2
-  usecase "Pay by card" as UC3
-  usecase "Reserve seats" as UC4
-}
-Customer -- UC1
-Customer -- UC4
-Customer -- UC3
-Bank -- UC3
-UC1 .> UC2 : <<include>>
-UC3 .> UC1 : <<extend>>
-@enduml
-```
-
-Look at the arrows: `Buy ticket` **always** chooses a seat → `<<include>>` from Buy ticket → Choose seat. `Pay by card` is **conditional** → `<<extend>>` from Pay by card → Buy ticket. And "Card issuer" is an actor because it's an *external system* with a role in the goal.
-
-## Exercise — build it yourself
-
-A **city library**: *"Members borrow books. The librarian registers new members. Members can search the catalogue and reserve a book that is on loan. If a member returns a book late, a fine is issued and the member must pay it before borrowing again."*
-
-1. List the actors. Include one external system if the requirement implies one, and check that each actor is a role, not a class.
-2. List the use cases (verb-object, from the actor's world). At least 6.
-3. Draw `diagrams/library-use-case.puml`: boundary, actors, use cases, plain association lines.
-4. Add **one** genuine `<<include>>` and **one** genuine `<<extend>>`; render to `.svg` and embed it in your README with a caption.
-5. Write one use-case description for **Pay fine** in `notes/use-case-pay-fine.md`: precondition, 5–7 numbered success steps, **two** alternative flows (`3a`, `5a`), postcondition.
-6. Under the diagram, write one sentence per arrow justifying why it is include or extend.
-
-**Rules:** actors outside, use cases inside. Plain lines from actors. No widget names ("click OK") in the description. No classes.
-
-## Solution — compare after you finish
-
-Actors: **Member**, **Librarian** (and optionally **Bank** if card payment were part of the text — here it isn't, so leave it out; don't invent actors).
-
-Use cases: Search catalogue, Borrow book, Return book, Reserve book, Register member, Pay fine. (Not "Enter member ID", "Book", "Fine", "The user interface".)
-
-Diagram:
+**Step 1 — one actor, one use case.** Create `diagrams/library-use-case.puml` with:
 
 ```plantuml
 @startuml
 left to right direction
 actor Member
-actor Librarian
-rectangle "City library" {
+rectangle "Library system" {
+  usecase "Search catalogue" as UC1
+}
+Member -- UC1
+@enduml
+```
+
+Render: `java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/library-use-case.puml"` and open the `.svg`.
+*You should see:* a stick figure `Member`, a box titled "Library system" with one oval, and a line between them.
+
+**Step 2 — more use cases.** Add three ovals inside the rectangle and one line per use case:
+
+```plantuml
+@startuml
+left to right direction
+actor Member
+rectangle "Library system" {
   usecase "Search catalogue" as UC1
   usecase "Borrow book" as UC2
   usecase "Return book" as UC3
   usecase "Reserve book" as UC4
-  usecase "Register member" as UC5
-  usecase "Pay fine" as UC6
-  usecase "Check borrowing status" as UC7
+  usecase "Pay fine" as UC5
 }
 Member -- UC1
 Member -- UC2
 Member -- UC3
 Member -- UC4
-Member -- UC6
-Librarian -- UC5
-UC2 .> UC7 : <<include>>
-UC6 .> UC2 : <<extend>>
+Member -- UC5
 @enduml
 ```
 
-Written use case **Pay fine**:
+**Step 3 — add a second actor.** A librarian can do something a member can't. Add a second stick figure and its line:
+
+```plantuml
+actor Librarian
+...
+usecase "Register member" as UC6
+...
+Librarian -- UC6
+```
+
+**Step 4 — one `<<include>>`.** "Borrow book always checks the membership first." Add the extra use case and the dashed arrow:
+
+```plantuml
+usecase "Check membership" as UC7
+...
+UC2 .> UC7 : <<include>>
+```
+
+Render and look: `UC2` points a dashed arrow **towards** `UC7`. Read it as "Borrow book *includes* Check membership".
+
+**Step 5 — embed it.** Add to your README:
+
+```markdown
+![Analysis use-case diagram: library](diagrams/library-use-case.svg)
+
+*Analysis · use-case diagram · library*
+```
+
+Commit and push. (We'll write the use-case text in the exercise.)
+
+## Exercise — build it yourself
+
+A **cinema**: *"A customer can buy a ticket for a showing. To buy a ticket the customer must choose a seat. The customer pays by card. A customer can also reserve seats for later. A staff member can add a new showing."*
+
+1. Copy your `library-use-case.puml` to `diagrams/cinema-use-case.puml`. You'll delete the library parts and keep the skeleton.
+2. Actors: `Customer` and `Staff`. Use cases at least: `Buy ticket`, `Choose seat`, `Pay by card`, `Reserve seats`, `Add showing`. Identify which actor gets which line.
+3. Make `Pay by card` an `<<extend>>` of `Buy ticket` (only sometimes do you pay right now): dashed arrow **from** `Pay by card` **to** `Buy ticket`, label `<<extend>>`.
+4. Make `Buy ticket` `<<include>>` `Choose seat`: dashed arrow **from** `Buy ticket` **to** `Choose seat`.
+5. Render, open the `.svg`. Check by eye: actors outside the rectangle; ovals inside; lines are plain (no arrows) from actors; the two dashed arrows point the right way.
+6. Embed it in README with caption `*Analysis · use-case diagram · cinema*`. Commit + push.
+7. Write the text for **Buy ticket** in `notes/cinema-buy-ticket.md`: preconditions, **5–7 numbered steps** (actor does / system does), **two alternatives** labelled from their step (`2a`, `5a`), and a postcondition. No button names.
+
+**Rules:** actors outside, use cases inside. Actor lines have no arrows. Every use case has a verb in its name.
+
+## Solution — compare after you finish
+
+```plantuml
+@startuml
+left to right direction
+actor Customer
+actor Staff
+rectangle "Cinema system" {
+  usecase "Buy ticket" as UC1
+  usecase "Choose seat" as UC2
+  usecase "Pay by card" as UC3
+  usecase "Reserve seats" as UC4
+  usecase "Add showing" as UC5
+}
+Customer -- UC1
+Customer -- UC3
+Customer -- UC4
+Staff -- UC5
+UC1 .> UC2 : <<include>>
+UC3 .> UC1 : <<extend>>
+@enduml
+```
+
+Written use case:
 
 ```
-Name: Pay fine
-Actor: Member
-Precondition: The member has at least one unpaid fine.
+Name: Buy ticket
+Actor: Customer
+Precondition: The customer is at the ticket desk and a showing is selected.
 Main success scenario:
-  1. Member identifies themselves at the counter.
-  2. System shows the outstanding fines.
-  3. Member pays the total amount.
-  4. System records the payment and marks the fines paid.
-  5. System shows a receipt.
-Postcondition: The member has no unpaid fines.
+  1. Customer selects a showing.
+  2. System shows the free seats.
+  3. Customer chooses a seat.
+  4. System holds the seat.
+  5. Customer pays by card.
+  6. System confirms the payment and issues the ticket.
+Postcondition: The seat is sold and the customer has a ticket.
 Alternatives:
-  3a. Member pays part of the total → system records the partial payment and updates the outstanding balance; continue at 5.
-  4a. Payment is refused → system shows an error message and leaves the fines unpaid; end.
+  3a. Customer chooses no seat → system keeps the showing open; end.
+  5a. Card payment is refused → system releases the held seat and shows a message; end.
 ```
 
 **Why it works:**
 
-- **`Borrow book <<include>> Check borrowing status`** — you can't borrow without the status check; it runs *every* time. Arrow goes from the base (Borrow) to the included.
-- **`Pay fine <<extend>> Borrow book`** — paying a fine is an optional thing the *member* can choose to do; not every loan involves paying. Arrow goes from the paying case to the base.
-- **The description has no widget names.** "Member pays the total amount" is intent; the *design* decides it's a `JButton`. Use cases stay above the UI.
-- **Alternative flows have labels (`3a`, `4a`)** so your reader can find the step they branch from — the same idea the sequence diagrams' `alt` fragments will use.
-- **The actor list came from the text**, not from imagination — "Bank" is not an actor here because no card payment was mentioned in this requirement.
+- **`Buy ticket <<include>> Choose seat`**: every ticket purchase needs a seat; the arrow points from the base use case to the required one. It runs every time → include.
+- **`Pay by card <<extend>> Buy ticket`**: paying right now is optional (you could reserve instead); the arrow points from the optional case to the base. Sometimes → extend.
+- **`Customer -- Buy ticket`** is a plain line — actors are never connected with dashed arrows.
+- **The text has no button names** and the alternatives are numbered after the step they replace (they both end with "end" so nothing is left hanging).
 
 ## Check yourself
 
-1. Why is "Login screen" not a use case, and what would you name a *goal* instead?
-2. `<<extend>>` — which way does the dashed arrow point, and what condition must hold?
+1. `<<extend>>` — which way does the dashed arrow point?
+2. Why is "Login screen" not a use case?
 
-**Key:** 1. A screen is a UI mechanism, not an actor goal; name the goal instead ("Log in", "Search catalogue"). 2. From the extending (optional) use case **to** the base use case; the extension happens only when its condition holds (e.g. "the member also wants to pay a fine").
+**Key:** 1. From the optional use case **to** the base use case. 2. A screen is a piece of UI, not a goal — the goal would be "Log in".
 
-**Next:** `lessons/04-class-diagrams-analysis-vs-design.md` — boxes, attributes, multiplicities, analysis vs design.
+**Next:** `lessons/04-class-diagrams-analysis-vs-design.md` — build a class diagram box by box.

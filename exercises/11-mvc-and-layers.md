@@ -1,6 +1,6 @@
 # 11 — Extra exercises
 
-**Allowed concepts:** lessons 01–11 — MVC layers, boundary interfaces, single boundary class per layer, design class/sequence diagrams, Swing view behind an interface.
+**Allowed concepts:** lessons 00–11 — MVC layers, boundary interfaces, single boundary class per layer, design class/sequence diagrams, Swing view behind an interface.
 
 ## Exercise 1 — Layer assignment
 

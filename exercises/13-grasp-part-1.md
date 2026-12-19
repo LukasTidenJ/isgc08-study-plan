@@ -1,6 +1,6 @@
 # 13 — Extra exercises
 
-**Allowed concepts:** lessons 01–13 — GRASP part 1: Information Expert, Creator, Controller, Low Coupling, High Cohesion, plus class diagrams with signatures and multiplicities.
+**Allowed concepts:** lessons 00–13 — GRASP part 1: Information Expert, Creator, Controller, Low Coupling, High Cohesion, plus class diagrams with signatures and multiplicities.
 
 ## Exercise 1 — Expert assignments in a library
 

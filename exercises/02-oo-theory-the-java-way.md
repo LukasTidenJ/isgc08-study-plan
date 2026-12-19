@@ -1,6 +1,6 @@
 # 02 — Extra exercises
 
-**Allowed concepts:** lessons 01–02 — classes, objects, encapsulation, inheritance, composition, polymorphism, class-diagram notation.
+**Allowed concepts:** lessons 00–02 — classes, objects, encapsulation, inheritance, composition, polymorphism, class-diagram notation.
 
 No interfaces (06), no collections beyond `List.of` (08). Code goes in `playground/`.
 

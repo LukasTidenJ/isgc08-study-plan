@@ -1,6 +1,6 @@
 # 10 — Extra exercises
 
-**Allowed concepts:** lessons 01–10 — `ActionListener` (lambda/anonymous/inner class), `MouseAdapter`, `MouseMotionAdapter`, `KeyStroke` accelerators, `WindowAdapter`, `DocumentListener`, `JOptionPane`, `JFileChooser`, `repaint`, fields for gesture state.
+**Allowed concepts:** lessons 00–10 — `ActionListener` (lambda/anonymous/inner class), `MouseAdapter`, `MouseMotionAdapter`, `KeyStroke` accelerators, `WindowAdapter`, `DocumentListener`, `JOptionPane`, `JFileChooser`, `repaint`, fields for gesture state.
 
 ## Exercise 1 — Move a rectangle by dragging
 

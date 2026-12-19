@@ -1,6 +1,6 @@
 # 05 — Extra exercises
 
-**Allowed concepts:** lessons 01–05 — use cases, class diagrams, sequence diagrams (analysis + design), fragments, activation, matching signatures.
+**Allowed concepts:** lessons 00–05 — use cases, class diagrams, sequence diagrams (analysis + design), fragments, activation, matching signatures.
 
 ## Exercise 1 — Login: analysis + design pair
 

@@ -1,6 +1,6 @@
 # 14 — Extra exercises
 
-**Allowed concepts:** lessons 01–14 — GRASP part 2: Polymorphism, Pure Fabrication, Indirection, Protected Variations, Don't talk to strangers, and the GRASP→GoF bridge (no GoF implementations yet).
+**Allowed concepts:** lessons 00–14 — GRASP part 2: Polymorphism, Pure Fabrication, Indirection, Protected Variations, Don't talk to strangers, and the GRASP→GoF bridge (no GoF implementations yet).
 
 ## Exercise 1 — Four variations, four shields
 

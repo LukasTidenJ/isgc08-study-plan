@@ -1,6 +1,6 @@
 # 04 — Extra exercises
 
-**Allowed concepts:** lessons 01–04 — analysis vs design class diagrams, attributes with types (design), full signatures, multiplicities, association/aggregation/composition/inheritance, role labels.
+**Allowed concepts:** lessons 00–04 — analysis vs design class diagrams, attributes with types (design), full signatures, multiplicities, association/aggregation/composition/inheritance, role labels.
 
 ## Exercise 1 — Hospital: analysis then design
 

@@ -1,6 +1,6 @@
 # Labb 1 — UML model of a text editor (design only)
 
-> **Do after:** lessons 01–05 (repos + markdown, OO theory, use cases, class diagrams, sequence diagrams).
+> **Do after:** lessons 00–05 (repos + markdown, OO theory, use cases, class diagrams, sequence diagrams).
 > **No submission.** This lab is for your own learning — but it is the rehearsal for the UML the oral exam asks you about.
 > **Docs:** the `ISGC08-examples` repo (read the design-model example referenced by the spec), `resources.md`.
 
