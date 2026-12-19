@@ -99,6 +99,11 @@ class Player {
 
 ### Exercise 3
 
+![Class diagram — Extra exercises (1)](../diagrams/ex-02-oo-theory-the-java-way-1.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 abstract class Shape {
@@ -128,5 +133,7 @@ Shape <|-- Triangle
 Shape "0..*" --> "1" Palette : drawn with >
 @enduml
 ```
+
+</details>
 
 **Why it works:** the `<|--` arrows point from superclass to subclass (PlantUML draws the triangle at the superclass end). The `-->` association is navigable from Shape to Palette and carries the role label `drawn with`.

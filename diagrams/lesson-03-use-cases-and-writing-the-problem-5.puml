@@ -1,0 +1,18 @@
+@startuml
+left to right direction
+actor Customer
+actor Staff
+rectangle "Cinema system" {
+  usecase "Buy ticket" as UC1
+  usecase "Choose seat" as UC2
+  usecase "Pay by card" as UC3
+  usecase "Reserve seats" as UC4
+  usecase "Add showing" as UC5
+}
+Customer -- UC1
+Customer -- UC3
+Customer -- UC4
+Staff -- UC5
+UC1 .> UC2 : <<include>>
+UC3 .> UC1 : <<extend>>
+@enduml

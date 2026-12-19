@@ -67,6 +67,8 @@ Member -- UC1
 @enduml
 ```
 
+![Use-case diagram — Use-case diagrams & writing the problem textually (1)](../diagrams/lesson-03-use-cases-and-writing-the-problem-1.svg)
+
 Render: `java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/library-use-case.puml"` and open the `.svg`.
 *You should see:* a stick figure `Member`, a box titled "Library system" with one oval, and a line between them.
 
@@ -90,6 +92,8 @@ Member -- UC4
 Member -- UC5
 @enduml
 ```
+
+![Use-case diagram — Use-case diagrams & writing the problem textually (2)](../diagrams/lesson-03-use-cases-and-writing-the-problem-2.svg)
 
 **Step 3 — add a second actor.** A librarian can do something a member can't. Add a second stick figure and its line:
 
@@ -137,6 +141,11 @@ A **cinema**: *"A customer can buy a ticket for a showing. To buy a ticket the c
 
 ## Solution — compare after you finish
 
+![Use-case diagram — Use-case diagrams & writing the problem textually (5)](../diagrams/lesson-03-use-cases-and-writing-the-problem-5.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 left to right direction
@@ -157,6 +166,8 @@ UC1 .> UC2 : <<include>>
 UC3 .> UC1 : <<extend>>
 @enduml
 ```
+
+</details>
 
 Written use case:
 

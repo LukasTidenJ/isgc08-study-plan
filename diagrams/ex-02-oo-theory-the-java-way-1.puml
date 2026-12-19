@@ -1,0 +1,27 @@
+@startuml
+abstract class Shape {
+  - name : String
+  + Shape(name : String)
+  + name() : String
+  {abstract} + area() : double
+}
+class Circle {
+  - radius : double
+  + area() : double
+}
+class Rect {
+  # w : double
+  # h : double
+  + area() : double
+}
+class Square
+class Triangle
+class Palette {
+  - colours : String
+}
+Shape <|-- Circle
+Shape <|-- Rect
+Rect <|-- Square
+Shape <|-- Triangle
+Shape "0..*" --> "1" Palette : drawn with >
+@enduml

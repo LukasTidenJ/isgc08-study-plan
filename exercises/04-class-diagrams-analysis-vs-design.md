@@ -31,6 +31,11 @@
 
 **Build:** The diagram below has five defects. Find and fix them.
 
+![Class diagram — Extra exercises (1)](../diagrams/ex-04-class-diagrams-analysis-vs-design-1.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 class User {
@@ -48,6 +53,8 @@ User <|-- Admin
 @enduml
 ```
 
+</details>
+
 **Rules:** defect = missing type, missing visibility/return type, wrong relationship kind, missing multiplicity, or bad inheritance arrow.
 
 ## Solutions
@@ -55,6 +62,11 @@ User <|-- Admin
 ### Exercise 1
 
 Analysis (fragment):
+
+![Class diagram — Extra exercises (2)](../diagrams/ex-04-class-diagrams-analysis-vs-design-2.svg)
+
+<details>
+<summary>PlantUML source</summary>
 
 ```plantuml
 @startuml
@@ -69,6 +81,8 @@ Bed "0..1" -- "0..*" Admission : used by >
 Doctor "1" -- "0..*" Admission : responsible >
 @enduml
 ```
+
+</details>
 
 Design adds:
 

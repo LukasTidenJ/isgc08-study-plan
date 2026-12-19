@@ -141,6 +141,11 @@ and in `main` print `new Circle(2).largerThan(new Rect(3, 3))` — it compiles w
 7. Compile and run (same two commands as in Type it, with `InvoicesDemo`).
 8. Draw the design class diagram in `diagrams/invoices-class.puml` from this skeleton (fill in the rest):
 
+![Class diagram — Interfaces, abstract classes & polymorphism (1)](../diagrams/lesson-06-interfaces-abstract-polymorphism-1.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 interface Payable {
@@ -160,6 +165,8 @@ Payable <|.. Invoice
 Payable <|.. Subscription
 @enduml
 ```
+
+</details>
 
 9. Render it and embed it in your README with the caption `*Design · class diagram · invoices*`.
 

@@ -1,0 +1,9 @@
+@startuml
+actor User
+participant ":Machine" as M
+participant ":Stock" as S
+User -> M : insert coin
+M -> S : isAvailable(product)
+S --> M : true
+M --> User : show "ready"
+@enduml

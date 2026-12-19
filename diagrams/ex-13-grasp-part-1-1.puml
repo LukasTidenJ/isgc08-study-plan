@@ -1,0 +1,24 @@
+@startuml
+class ShopController {
+  + addItem(orderId : long, isbn : String, qty : int) : void
+  + submitOrder(orderId : long) : boolean
+}
+class Shop {
+  - orders : List<Order>
+  + createOrder(customer : String) : Order
+  + order(id : long) : Order
+}
+class Order {
+  - customer : String
+  - lines : List<OrderLine>
+  + addLine(l : OrderLine) : void
+}
+class OrderLine {
+  - isbn : String
+  - qty : int
+  + subtotal() : long
+}
+ShopController --> Shop : delegates >
+Shop "1" *-- "0..*" Order : holds >
+Order "1" *-- "1..*" OrderLine : contains >
+@enduml

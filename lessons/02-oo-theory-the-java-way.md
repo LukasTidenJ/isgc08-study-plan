@@ -131,6 +131,11 @@ public class AccountDemo {
 5. Run it. *You should see* `savings: 10200 cents` and `checking: 5000 cents`.
 6. Draw a class diagram of your hierarchy in `diagrams/account-class.puml`: `Account` box (with its field and methods), the two subclass boxes, and inheritance arrows. Start from this skeleton and fill in the blanks:
 
+![Class diagram — OO theory, the Java way (1)](../diagrams/lesson-02-oo-theory-the-java-way-1.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 abstract class Account {
@@ -145,6 +150,8 @@ Account <|-- SavingsAccount
 Account <|-- CheckingAccount
 @enduml
 ```
+
+</details>
 
 7. Render it (`java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/account-class.puml"`) and embed it in your README with a caption:
    `*Analysis · class diagram · accounts*`.

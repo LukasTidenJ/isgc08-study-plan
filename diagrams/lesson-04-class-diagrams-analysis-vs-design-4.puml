@@ -1,0 +1,12 @@
+@startuml
+class Book {
+  - title : String
+  - pages : int
+  + borrow() : void
+  + isLong() : boolean
+}
+class Member {
+  - name : String
+}
+Member "1" -- "0..*" Book : borrows >
+@enduml

@@ -1,0 +1,9 @@
+@startuml
+actor User
+participant ":ATM" as ATM
+participant ":Bank" as Bank
+User -> ATM : enter card
+ATM -> Bank : check the card
+Bank --> ATM : approved
+ATM --> User : show menu
+@enduml

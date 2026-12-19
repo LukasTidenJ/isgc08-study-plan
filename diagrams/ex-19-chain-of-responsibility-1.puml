@@ -1,0 +1,15 @@
+@startuml
+interface Node {
+  + handleClick(p : Point) : boolean
+}
+class Leaf {
+  + handleClick(p : Point) : boolean
+}
+class Group {
+  - children : List<Node>
+  + handleClick(p : Point) : boolean
+}
+Node <|.. Leaf
+Node <|.. Group
+Group "1" *-- "0..*" Node : children >
+@enduml

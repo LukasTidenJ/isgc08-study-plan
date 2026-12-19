@@ -77,6 +77,8 @@ class Book
 @enduml
 ```
 
+![Class diagram — Class diagrams: analysis vs design (1)](../diagrams/lesson-04-class-diagrams-analysis-vs-design-1.svg)
+
 Render: `java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/practice-class.puml"` → open the `.svg`. You see one box: `Book`.
 
 **Step 2 — add the data.** A box gets a curly-brace block. Inside it, one line per attribute. Start the attribute with `-` (private), then name, colon, type:
@@ -89,6 +91,8 @@ class Book {
 }
 @enduml
 ```
+
+![Class diagram — Class diagrams: analysis vs design (2)](../diagrams/lesson-04-class-diagrams-analysis-vs-design-2.svg)
 
 Render → the middle room now has two lines.
 
@@ -104,6 +108,8 @@ class Book {
 }
 @enduml
 ```
+
+![Class diagram — Class diagrams: analysis vs design (3)](../diagrams/lesson-04-class-diagrams-analysis-vs-design-3.svg)
 
 Render → a bottom room has appeared.
 
@@ -123,6 +129,8 @@ class Member {
 Member "1" -- "0..*" Book : borrows >
 @enduml
 ```
+
+![Class diagram — Class diagrams: analysis vs design (4)](../diagrams/lesson-04-class-diagrams-analysis-vs-design-4.svg)
 
 Render → two boxes joined by a line, `1` near Member, `0..*` near Book. Read it: "one Member borrows 0..\* Books; each Book is borrowed by 1 Member" (not perfectly true in a library, but that's the drawing).
 
@@ -144,6 +152,11 @@ A **pet clinic**. You have two classes: `Pet` (has `name` and `species`, and can
 
 Analysis (fragment):
 
+![Class diagram — Class diagrams: analysis vs design (5)](../diagrams/lesson-04-class-diagrams-analysis-vs-design-5.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 class Pet {
@@ -158,7 +171,14 @@ Owner "1" -- "0..*" Pet : owns >
 @enduml
 ```
 
+</details>
+
 Design (fragment):
+
+![Class diagram — Class diagrams: analysis vs design (6)](../diagrams/lesson-04-class-diagrams-analysis-vs-design-6.svg)
+
+<details>
+<summary>PlantUML source</summary>
 
 ```plantuml
 @startuml
@@ -181,6 +201,8 @@ Owner "1" -- "0..*" Pet : owns >
 Pet "1" *-- "0..*" Visit : has >
 @enduml
 ```
+
+</details>
 
 **Why it works:**
 

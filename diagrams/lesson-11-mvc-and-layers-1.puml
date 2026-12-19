@@ -1,0 +1,22 @@
+@startuml
+interface ConverterModel {
+  + setFahrenheit(f : double) : void
+  + celsius() : double
+  + fahrenheit() : double
+}
+interface ConverterView {
+  + show(celsius : double, fahrenheit : double) : void
+  + onConvert(handler : Runnable) : void
+}
+class CelsiusModel
+class SwingConverterView
+class ConverterController {
+  - model : ConverterModel
+  - view : ConverterView
+  + convert(fahrenheit : double) : void
+}
+CelsiusModel ..|> ConverterModel
+SwingConverterView ..|> ConverterView
+ConverterController --> ConverterModel : model >
+ConverterController --> ConverterView : view >
+@enduml

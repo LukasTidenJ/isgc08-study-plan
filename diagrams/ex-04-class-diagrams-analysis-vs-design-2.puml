@@ -1,0 +1,11 @@
+@startuml
+class Patient { name }
+class Ward { name }
+class Bed { number }
+class Admission { admittedOn }
+class Doctor { name }
+Patient "1" -- "0..*" Admission : has >
+Ward "1" o-- "0..*" Bed : contains >
+Bed "0..1" -- "0..*" Admission : used by >
+Doctor "1" -- "0..*" Admission : responsible >
+@enduml

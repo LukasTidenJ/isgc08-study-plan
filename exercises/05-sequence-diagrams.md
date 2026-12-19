@@ -37,6 +37,11 @@
 
 ### Exercise 1
 
+![Sequence diagram — Extra exercises (1)](../diagrams/ex-05-sequence-diagrams-1.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 actor User
@@ -62,9 +67,16 @@ deactivate C
 @enduml
 ```
 
+</details>
+
 **Why it works:** `:LoginView` calls only `:LoginController` (the one boundary class); the controller calls `:UserFacade` (the only Model door); every arrow is a real signature you can write in Java. The analysis version would have `:User`, `:App`, `:AuthService` and intents, with the same `alt` shape.
 
 ### Exercise 2
+
+![Sequence diagram — Extra exercises (2)](../diagrams/ex-05-sequence-diagrams-2.svg)
+
+<details>
+<summary>PlantUML source</summary>
 
 ```plantuml
 @startuml
@@ -86,6 +98,8 @@ loop [until playlist empty]
 end
 @enduml
 ```
+
+</details>
 
 **Why it works:** the `loop` has a condition `[until playlist empty]`; the self-message carries the repeated check inside one object; the `opt` guards the "no next track" case — no fragment without a guard.
 

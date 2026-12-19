@@ -1,0 +1,14 @@
+@startuml
+actor User
+participant ":SwingConverterView" as V
+participant ":ConverterController" as C
+participant ":CelsiusModel" as M
+User -> V : click Konvertera
+V -> C : convert(212.0)
+activate C
+C -> M : setFahrenheit(212.0)
+C -> M : celsius()
+M --> C : 100.0
+C -> V : show(100.0, 212.0)
+deactivate C
+@enduml

@@ -1,0 +1,9 @@
+@startuml
+actor Customer
+participant ":Shop" as S
+participant ":Card" as C
+Customer -> S : buy(item)
+S -> C : charge(250)
+C --> S : approved
+S --> Customer : receipt
+@enduml

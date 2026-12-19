@@ -1,0 +1,8 @@
+@startuml
+left to right direction
+actor Member
+rectangle "Library system" {
+  usecase "Search catalogue" as UC1
+}
+Member -- UC1
+@enduml

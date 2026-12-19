@@ -30,6 +30,11 @@ Nothing to type here. Just look, and read the notes.
 
 ### 1. Use-case diagram
 
+![Use-case diagram — UML from zero (1)](../diagrams/lesson-00-uml-from-zero-1.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 left to right direction
@@ -43,12 +48,19 @@ Member -- UC2
 @enduml
 ```
 
+</details>
+
 - The stick figure is an **actor**: a *role* outside the system (a person, or another system). Here: `Member`.
 - The rectangle is the **system boundary** — everything the system does is inside it.
 - The ovals are **use cases**: goals the actor can achieve. They are named **verb + object** — "Borrow book", not "Book" or "Borrow button".
 - The plain line between actor and use case means "this actor can do this". No arrow.
 
 ### 2. Class diagram
+
+![Class diagram — UML from zero (2)](../diagrams/lesson-00-uml-from-zero-2.svg)
+
+<details>
+<summary>PlantUML source</summary>
 
 ```plantuml
 @startuml
@@ -65,6 +77,8 @@ Library "1" -- "0..*" Book : holds >
 @enduml
 ```
 
+</details>
+
 - A **class** is one box with three parts: the **name** on top, the **attributes** (the data each object remembers) in the middle, the **methods** (what the object can do) at the bottom.
 - `- title : String` — a **minus** means private (only the class itself can touch it). The word before the colon is the name; after the colon is the **type** (`String` = text, `int` = whole number).
 - `+ borrow() : void` — a **plus** means public (anyone can call it). `void` means it gives nothing back.
@@ -72,6 +86,11 @@ Library "1" -- "0..*" Book : holds >
   - `Library "1" -- "0..*" Book : holds >` reads: **one** Library holds **zero or more** Books; each Book is held by **exactly one** Library. The `holds` is just a label on the line.
 
 ### 3. Sequence diagram
+
+![Sequence diagram — UML from zero (3)](../diagrams/lesson-00-uml-from-zero-3.svg)
+
+<details>
+<summary>PlantUML source</summary>
 
 ```plantuml
 @startuml
@@ -84,6 +103,8 @@ Bank --> ATM : approved
 ATM --> User : show menu
 @enduml
 ```
+
+</details>
 
 - Each column is a **participant** (an actor or an object). Time runs **downward**.
 - A **solid arrow** (`->`) is a request or a message: "check the card".

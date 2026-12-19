@@ -1,0 +1,17 @@
+@startuml
+actor ":CardHolder" as H
+participant ":ATM" as A
+participant ":Bank" as B
+H -> A : request cash
+A -> B : check balance
+alt [sufficient]
+  B --> A : approved
+  A --> H : dispense cash
+  A -> B : debit account
+  A --> H : return card
+else [insufficient]
+  B --> A : refused
+  A --> H : show "insufficient funds"
+  A --> H : return card
+end
+@enduml

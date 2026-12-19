@@ -1,0 +1,18 @@
+@startuml
+left to right direction
+actor Member
+actor Instructor
+rectangle "Gym system" {
+  usecase "Book class" as Book
+  usecase "Cancel booking" as Cancel
+  usecase "Freeze membership" as Freeze
+  usecase "Register attendance" as Attend
+  usecase "Check membership active" as Check
+}
+Member -- Book
+Member -- Cancel
+Member -- Freeze
+Instructor -- Attend
+Book .> Check : <<include>>
+Freeze .> Book : <<extend>>
+@enduml

@@ -1,0 +1,12 @@
+@startuml
+abstract class Account {
+  - balance : long
+  + balance() : long
+  + deposit(cents : long) : void
+  {abstract} + kind() : String
+}
+class SavingsAccount
+class CheckingAccount
+Account <|-- SavingsAccount
+Account <|-- CheckingAccount
+@enduml

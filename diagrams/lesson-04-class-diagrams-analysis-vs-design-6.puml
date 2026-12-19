@@ -1,0 +1,19 @@
+@startuml
+class Pet {
+  - name : String
+  - species : String
+  + describe() : String
+}
+class Owner {
+  - name : String
+  - phone : String
+  + contact() : String
+}
+class Visit {
+  - date : LocalDate
+  - costCents : int
+  + price() : int
+}
+Owner "1" -- "0..*" Pet : owns >
+Pet "1" *-- "0..*" Visit : has >
+@enduml

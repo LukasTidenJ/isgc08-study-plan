@@ -19,6 +19,11 @@
 
 Here is a box:
 
+![Class diagram — Extra exercises (1)](../diagrams/ex-00-uml-from-zero-1.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 class Invoice {
@@ -29,6 +34,8 @@ class Invoice {
 }
 @enduml
 ```
+
+</details>
 
 Answer:
 1. What is the class called?
@@ -42,6 +49,11 @@ Answer:
 
 **Goal:** Read who asks whom, and which arrow is an answer.
 
+![Sequence diagram — Extra exercises (2)](../diagrams/ex-00-uml-from-zero-2.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 actor Customer
@@ -53,6 +65,8 @@ C --> S : approved
 S --> Customer : receipt
 @enduml
 ```
+
+</details>
 
 Answer:
 1. How many participants are there, and what are they called?

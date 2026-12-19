@@ -1,0 +1,12 @@
+@startuml
+class Book {
+  - title : String
+  - pages : int
+  + borrow() : void
+  + isLong() : boolean
+}
+class Library {
+  - name : String
+}
+Library "1" -- "0..*" Book : holds >
+@enduml

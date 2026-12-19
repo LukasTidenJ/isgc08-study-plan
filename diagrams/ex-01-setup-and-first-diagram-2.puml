@@ -1,0 +1,5 @@
+@startuml
+Anna -> Bo : Hej!
+Bo -> Cissi : A hälsar!
+Cissi --> Anna : Hej själv!
+@enduml

@@ -1,0 +1,29 @@
+@startuml
+actor ":CardHolder" as H
+participant ":ATMView" as V
+participant ":ATMController" as C
+participant ":BankFacade" as F
+participant ":BankService" as B
+H -> V : insertCard()
+V -> C : onCardInserted()
+H -> V : enterAmount(500)
+V -> C : onWithdrawRequested(500)
+activate C
+C -> F : withdraw(card, 500) : Result
+activate F
+F -> B : checkBalance(card, 500) : boolean
+activate B
+B --> F : true
+deactivate B
+alt [approved]
+  F -> B : debit(card, 500)
+  F --> C : Result.ok()
+  C --> V : showCash(500)
+else [refused]
+  F --> C : Result.insufficient()
+  C --> V : showMessage("insufficient funds")
+end
+deactivate F
+C --> V : ejectCard()
+deactivate C
+@enduml

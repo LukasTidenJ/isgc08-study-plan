@@ -55,6 +55,11 @@
 
 ### Exercise 2
 
+![Class diagram — Extra exercises (1)](../diagrams/ex-13-grasp-part-1-1.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 class ShopController {
@@ -81,6 +86,8 @@ Shop "1" *-- "0..*" Order : holds >
 Order "1" *-- "1..*" OrderLine : contains >
 @enduml
 ```
+
+</details>
 
 **Why it works:** `ShopController` (GRASP Controller) receives the system event from the UI; `Order.addLine` / `Shop.createOrder` are **Creators**: `Order` contains `OrderLine`s and has the line data; `Shop` records orders. The UI only sends `addItem(...)`/`submitOrder(...)` to the controller.
 

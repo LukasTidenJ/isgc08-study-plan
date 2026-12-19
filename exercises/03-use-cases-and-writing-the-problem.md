@@ -43,6 +43,11 @@ Actors: **Member**, **Instructor**. (Not "the gym", not "database".)
 
 Use cases: Book class, Cancel booking, Freeze membership, Register attendance, Check membership active. Not use cases: "Booking form", "Class entity", "Log in".
 
+![Use-case diagram — Extra exercises (1)](../diagrams/ex-03-use-cases-and-writing-the-problem-1.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 left to right direction
@@ -63,6 +68,8 @@ Book .> Check : <<include>>
 Freeze .> Book : <<extend>>
 @enduml
 ```
+
+</details>
 
 **Why it works:** every booking runs the check → `<<include>>` from Book class to Check. Freezing is an optional variation the member may choose → `<<extend>>` from Freeze to Book (extending → base). "Cancel booking" is a separate goal, not an extension — no arrow needed between them.
 

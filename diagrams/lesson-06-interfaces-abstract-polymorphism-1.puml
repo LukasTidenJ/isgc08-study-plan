@@ -1,0 +1,17 @@
+@startuml
+interface Payable {
+  + amountDue() : double
+}
+class Invoice {
+  - number : String
+  - net : double
+  + amountDue() : double
+}
+class Subscription {
+  - plan : String
+  - months : int
+  - monthly : double
+}
+Payable <|.. Invoice
+Payable <|.. Subscription
+@enduml

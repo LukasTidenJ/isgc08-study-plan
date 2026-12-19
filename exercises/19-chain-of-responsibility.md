@@ -100,6 +100,11 @@ class LoggingHandler implements Handler {
 
 ### Exercise 3
 
+![Class diagram — Extra exercises (1)](../diagrams/ex-19-chain-of-responsibility-1.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 interface Node {
@@ -118,6 +123,13 @@ Group "1" *-- "0..*" Node : children >
 @enduml
 ```
 
+</details>
+
+![Sequence diagram — Extra exercises (2)](../diagrams/ex-19-chain-of-responsibility-2.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 participant ":Group(root)" as G
@@ -134,5 +146,7 @@ I --> G : true
 G --> : true
 @enduml
 ```
+
+</details>
 
 **Why it works:** `Group` decides the order (reverse children = topmost first) and returns `true` as soon as a child handled the request; a `false` at the root tells the caller nothing handled it. That's the hypothetical shape the VG criteria describe — the lab's actual chain is your design.

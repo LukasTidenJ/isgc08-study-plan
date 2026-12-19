@@ -1,0 +1,6 @@
+@startuml
+class Book {
+  - title : String
+  - pages : int
+}
+@enduml

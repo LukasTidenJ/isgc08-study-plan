@@ -1,0 +1,5 @@
+@startuml
+actor User
+participant ":Machine" as M
+User -> M : insert coin
+@enduml

@@ -1,0 +1,11 @@
+@startuml
+class Pet {
+  name
+  species
+}
+class Owner {
+  name
+  phone
+}
+Owner "1" -- "0..*" Pet : owns >
+@enduml

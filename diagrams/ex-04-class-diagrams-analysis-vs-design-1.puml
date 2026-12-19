@@ -1,0 +1,14 @@
+@startuml
+class User {
+  - name
+  + save()
+}
+class Document {
+  - title : String
+  + String getTitle()
+}
+class File
+User "1" -- "0..*" Document
+Document *-- File
+User <|-- Admin
+@enduml

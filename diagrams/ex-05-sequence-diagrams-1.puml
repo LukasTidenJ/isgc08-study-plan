@@ -1,0 +1,22 @@
+@startuml
+actor User
+participant ":LoginView" as V
+participant ":LoginController" as C
+participant ":UserFacade" as F
+participant ":CredentialStore" as S
+User -> V : type user, pass + click
+V -> C : login("anna", "secret")
+activate C
+C -> F : authenticate(user, pass) : boolean
+activate F
+F -> S : find(user)
+S --> F : hashed
+F --> C : true
+deactivate F
+alt valid
+  C -> V : showMain()
+else invalid
+  C -> V : showError("bad credentials")
+end
+deactivate C
+@enduml

@@ -52,11 +52,18 @@ Same tiny sequence diagram as in the lesson — you only change names and text. 
 
 `diagrams/card.puml`:
 
+![Sequence diagram — Extra exercises (1)](../diagrams/ex-01-setup-and-first-diagram-1.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 Lukas -> Anna : Hej från mig!
 @enduml
 ```
+
+</details>
 
 README:
 
@@ -70,6 +77,11 @@ README:
 
 ### Exercise 2
 
+![Sequence diagram — Extra exercises (2)](../diagrams/ex-01-setup-and-first-diagram-2.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 Anna -> Bo : Hej!
@@ -77,6 +89,8 @@ Bo -> Cissi : A hälsar!
 Cissi --> Anna : Hej själv!
 @enduml
 ```
+
+</details>
 
 **Why it works:** each distinct name becomes a column, in the order it first appears. `-->` draws the dashed answer arrow — the same difference as request vs answer.
 

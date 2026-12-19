@@ -1,0 +1,3 @@
+@startuml
+Lukas -> Anna : Hej från mig!
+@enduml

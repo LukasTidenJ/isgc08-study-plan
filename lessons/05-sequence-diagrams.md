@@ -59,6 +59,8 @@ User -> M : insert coin
 @enduml
 ```
 
+![Sequence diagram — Sequence diagrams (2)](../diagrams/lesson-05-sequence-diagrams-2.svg)
+
 Render (`java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/practice-sequence.puml"`) and open the `.svg`.
 *You should see* `User` and `:Machine` across the top, and one solid arrow from User to `:Machine` with `insert coin` on it.
 
@@ -75,6 +77,8 @@ S --> M : true
 M --> User : show "ready"
 @enduml
 ```
+
+![Sequence diagram — Sequence diagrams (3)](../diagrams/lesson-05-sequence-diagrams-3.svg)
 
 Render → three columns; the two dashed arrows go back to the left. `true` answers the question `isAvailable`, and the last answer goes back to User.
 
@@ -96,6 +100,8 @@ else [sold out]
 end
 @enduml
 ```
+
+![Sequence diagram — Sequence diagrams (4)](../diagrams/lesson-05-sequence-diagrams-4.svg)
 
 Render → the arrows are split into two boxes. Each box has its condition in `[ ]`: `alt [available]` and `else [sold out]`. Conditions are **not optional decoration** — a fork without a condition is a bug.
 
@@ -129,6 +135,11 @@ You'll make **one analysis** and **one design** diagram, and then pair them.
 
 Analysis:
 
+![Sequence diagram — Sequence diagrams (6)](../diagrams/lesson-05-sequence-diagrams-6.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 actor ":CardHolder" as H
@@ -149,7 +160,14 @@ end
 @enduml
 ```
 
+</details>
+
 Design:
+
+![Sequence diagram — Sequence diagrams (7)](../diagrams/lesson-05-sequence-diagrams-7.svg)
+
+<details>
+<summary>PlantUML source</summary>
 
 ```plantuml
 @startuml
@@ -182,6 +200,8 @@ C --> V : ejectCard()
 deactivate C
 @enduml
 ```
+
+</details>
 
 **Why it works:**
 

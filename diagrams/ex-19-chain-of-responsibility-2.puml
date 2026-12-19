@@ -1,0 +1,14 @@
+@startuml
+participant ":Group(root)" as G
+participant ":Group(inner)" as I
+participant ":Leaf(hit)" as L
+participant ":Leaf(topmost)" as T
+-> G : handleClick(p)
+G -> I : handleClick(p)
+I -> T : handleClick(p)  [first in reverse order]
+T --> I : false
+I -> L : handleClick(p)
+L --> I : true
+I --> G : true
+G --> : true
+@enduml

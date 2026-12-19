@@ -1,0 +1,8 @@
+@startuml
+class Book {
+  - title : String
+  - pages : int
+  + borrow() : void
+  + isLong() : boolean
+}
+@enduml

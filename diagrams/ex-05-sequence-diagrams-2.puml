@@ -1,0 +1,18 @@
+@startuml
+participant ":PlayerView" as V
+participant ":PlayerController" as C
+participant ":PlaylistFacade" as F
+participant ":TrackPlayer" as P
+loop [until playlist empty]
+  C -> P : attemptNext()
+  P -> P : pollPosition()
+  alt track finished
+    P --> C : TrackEnded
+    C -> F : nextTrack() : Optional<Track>
+    F --> C : next
+    opt no next track
+      C -> V : show("playlist ended")
+    end
+  end
+end
+@enduml

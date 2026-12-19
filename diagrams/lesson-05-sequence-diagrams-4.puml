@@ -1,0 +1,14 @@
+@startuml
+actor User
+participant ":Machine" as M
+participant ":Stock" as S
+User -> M : pick product
+M -> S : isAvailable(product)
+alt [available]
+  S --> M : true
+  M --> User : dispense product
+else [sold out]
+  S --> M : false
+  M --> User : show "sold out"
+end
+@enduml

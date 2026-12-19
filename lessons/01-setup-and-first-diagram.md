@@ -168,11 +168,18 @@ Make a **second** diagram, your own, and get it onto GitHub. No syntax to invent
 
 `diagrams/hello2.puml`:
 
+![Sequence diagram — Setup and your first picture (1)](../diagrams/lesson-01-setup-and-first-diagram-1.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 Lukas -> Anna : Hej!
 @enduml
 ```
+
+</details>
 
 README section (both diagrams):
 

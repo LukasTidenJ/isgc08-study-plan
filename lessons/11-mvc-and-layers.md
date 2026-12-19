@@ -125,6 +125,11 @@ class ConverterController {
 }
 ```
 
+![Class diagram — MVC and layered architecture (1)](../diagrams/lesson-11-mvc-and-layers-1.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 interface ConverterModel {
@@ -150,6 +155,13 @@ ConverterController --> ConverterView : view >
 @enduml
 ```
 
+</details>
+
+![Sequence diagram — MVC and layered architecture (2)](../diagrams/lesson-11-mvc-and-layers-2.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
 ```plantuml
 @startuml
 actor User
@@ -166,6 +178,8 @@ C -> V : show(100.0, 212.0)
 deactivate C
 @enduml
 ```
+
+</details>
 
 **Why it works:**
 
