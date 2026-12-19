@@ -83,4 +83,13 @@ Bridge table (first pass): Factory → Creator + Protected Variations → protec
 
 **Key:** 1. Pure Fabrication — invented class to keep domain classes cohesive and coupling low. 2. Protected Variations (with Polymorphism + Indirection): a `View` interface that both implementations realise, so the layers depend on the abstraction only.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Apply Polymorphism, Pure Fabrication, Indirection and Protected Variations to a design.
+- Run the script: variation point → abstraction → invent a class only if needed.
+- Replace an `a.getB().getC()` chain with delegation.
+- Connect each GoF pattern to the GRASP principle behind it.
+
 **Next:** `lessons/15-gof-and-factory.md` — the GoF catalogue and your first creational pattern.

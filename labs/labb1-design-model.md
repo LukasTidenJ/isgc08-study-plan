@@ -4,6 +4,24 @@
 > **No submission.** This lab is for your own learning — but it is the rehearsal for the UML the oral exam asks you about.
 > **Docs:** the `ISGC08-examples` repo (read the design-model example referenced by the spec), `resources.md`.
 
+## First 15 minutes (do this now)
+
+Start the lab by doing only this. Stop after it; the design work starts next session.
+
+1. **Make the lab folder** inside your course folder:
+   ```bash
+   D="$HOME/Documents/Skola/ISGC08 java och UML"
+   mkdir -p "$D/labb1/diagrams" "$D/labb1/notes"
+   cd "$D/labb1" && git init -b main
+   ```
+   (Reusing one repo for all labs? Skip `git init` and just add a `labb1/` folder to it.)
+2. **Copy the requirements** from the table below into `REQUIREMENTS.md` in the lab folder — one `- [ ]` line per row (R1–R9). That's your map for the whole lab.
+3. **Look at the teacher's example** for 5 minutes: open the cloned `ISGC08-examples/example_MVC_Skier/src/use-case-analysis.pu` in SproutStudio. Don't copy it — just notice it is plain PlantUML text with a file name that says what it is.
+4. **Write 3 questions** you want answered at supervision in `notes/questions.md` (about the spec — e.g. whether a save-guard is its own use case).
+
+**Done when:** the folder exists, `REQUIREMENTS.md` has 9 checkboxes, `notes/questions.md` has 3 questions. Nothing is designed yet — that's next session, starting with the use-case diagram.
+
+
 ---
 
 ## What you produce

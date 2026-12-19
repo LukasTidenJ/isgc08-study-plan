@@ -139,4 +139,13 @@ javadoc -d build/doc -sourcepath src -subpackages domain,util
 
 **Key:** 1. The manifest needs `Main-Class: app.Main`; create the JAR with `jar cfe app.jar app.Main -C out .` or set the main class in Eclipse's JAR export. 2. `grep -rn "javax.swing" src/model` — it should print nothing.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Organise code into packages that match your layers, and prove it with a `grep`.
+- Compile and run with `javac -d out` / `java -cp out`, and build a runnable JAR (`java -jar`).
+- Add an external JAR to Eclipse's build path.
+- Read someone else's javadoc and write javadoc for your own API.
+
 **Next:** `lessons/08-collections-and-generics.md` — lists, sets, maps and the `equals`/`hashCode` contract.

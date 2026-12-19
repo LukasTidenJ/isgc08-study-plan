@@ -194,4 +194,13 @@ Pet "1" *-- "0..*" Visit : has >
 
 **Key:** 1. Exactly one (`1`). 2. Attribute types, visibility (`+`/`-`), and full method signatures.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Build a class box by hand: name, typed attributes, full signatures, `+`/`-` visibility.
+- Read and write multiplicities at both ends of a line, with a role label.
+- Tell association, aggregation and composition apart by asking "do the parts die with the whole?".
+- Turn an analysis model into a design model.
+
 **Next:** `lessons/05-sequence-diagrams.md` — who says what to whom, in order.

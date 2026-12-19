@@ -4,6 +4,22 @@
 > **No submission.** Practice for the oral exam's way of asking "explain this class".
 > **Docs:** lesson 11 (MVC), lesson 20, your own Labb 1 model.
 
+## First 15 minutes (do this now)
+
+You need Eclipse for this one. Clicks are in [eclipse-basics.md](../eclipse-basics.md) if any step is unfamiliar.
+
+1. Open Eclipse (workspace `~/eclipse-workspace`).
+2. **File ▸ New ▸ Java Project** → name `labb2`. Untick any *Create module-info.java*. **Finish**.
+3. Right-click `src` ▸ **New ▸ Package** → `app`. Repeat for `model`, `controller`, `view`.
+4. In `app`: right-click ▸ **New ▸ Class** → name `Main`, tick **public static void main(String[] args)**. Put one line in `main`:
+   ```java
+   System.out.println("labb2 runs");
+   ```
+5. Press **⌘S**, then right-click `Main.java` ▸ **Run As ▸ Java Application**. The Console shows `labb2 runs`.
+
+**Done when:** an empty four-package project runs in Eclipse. Don't write editor logic yet — next session starts on the Model (text, dirty flag, new/open/save).
+
+
 ---
 
 ## What you build

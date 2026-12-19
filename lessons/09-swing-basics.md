@@ -151,4 +151,13 @@ public class NotepadWindow {
 
 **Key:** 1. `BorderLayout` — `CENTER` gets the extra space, `SOUTH` stays fixed height. 2. It clears the panel's background before your drawing (otherwise old pixels smear); without it, painting artefacts accumulate on repaint/resize.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Build a Swing window from code: menu bar, text area in a scroll pane, buttons, status bar.
+- Pick a layout manager and say how it behaves when the window resizes.
+- Draw in `paintComponent` from fields and repaint with `repaint()`.
+- Explain the EDT rule and start the UI inside `SwingUtilities.invokeLater`.
+
 **Next:** `lessons/10-events-and-mouse.md` — make the buttons and the mouse do things.

@@ -195,4 +195,13 @@ deactivate C
 
 **Key:** 1. The layer-boundary rule: only one class per layer (the controller, via the facade) may communicate across the layer boundary. 2. Draw the missing third design diagram — one design diagram per analysis diagram is the course rule.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Build a sequence diagram step by step: lifelines, calls, returns, activation, `alt`/`else` with conditions.
+- Tell an analysis from a design sequence diagram (concepts vs real classes and signatures).
+- Apply the rule: one class per layer crosses a layer boundary.
+- Keep the count rule: at least one design diagram per analysis diagram.
+
 **Next:** `lessons/06-interfaces-abstract-polymorphism.md` — the Java tool the patterns are made of.

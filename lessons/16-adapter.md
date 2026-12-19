@@ -138,4 +138,13 @@ class Shop {
 
 **Key:** 1. The Client, through the Target interface it expects — the Target must be the interface the client's code already uses, not the Adaptee's API. 2. Class adapter needs inheritance from both the Target (interface) and the Adaptee (class); Java allows only one class `extends`, so an object adapter (holding the adaptee and delegating) is the normal design; the `extends Adaptee implements Target` hybrid can't adapt subclass instances and leaks the Adaptee's methods.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Name Target, Adaptee, Adapter and Client, and draw the object-adapter structure.
+- Wrap an incompatible class and translate units and errors — not just names.
+- Explain why the object adapter is the Java way.
+- Tell Adapter apart from Facade, Decorator and Proxy.
+
 **Next:** `lessons/17-composite.md` — part-whole trees and uniform treatment.

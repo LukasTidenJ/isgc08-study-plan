@@ -173,4 +173,12 @@ public class TagBook {
 
 **Key:** 1. A `HashMap`/`HashSet` picks the bucket by `hashCode` and only compares `equals` inside that bucket; if equal objects hash differently they land in different buckets and are never found/recognised. 2. `ConcurrentModificationException` — the iterator notices the list changed under it; use `list.removeIf(...)` or `iterator.remove()`.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Pick the right collection (`List` / `Set` / `Map` + implementation) for a job.
+- Declare interface types and use generics without casts.
+- Sort with `Comparator`s, filter with `removeIf`, and make `equals`/`hashCode` work in `HashSet`/`HashMap`.
+
 **Next:** `lessons/09-swing-basics.md` — windows, components, layouts and custom painting.

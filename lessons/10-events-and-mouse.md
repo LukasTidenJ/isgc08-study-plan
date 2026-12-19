@@ -200,4 +200,13 @@ public class ClickSelect extends JPanel {
 
 **Key:** 1. `addMouseMotionListener(mouse)` — drag events come from `MouseMotionListener`, press/release from `MouseListener`. 2. It closes immediately without letting a handler object; use `DO_NOTHING_ON_CLOSE` plus a `WindowAdapter` overriding `windowClosing`, ask the user, then dispose/exit if they confirm.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Wire buttons and menu items with listeners — and with a `Map` lookup instead of `if` chains.
+- Handle a full mouse press → drag → release gesture, with the state kept in fields.
+- Hit-test a point and select an element.
+- Guard window closing with a confirm dialog — and know how to veto it.
+
 **Next:** `lessons/11-mvc-and-layers.md` — split an app into Model, View and Controller boundaries.

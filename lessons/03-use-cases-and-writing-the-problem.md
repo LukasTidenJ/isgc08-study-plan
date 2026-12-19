@@ -189,4 +189,13 @@ Alternatives:
 
 **Key:** 1. From the optional use case **to** the base use case. 2. A screen is a piece of UI, not a goal — the goal would be "Log in".
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Pick actors (roles) and use cases (verb + object goals) out of a text.
+- Draw a use-case diagram: boundary, actors outside, ovals inside, plain association lines.
+- Justify — or remove — every `<<include>>` / `<<extend>>` arrow and its direction.
+- Write a numbered use-case description with labelled alternative flows.
+
 **Next:** `lessons/04-class-diagrams-analysis-vs-design.md` — build a class diagram box by box.

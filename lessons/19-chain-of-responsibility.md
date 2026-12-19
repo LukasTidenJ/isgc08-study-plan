@@ -111,4 +111,13 @@ class BillingHandler extends Handler {
 
 **Key:** 1. It falls off the end (returns `null`/nothing) — there is no guarantee of handling; fix by adding a catch-all handler at the end or by returning an explicit "unhandled" result that the caller checks. 2. Because the sender (controller/gesture handler) doesn't know which element (or group) should handle the point/gesture, and the objects form a tree — a chain gives every candidate a chance and decouples the sender from the receiver, which is required for move/delete/resize to work on any element.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Build a chain with a `Handler` and a successor — both stop-at-first and all-get-a-chance variants.
+- Step-debug the course example and narrate who handled what.
+- Define what happens when nobody handles the request.
+- Say why the VG features need a Chain of Responsibility — and list the questions to answer before coding.
+
 **Next:** `lessons/20-lab-track-and-oral-exam.md` — the lab plan, self-review gates and the oral exam.

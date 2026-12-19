@@ -109,4 +109,13 @@ Answer the GoF questions and build the three flavours on a **notification** toy.
 
 **Key:** 1. **Consequences** (benefits and liabilities). 2. Abstract Factory — the products come as families that must stay consistent; one concrete factory per platform guarantees no mixing.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Name the three GoF pattern families (23 patterns) and place Factory.
+- Build a Simple Factory, a Factory Method and an Abstract Factory.
+- State Factory's benefits and liabilities, and pick the right flavour with a reason.
+- Read `example_factory` and say what adding a product touches.
+
 **Next:** `lessons/16-adapter.md` — make two incompatible interfaces work together.

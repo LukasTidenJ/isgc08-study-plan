@@ -120,4 +120,13 @@ class Computer {
 
 **Key:** 1. Adapter (one class, mismatched interface) vs Facade (many classes, simplify). 2. Name methods for client goals not subsystem getters, and split/add a second Facade when a new audience appears instead of widening the first.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Write a goal-named doorway in front of a subsystem that clients use instead of internals.
+- State Facade's benefits and liabilities, and keep it from becoming a god class.
+- Find the facade in the course's `Example_MVC_Skier_GUI`.
+- Tell Facade apart from Adapter, Mediator, Proxy and Decorator.
+
 **Next:** `lessons/19-chain-of-responsibility.md` — pass a request down a chain until someone handles it.

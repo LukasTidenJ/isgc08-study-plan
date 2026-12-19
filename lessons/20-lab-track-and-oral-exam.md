@@ -112,4 +112,13 @@ Score 2/2: intent + participants (with classes) + what breaks without it + liabi
 
 **Key:** 1. You broke the "at least one design sequence diagram per analysis sequence diagram" rule — add the third design diagram (with the real classes and signatures). 2. Get the three VG features working through a real Chain of Responsibility (that's the difference between pass and VG) and rehearse the Eclipse demo and oral answers — not more polish on the non-VG UI.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Turn a spec into a requirement traceability table and run the diagram and code gates.
+- Self-review a Labb 1 model against the markdown, counting and labelling rules.
+- Run a 5-minute Eclipse demo of Labb 4 from a script.
+- Answer the oral-exam questions about your own classes — and know where you're still unsure.
+
 **Finished.** Go back to [`labs/`](../labs/README.md), run the lab checkpoints, and rehearse with [`oral-exam-simulator.md`](../oral-exam-simulator.md).

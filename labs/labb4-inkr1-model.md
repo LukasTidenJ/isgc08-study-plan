@@ -4,6 +4,16 @@
 > **This is the basis for the oral exam.** You must be able to demo and explain every class here.
 > **Docs:** `ISGC08-drawingapi` (wiki + `doc/` javadoc — read it like lesson 07 taught you), lesson 17 (Composite), lesson 18 (Facade), lesson 20.
 
+## First 15 minutes (do this now)
+
+1. **Read the drawing engine's docs** (5–10 min): <https://github.com/karlstad-business-school/ISGC08-drawingapi> — read the README on that page (and `doc/index.html` if you got the engine as a jar). Write down the names it gives you: `DrawingPanel`, `DrawingUtil` (`drawCircle`, `drawRect`, `drawLine`), and the base class `DrawingShape` your figures must extend.
+2. **Write 3–5 questions** in `notes/labb4-questions.md` — questions you must answer before designing, not answers. E.g.: what methods does the engine call on my `DrawingShape` subclass? What are the coordinates relative to? What does `null` fill colour mean? Where does an Adapter fit? Where do I get the engine jar (course tree → Labb 4)?
+3. **Create the Eclipse project** `labb4` (File ▸ New ▸ Java Project, no module-info) with packages `model` and `app`.
+4. **Add the engine jar** (once you've downloaded it from the course tree): right-click project ▸ **Build Path ▸ Configure Build Path ▸ Libraries ▸ Add External JARs…** → the jar → *Apply and Close*. If you don't have the jar yet, that's question #5 for supervision.
+
+**Done when:** `notes/labb4-questions.md` has 3–5 questions, an empty `labb4` project with `model` + `app` exists, and the engine jar is added (or noted as a question). Don't design the element classes yet.
+
+
 ---
 
 ## What you build

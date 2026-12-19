@@ -179,4 +179,13 @@ deactivate C
 
 **Key:** 1. It bypasses the Controller and creates a View→Model dependency, breaking the one-boundary-class rule and putting business decisions in the UI. 2. The interface — the controller must not depend on a concrete implementation (dependency inversion), so the implementation can be swapped and tested.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Say what each MVC layer is responsible for — and what it must not know.
+- Put one boundary interface per layer, with only one class crossing each boundary.
+- Prove it with a design class diagram and a design sequence diagram.
+- Swap a View behind its interface without touching Model or Controller (toy).
+
 **Next:** `lessons/12-design-principles-and-reading-patterns.md` — SOLID, coupling, and how to read a GoF pattern.

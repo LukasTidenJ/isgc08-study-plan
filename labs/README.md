@@ -8,6 +8,8 @@ The four course laborationer as checkpoints. Same style as your C# labs: **what 
 
 Each lab page restates the requirements from the kursplan so you have them in one place — **the course tree / spec on Canvas is always authoritative.** If anything differs, the course wins.
 
+**Every lab page starts with a "First 15 minutes" card.** Do that card, then stop if you want — it gets the lab open and moving without committing you to a whole session.
+
 ## The labs
 
 | Lab | What you produce | Type | Do it after | Page |

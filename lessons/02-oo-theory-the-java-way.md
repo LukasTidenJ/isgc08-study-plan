@@ -186,4 +186,13 @@ Account <|-- CheckingAccount
 
 **Key:** 1. The object's real class, `Dog` (dynamic type) — `Animal` only decides that the line compiles. 2. Composition ("has-a") lets you swap the engine and does not make a car inherit all of `Engine`'s methods; inheritance is for a real "is-a".
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Explain class vs object, field, method, encapsulation, inheritance, composition and polymorphism with a Java example.
+- Predict which `speak()` runs, using "the object's real class decides".
+- Read an inheritance class diagram (`<|--`) and draw one.
+- Explain why composition is often safer than inheritance.
+
 **Next:** `lessons/03-use-cases-and-writing-the-problem.md` — draw your first use-case diagram, one line at a time.

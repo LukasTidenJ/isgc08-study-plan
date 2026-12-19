@@ -71,4 +71,13 @@ Write the responsibility table for a **hotel booking** toy.
 
 **Key:** 1. A class representing the system / the use case (a hotel/booking controller or service), not the `JButton`. 2. `B` contains, aggregates or records `A` (then: closely uses it; has the initialisation data).
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Assign responsibilities with Information Expert, Creator and Controller.
+- Evaluate two candidate assignments with Low Coupling and High Cohesion.
+- Tell a GRASP Controller class from MVC's Controller layer.
+- Defend every method in a class diagram with a named GRASP criterion.
+
 **Next:** `lessons/14-grasp-part-2.md` — the four rules that fix the awkward cases.

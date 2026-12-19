@@ -111,4 +111,13 @@ class TaxCalculator {
 
 **Key:** 1. It misses *named*, *context*, *roles/collaborations*, and *consequences* — a pattern describes what gets easier and what gets harder; it isn't a generic good-practice slogan. 2. Composition over inheritance supports **open/closed** and **Liskov** (the interface of `Engine` stays out of `Car`; `Car` isn't substitutable for `Engine`), and low coupling.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Define what a design pattern is and what it is not; list a GoF entry's sections in order.
+- Judge a design with coupling/cohesion and SOLID.
+- Fix an SRP, OCP, LSP or DIP violation in small code.
+- Recognise pattern shapes in the JDK and keep a pattern worksheet going.
+
 **Next:** `lessons/13-grasp-part-1.md` — who should do what: GRASP, the five basic ones.

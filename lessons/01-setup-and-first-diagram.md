@@ -208,4 +208,12 @@ cd "$D" && git add diagrams/ README.md && git commit -m "diagrams: hello2 with m
 
 **Key:** 1. Render again so the `.svg` is updated, then commit + push both files. 2. GitHub renders image files; it does not render PlantUML text.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Run the PlantUML loop: edit `.puml` → `-tsvg` → open `.svg`.
+- Embed a rendered diagram in a GitHub `README.md` so it shows as a picture.
+- Commit and push so the repo page updates — and explain why GitHub can't render PlantUML text itself.
+
 **Next:** `lessons/02-oo-theory-the-java-way.md` — the object-oriented words, slowly, in Java.

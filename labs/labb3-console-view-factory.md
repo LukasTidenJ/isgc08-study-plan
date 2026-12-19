@@ -4,6 +4,20 @@
 > **No submission.** This lab is the pattern payoff: swap a layer without touching the other two.
 > **Docs:** your Labb 2 project, lesson 15, `ISGC08-examples` (`example_factory`).
 
+## First 15 minutes (do this now)
+
+1. **Copy Labb 2** to a new folder:
+   ```bash
+   cp -R ~/eclipse-workspace/labb2 ~/eclipse-workspace/labb3
+   ```
+2. Make the copy a separate project in Eclipse: open `~/eclipse-workspace/labb3/.project` in SproutStudio (it's just text) and change `<name>labb2</name>` to `<name>labb3</name>`. Save.
+3. In Eclipse: **File ▸ Import… ▸ General ▸ Existing Projects into Workspace** → *Select root directory* = `~/eclipse-workspace/labb3` → **Finish**.
+4. Run it (**Run As ▸ Java Application**, `Main`). Labb 2 must still open its window.
+5. In package `view`, right-click ▸ **New ▸ Class** → `ConsoleView` (empty class, no code yet).
+
+**Done when:** `labb3` is its own project that runs exactly like Labb 2, and `ConsoleView.java` exists. Next session: make it implement the view boundary and print the console menu (`1. Läs fil` / `2. Skapa ny fil`).
+
+
 ---
 
 ## What you build

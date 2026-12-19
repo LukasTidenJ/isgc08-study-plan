@@ -56,6 +56,7 @@ Every lesson has the same shape:
 | **Exercise** | Build one slightly bigger thing using only what you have learned. |
 | **Solution** | Compare after you finish. Read the **Why it works** bullets. |
 | **Check yourself** | Two quick questions with answers. |
+| **You can now…** | 3–4 capabilities from the lesson. Say each one out loud without notes; if one won't come, re-read the section it came from. |
 
 A lesson takes **20–60 minutes** (a few pattern lessons take ~60–75). If a lesson feels long, stop after **Type it** and come back — the exercise will still be there.
 

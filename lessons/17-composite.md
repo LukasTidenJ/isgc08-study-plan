@@ -152,4 +152,13 @@ class DirNode extends Node {
 
 **Key:** 1. Transparent — `add` is declared on `Component`, so it compiles; the leaf must reject it (throw or ignore) at runtime, which is a bug discovered late. 2. A client could add a child that bypasses the guard/cycle check, and could remove a node while it is being iterated — breaking the invariant and causing `ConcurrentModificationException` or an inconsistent tree.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Build a tree where leaves and containers are used the same way.
+- Write the recursion through the Component interface.
+- Guard the tree against self-containment and leaked child lists.
+- Choose transparent vs safe deliberately, and tell Composite from Decorator.
+
 **Next:** `lessons/18-facade.md` — the single doorway into a subsystem.

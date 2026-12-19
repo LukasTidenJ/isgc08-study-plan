@@ -4,6 +4,47 @@
 > **This is the oral exam basis.** You must be able to run it in Eclipse and explain it.
 > **Docs:** lesson 20, `oral-exam-simulator.md`, `templates/labb-selfreview.md`.
 
+## First 15 minutes (do this now)
+
+1. Open your `labb4` project in Eclipse and confirm your inkr. 1 still runs (your test/main prints or draws something).
+2. Right-click `src` ▸ **New ▸ Package** → `controller`. Repeat for `view`.
+3. In `view`, right-click ▸ **New ▸ Class** → name `MainView`, superclass `javax.swing.JFrame`. Replace the class body with a blank window:
+   ```java
+   package view;
+
+   import javax.swing.*;
+   import java.awt.*;
+
+   public class MainView extends JFrame {
+       public MainView() {
+           setTitle("Ritprogram");
+           setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+           JPanel canvas = new JPanel();
+           canvas.setPreferredSize(new Dimension(600, 400));
+           canvas.setBackground(Color.WHITE);
+           setContentPane(canvas);
+           pack();
+           setLocationRelativeTo(null);
+       }
+   }
+   ```
+4. In `app`, create a `Main` (or edit your existing one) and run it:
+   ```java
+   package app;
+
+   import javax.swing.SwingUtilities;
+
+   public class Main {
+       public static void main(String[] args) {
+           SwingUtilities.invokeLater(() -> new view.MainView().setVisible(true));
+       }
+   }
+   ```
+5. Run As ▸ Java Application. A blank white window titled **Ritprogram** opens.
+
+**Done when:** the blank window opens in Eclipse. No buttons, no mouse, no drawing yet — next session adds the View controls (figure buttons, thickness, colours, status line) and the Controller.
+
+
 ---
 
 ## What you build

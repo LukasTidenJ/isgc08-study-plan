@@ -222,4 +222,13 @@ In the diagram, also add constructors if you want them written out — in PlantU
 
 **Key:** 1. An interface — a second `extends` is impossible. 2. A common interface with the operation (`area()`), implemented in each class; the calling loop just calls `s.area()`, and new shapes only add a new class.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Write an interface and two classes that implement it.
+- Program against the interface type and remove an `instanceof` chain from a loop.
+- Choose interface vs abstract class and give a reason.
+- Use and read `default` methods, and recognise a functional interface.
+
 **Next:** `lessons/07-packages-jars-javadoc.md` — packages, JARs and javadoc.

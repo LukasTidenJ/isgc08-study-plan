@@ -122,4 +122,13 @@ Look at the three pictures above and answer:
 
 **Key:** 1. Use-case diagram — it's about who can do what. 2. How many objects can be connected: one, versus zero to many.
 
+## You can now…
+
+*If you can't say one of these out loud without notes, go back to the section named in it.*
+
+- Tell a use-case, a class and a sequence diagram apart on sight.
+- Read a class box: name, attributes, methods — and what `+` and `-` mean.
+- Read a multiplicity like `"1" -- "0..*"` and say what it means in words.
+- Read a sequence diagram: solid arrow = request, dashed = answer, top-to-bottom = time.
+
 **Next:** `lessons/01-setup-and-first-diagram.md` — install nothing new, just get your first picture onto GitHub.
