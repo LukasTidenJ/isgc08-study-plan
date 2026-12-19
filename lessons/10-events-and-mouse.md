@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Open `playground/RubberBand.java` (or create an empty file there) — by the end of this lesson it will drag a rectangle on a canvas.
+
 ## The idea
 
 Swing uses the **delegation event model**. A component (a `JButton`, a `JPanel` under the mouse, a `JMenuItem`) is an **event source**. You register a **listener** on it; when the event happens the source calls a method on the listener with an **event object** that describes it:

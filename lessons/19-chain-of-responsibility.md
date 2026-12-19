@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Open GoF Chapter 5 and read only Chain of Responsibility's **Intent** and **Motivation** (~a page); then open the `example_chain_of_responsibility` folder in `ISGC08-examples` and just look at the file names.
+
 ## The idea
 
 **Intent (GoF):** *"Avoid coupling the sender of a request to its receiver by giving more than one object a chance to handle the request. Chain the receiving objects and pass the request along the chain until an object handles it."*

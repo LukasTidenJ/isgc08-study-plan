@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Run `mkdir -p "$D/playground/pkg/src/app"` — the first folder of the package demo. Remember: a folder *is* a package.
+
 ## The idea
 
 A **package** is a folder with a `package` statement at the top of every file in it. It does two jobs: it groups related classes, and it creates a **visibility boundary** — a class with no modifier (package-private) can only be seen inside the same package. So `model` classes can be invisible to `view` classes *by the compiler*, not by hope.

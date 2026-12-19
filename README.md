@@ -51,6 +51,7 @@ Every lesson has the same shape:
 
 | Part | What you do |
 |---|---|
+| **Start in 2 minutes** | One tiny concrete action at the top of each lesson — do it before you read anything. It removes the "where do I even begin" step. |
 | **The idea** | Read 3–5 short paragraphs. One new concept only. |
 | **Type it** | Make the small example yourself — a `.puml` diagram or a Java class. Run or render it. Change one thing. |
 | **Exercise** | Build one slightly bigger thing using only what you have learned. |

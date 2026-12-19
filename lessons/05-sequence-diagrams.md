@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Create `diagrams/practice-sequence.puml` containing `@startuml`, `Alice -> Bob : hi`, `@enduml` and render it. Two columns and one arrow = the whole diagram type in miniature.
+
 ## The idea
 
 A **sequence diagram** answers: *who sends a message to whom, and in what order?*

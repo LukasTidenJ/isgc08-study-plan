@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** In Terminal: `D="$HOME/Documents/Skola/ISGC08 java och UML"` then `ls "$D/diagrams"`. You should see `hello.puml` and `hello.svg` from last time — you're back in the loop.
+
 ## The idea
 
 Three things, and no more than three:

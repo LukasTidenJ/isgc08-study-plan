@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Open GoF Chapter 4 and read only Adapter's **Intent** and **Motivation** (about a page) — then close the book and come back here.
+
 ## The idea
 
 **Intent (GoF):** *"Convert the interface of a class into another interface clients expect. Adapter lets classes work together that couldn't otherwise because of incompatible interfaces."*

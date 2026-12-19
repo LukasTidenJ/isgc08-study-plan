@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Open GoF Chapter 3 and read only the **Intent** lines of *Factory Method* and *Abstract Factory* (two one-sentence lines).
+
 ## The idea
 
 GoF's 23 patterns live in **three families**, grouped by the *question* they answer:

@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Open GoF Chapter 4 and read only Composite's **Intent** and **Motivation** (~a page), then come back here.
+
 ## The idea
 
 **Intent (GoF):** *"Compose objects into tree structures to represent part-whole hierarchies. Composite lets clients treat individual objects and compositions of objects uniformly."*

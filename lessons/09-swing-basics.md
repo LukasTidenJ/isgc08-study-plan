@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Create `playground/NotepadShape.java` with the empty skeleton `public class NotepadShape { public static void main(String[] args) { } }` — you'll paste the window code into it from Type it.
+
 ## The idea
 
 A Swing window is a **`JFrame`**. You put a **`JPanel`** (or several nested panels) in it as the content pane, then add components: `JButton`, `JLabel`, `JTextField`, `JTextArea`, `JComboBox`, `JMenuBar`/`JMenu`/`JMenuItem`. Every component is a Java object with methods — you build the UI in code (`new JFrame()`, `new JButton("Save")`), no GUI builder needed.

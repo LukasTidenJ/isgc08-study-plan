@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Open the same GRASP excerpt at the heading for **Polymorphism** — read its first paragraph only, then come back.
+
 ## The idea
 
 | GRASP | The question | The rule | Example |

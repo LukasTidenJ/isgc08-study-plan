@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Create `playground/CollectionsDemo.java` and type the first two lines of `main`: `List<String> words = new ArrayList<>(List.of("pear", "fig", "apple", "fig"));` and `System.out.println(words);` — run it if you like.
+
 ## The idea
 
 A **collection** stores many objects. Always declare the variable as the **interface** type and pick the implementation separately:

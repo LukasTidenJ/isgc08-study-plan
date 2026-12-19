@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Make the folder for the three toy files: `mkdir -p "$D/playground/mvc"`. Three small files (model, view, controller) go in there.
+
 ## The idea
 
 **MVC** gives each part one job and one reason to change:

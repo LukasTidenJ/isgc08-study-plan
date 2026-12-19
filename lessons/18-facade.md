@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Open GoF Chapter 4 and read only Facade's **Intent** and **Motivation** (~a page), then come back here.
+
 ## The idea
 
 **Intent (GoF):** *"Provide a unified interface to a set of interfaces in a subsystem. Facade defines a higher-level interface that makes the subsystem easier to use."*

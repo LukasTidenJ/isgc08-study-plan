@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Open `"$D/diagrams/library-use-case.puml"` in SproutStudio — or create it with just `@startuml` and `@enduml` if it isn't there yet.
+
 ## The idea
 
 A **use-case diagram** shows:

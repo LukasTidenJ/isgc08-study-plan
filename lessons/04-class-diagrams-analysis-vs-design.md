@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Create `diagrams/practice-class.puml` containing `@startuml`, `class Book`, `@enduml` and render it. One box on screen = Step 1 done.
+
 ## The idea
 
 A **class diagram** is a drawing of your classes. Every class is **one box with three rooms**:

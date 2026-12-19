@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Open the Larman GRASP excerpt in Canvas (`Filer`) and find the heading for **Information Expert** — read its first paragraph only.
+
 ## The idea
 
 **GRASP** = *General Responsibility Assignment Software Patterns*. The question is always: **which class should get this responsibility?**

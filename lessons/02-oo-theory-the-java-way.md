@@ -10,6 +10,8 @@
 
 ---
 
+> **Start in 2 minutes:** Make the folder this lesson's Java goes in: `mkdir -p "$D/playground"` — then open `playground/AnimalDemo.java` (create it if needed) and be ready to type.
+
 ## The idea
 
 You know basic Java. Here are the object-oriented words explained slowly, with the Java you already know.

@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Scroll down to the first picture in this lesson (the use-case diagram with a stick figure) and look at it for 10 seconds. No setup, no typing — that's the start.
+
 ## The idea
 
 **UML** stands for *Unified Modeling Language*. It is a way to **draw software** on paper or on a screen. It is not a programming language — you don't run a diagram. You draw it so that you and another person can agree on what a program is supposed to be, before (or while) you write it.

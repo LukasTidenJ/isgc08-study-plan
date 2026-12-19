@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Open [`labs/README.md`](../labs/README.md) and look at the five lab pages — decide which one you'll work on next. That's enough for today's start.
+
 ## The idea
 
 The labs are where the course is won, and the oral exam is the **one** part that is actually graded against your code. This lesson is the meta layer: what to do, in what order, what to check before you call a lab finished, and how the oral exam works.

@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Create `playground/ShapesDemo.java` and type only the `interface Shape { double area(); }` part. You've written your first interface before reading further.
+
 ## The idea
 
 You already know `class`, `extends`, and that the object's real class picks the method. Two more tools.

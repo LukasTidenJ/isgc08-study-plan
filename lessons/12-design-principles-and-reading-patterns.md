@@ -8,6 +8,8 @@
 
 ---
 
+> **Start in 2 minutes:** Open your GoF EPUB and jump to Chapter 1, section *1.1 What Is a Design Pattern?* — read just that one section (~2 pages).
+
 ## The idea
 
 A **design pattern** is a **named, proven solution to a recurring design problem in a given context**. It is not code, not a library, not an algorithm: it describes **roles** (classes/objects), their **responsibilities** and **collaborations**, and its **consequences** (benefits and liabilities). The **name** is the point — "put a Facade here" communicates a whole structure and its trade-offs in a word, and a catalogue of names lets designers compare designs. Using a pattern without a reason just adds indirection.
