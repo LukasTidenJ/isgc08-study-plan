@@ -1,6 +1,6 @@
 # Resources
 
-One place for every reading referenced by the chapters. The course tree (Canvas) remains authoritative — it has the screencasts and the linked tutorials the course means.
+One place for every reading referenced by the lessons. The course tree (Canvas) remains authoritative — it has the screencasts and the linked tutorials the course means.
 
 ## Course material (authoritative)
 
@@ -19,18 +19,18 @@ Folders/branches in `ISGC08-examples` mentioned in the course text: `Example_MVC
 
 | Book | Where you get it | Use |
 |---|---|---|
-| **GoF**: Gamma, Helm, Johnson, Vlissides — *Design Patterns: Elements of Reusable Object-Oriented Software* | You have the EPUB in your course folder | Ch. 1 in Chapter 12; individual patterns in 15–19; Ch. 2 (Lexi case study) as optional depth |
-| **Larman** — *Applying UML and Patterns* | GRASP excerpt on Canvas (särtryck) | Chapters 13–14; UML chapters as optional reference for 3–5 |
+| **GoF**: Gamma, Helm, Johnson, Vlissides — *Design Patterns: Elements of Reusable Object-Oriented Software* | You have the EPUB in your course folder | Ch. 1 in lesson 12; individual patterns in lessons 15–19; Ch. 2 (Lexi case study) as optional depth |
+| **Larman** — *Applying UML and Patterns* | GRASP excerpt on Canvas (särtryck) | Lessons 13–14; UML chapters as optional reference for lessons 3–5 |
 | **Head First Design Patterns** (optional) | Library / second-hand | A friendlier second pass for Factory, Adapter, Composite, Facade, Chain of Responsibility |
 
-GoF chapters referenced by chapter of this plan:
+GoF chapters, mapped to the lesson that reads them:
 
 - Ch. 1 *Introduction* — what a pattern is, how to describe/select/use one (§1.1–1.6).
 - Ch. 2 *A Case Study: Designing a Document Editor* — optional, good for seeing patterns interact (Widgets/Factories, Composition).
 - Ch. 3 *Creational Patterns* — Factory Method, Abstract Factory.
 - Ch. 4 *Structural Patterns* — Adapter, Composite, Facade.
 - Ch. 5 *Behavioral Patterns* — Chain of Responsibility.
-- Each pattern chapter: **Intent, Motivation, Applicability, Structure, Participants, Collaborations, Consequences, Implementation, Sample Code, Known Uses, Related Patterns**. Chapters 15–19 make you read all of these sections, not just Structure.
+- Each pattern chapter: **Intent, Motivation, Applicability, Structure, Participants, Collaborations, Consequences, Implementation, Sample Code, Known Uses, Related Patterns**. Lessons 15–19 make you read all of these sections, not just Structure.
 
 ## Java tutorials (Oracle)
 
@@ -58,14 +58,14 @@ Note on the course's "grund vs fördjupning" marking: grund is what you must be 
 | Eclipse IDE for Java Developers | <https://www.eclipse.org/downloads/packages/> | Eclipse is **required** at the oral exam. Workspace here: `~/eclipse-workspace` |
 | PlantUML Eclipse plugin | Update site: <https://plantuml.github.io/plantuml-eclipse/> via *Help > Install New Software…* (also on Marketplace as "PlantUML plugin") | Lets you edit `.puml` and preview in the *PlantUML* view |
 | PlantUML CLI (`plantuml.jar`) | <https://plantuml.com/download> — `java -jar plantuml.jar -tsvg diagrams/*.puml` | Batch-render all diagrams to `.svg` so GitHub shows them |
-| PlantUML docs | <https://plantuml.com/class-diagram>, <https://plantuml.com/sequence-diagram>, <https://plantuml.com/use-case-diagram>, <https://plantuml.com/eclipse> | Syntax reference for Chapters 3–5 |
+| PlantUML docs | <https://plantuml.com/class-diagram>, <https://plantuml.com/sequence-diagram>, <https://plantuml.com/use-case-diagram>, <https://plantuml.com/eclipse> | Syntax reference for lessons 3–5 |
 | UMLet / UMLetino | <https://www.umletino.com/umletino.html> | Alternative the course recommends; drag-and-drop instead of text |
-| Git + GitHub | installed (`git 2.54`, `gh` logged in as `LukasTidenJ`) | Chapters 1 & 11 use it for every deliverable |
+| Git + GitHub | installed (`git 2.54`, `gh` logged in as `LukasTidenJ`) | Lessons 1 & 11 use it for every deliverable |
 | Markdown guide | <https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax> | The `readme.md` doubles as the wiki |
 
 ## Optional but high-yield extras
 
-- **refactoring.guru/design-patterns** — short, illustrated pattern summaries with Java examples; great for the "Intent / Applicability / Consequences" recall checks in Chapters 15–19.
+- **refactoring.guru/design-patterns** — short, illustrated pattern summaries with Java examples; great for the "Intent / Applicability / Consequences" recall checks in lessons 15–19.
 - **JUnit 5** — not required by the course, but a quick way to test your own Model layer in Labb 4 (persistence round-trip tests, Composite tree tests). Even a handful of tests will save you `System.out.println` debugging hours.
 - **Git branching** — the course has a branch-based example (`example_chain_of_responsibility`), so know `git switch -c`, `git log --oneline --graph`, `git diff`.
 

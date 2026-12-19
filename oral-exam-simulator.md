@@ -1,7 +1,7 @@
 # Oral exam simulator — ISGC08
 
 Adversarial practice for the **muntlig examination** on Labb 4 (both increments), done in **Eclipse**.
-Companion to [Chapter 20](chapters/20-labs-and-oral-exam.md) — that chapter tells you *what* to prepare; this file makes you *answer* it out loud, under interruption, until it's automatic.
+Companion to [lesson 20](lessons/20-lab-track-and-oral-exam.md) — that lesson tells you *what* to prepare; this file makes you *answer* it out loud, under interruption, until it's automatic.
 
 **30 questions** with answer skeletons · **25 rapid-fire drills** · a **25-minute mock exam script** · a **scoring tracker**.
 

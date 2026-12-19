@@ -1,0 +1,138 @@
+# 19 — Extra exercises
+
+**Allowed concepts:** lessons 01–19 — Chain of Responsibility (Handler/ConcreteHandler/Client, successor, stop-at-first vs all-chance, unhandled semantics, ordering), Composite + CoR, sequence diagrams, `example_chain_of_responsibility` step-debug.
+
+## Exercise 1 — Logger levels chain
+
+**Goal:** A log line routes to exactly one logger by severity.
+
+**Build:**
+1. `playground/LoggerChain.java`: `record Log(String level, String text)`; levels `DEBUG < INFO < WARN < ERROR`.
+2. `abstract Logger { next; abstract void write(Log log); }` with concrete `ConsoleLogger`, `FileLogger`, `EmailLogger` each enabled for a threshold (e.g. console handles ≥ DEBUG, file ≥ WARN, email only ERROR — using `levelRank`).
+3. Each handler: if its threshold covers the level, write and *stop*; else forward.
+4. Wire in the order console → file → email; send one log of each level; print who handled what.
+5. Send a log with an unknown level — decide and implement the unhandled behaviour (exception? fallback? return boolean?). Write the test.
+
+**Rules:** handlers must not know their position; order decided in one place (`main`).
+
+## Exercise 2 — "Everyone gets a chance" middleware
+
+**Goal:** A pipeline where every handler can modify the request and pass it on.
+
+**Build:**
+1. `playground/RequestPipeline.java`: `record Request(String user, String path)`, mutable `List<String> notes`.
+2. Three handlers: `AuthHandler` (rejects blank user; otherwise adds "auth ok"), `RateLimitHandler` (adds "rate ok" if path doesn't contain "admin"), `LoggingHandler` (always adds "logged").
+3. Chain all three; a request that passes gets all three notes; one that fails at Auth stops and returns the failure.
+4. Print results for a normal path and an `admin` path.
+5. Write 2 lines: why the stop at the first failure is different from the "all get a chance" variant you just built, and which one you'd use for validation.
+
+**Rules:** handler result must distinguish "continue" from "stop"; no exceptions for control flow.
+
+## Exercise 3 — Route a click through a composite tree
+
+**Goal:** Paper sketch combining Composite (lesson 17) with Chain of Responsibility (this lesson).
+
+**Build:**
+1. `Node` interface with `boolean handleClick(Point p)`.
+2. `Leaf` checks `contains(p)`; `Group` holds children and forwards in reverse order, returning `true` if any child handled it.
+3. Draw: class diagram (Node, Leaf, Group, self-composition on Group) + sequence diagram for a click that misses one leaf and hits the next.
+4. Answer in 2 lines: which class decides the order? What happens if nothing handles it — how does the caller know?
+
+**Rules:** no code required; diagrams use real class names; `handleClick` returns boolean.
+
+## Solutions
+
+### Exercise 1
+
+```java
+abstract class Logger {
+    protected Logger next;
+    void setNext(Logger n) { next = n; }
+    abstract void write(Log log);
+
+    static int rank(String level) {
+        return switch (level) {
+            case "DEBUG" -> 0; case "INFO" -> 1; case "WARN" -> 2; case "ERROR" -> 3;
+            default -> -1;
+        };
+    }
+}
+
+class ConsoleLogger extends Logger {
+    void write(Log log) {
+        if (rank(log.level()) >= 0) System.out.println("console: " + log.level() + " " + log.text());
+        else if (next != null) next.write(log);
+    }
+}
+class FileLogger extends Logger { /* handles WARN+ ... */ }
+class EmailLogger extends Logger { /* handles ERROR ... */ }
+```
+
+**Why it works:** handlers only know their successor, so the chain order is decided at assembly. If the unknown level has rank −1, no threshold covers it — it falls off the end unless a fallback is defined. Stopping after `System.out.println` (else-forward) makes it "first matching handler wins".
+
+### Exercise 2
+
+```java
+import java.util.*;
+
+record Request(String user, String path, List<String> notes) {}
+
+interface Handler { boolean handle(Request r); }
+
+class AuthHandler implements Handler {
+    public boolean handle(Request r) {
+        if (r.user() == null || r.user().isBlank()) { r.notes().add("auth failed"); return false; }
+        r.notes().add("auth ok"); return true;
+    }
+}
+class RateLimitHandler implements Handler {
+    public boolean handle(Request r) {
+        if (r.path().contains("admin")) { r.notes().add("rate limited"); return false; }
+        r.notes().add("rate ok"); return true;
+    }
+}
+class LoggingHandler implements Handler {
+    public boolean handle(Request r) { r.notes().add("logged"); return true; }
+}
+```
+
+**Why it works:** the `boolean` return is the "continue or stop" decision; a `List<Handler>` pipeline runs while `handle` returns true. That's the *all-get-a-chance* variant (each may add to request); validation chains often want the opposite (fail fast) — and each variant's `boolean` semantics must be documented because the same interface could be read either way.
+
+### Exercise 3
+
+```plantuml
+@startuml
+interface Node {
+  + handleClick(p : Point) : boolean
+}
+class Leaf {
+  + handleClick(p : Point) : boolean
+}
+class Group {
+  - children : List<Node>
+  + handleClick(p : Point) : boolean
+}
+Node <|.. Leaf
+Node <|.. Group
+Group "1" *-- "0..*" Node : children >
+@enduml
+```
+
+```plantuml
+@startuml
+participant ":Group(root)" as G
+participant ":Group(inner)" as I
+participant ":Leaf(hit)" as L
+participant ":Leaf(topmost)" as T
+-> G : handleClick(p)
+G -> I : handleClick(p)
+I -> T : handleClick(p)  [first in reverse order]
+T --> I : false
+I -> L : handleClick(p)
+L --> I : true
+I --> G : true
+G --> : true
+@enduml
+```
+
+**Why it works:** `Group` decides the order (reverse children = topmost first) and returns `true` as soon as a child handled the request; a `false` at the root tells the caller nothing handled it. That's the hypothetical shape the VG criteria describe — the lab's actual chain is your design.

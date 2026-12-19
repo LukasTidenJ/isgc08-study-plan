@@ -1,0 +1,7 @@
+playground/
+.DS_Store
+bin/
+out/
+.classpath
+.project
+.settings/

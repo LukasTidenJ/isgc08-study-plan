@@ -1,111 +1,144 @@
-# ISGC08 — Designmönster, Java och UML · Study Plan
+# ISGC08 — Designmönster, Java och UML: a 20-lesson course
 
-A concrete, self-study plan for **ISGC08 Design Patterns, Java, and UML** (Karlstad University, 7.5 hp, grundnivå G2F).
+This is a self-study course for **ISGC08 Designmönster, Java och UML** (7.5 hp, Karlstad University). It works the way you already study C#/WinForms: **one small idea per lesson**, a tiny thing you type or draw, one exercise, then the solution to compare against, then two check-yourself questions.
 
-**20 small chapters.** Each chapter has a short reading list, a cheat-sheet section, 5–8 doable exercises, and a "done when" checklist. Total ≈ **56 hours of study**.
+**The rule:** you do the work before you look at the solution. The solution is for comparison, not copying. If you cannot explain a box or a line, it is not yours yet.
 
-> **Scope note:** This repo is *only* a study plan. It contains no solutions, no code, and no UML for the course laborations (Labb 1–4). Exercises use unrelated toy domains on purpose. The labs are where you apply the plan yourself.
-
----
-
-## How to use this
-
-1. Work top to bottom, one chapter per session. Don't skip the exercises — the course is examined on *doing* (model + code), not on reciting.
-2. Keep a **notes repo** (separate from your lab repo), e.g. `isgc08-notes/`, with one markdown file per chapter and one `diagrams/` folder for your own `.puml` files.
-3. Per chapter: **read → write 5–10 lines of notes in your own words → do the exercises → tick the checklist**.
-4. Anything a chapter asks you to "write" goes in your notes repo as markdown. That doubles as practice for the documentation requirements in the labs.
-5. When an exercise says *PlantUML*, produce the `.puml` file **and** a rendered `.svg`/`.png`, and embed the image in markdown. (See Chapter 1 — GitHub does *not* render PlantUML code blocks.)
-
-Suggested pace:
-
-| Pace | Duration | Chapters / week | Hours / week | Good for |
-|---|---|---|---|---|
-| **A — semester** | 10 weeks | 2 | ~5.5 h | Studying alongside other courses |
-| **B — focused** | 6 weeks | 3–4 | ~9 h | One course at a time |
-| **C — sprint** | 10 days | 2 / day | ~5.5 h / day | Catching up before the labs or the oral exam |
-
-Suggested weekly rhythm (Pace A): one chapter on a weekday evening (2 h), one on the weekend (3.5 h with a 30 min recap of the previous chapter's checklist). Always re-do one old exercise from memory before starting a new chapter.
+> This repo contains **no lab design and no lab code.** Labb 1–4 are yours to build — that is what the oral exam tests. The lessons and exercises use small, unrelated toy domains on purpose.
 
 ---
 
-## Progress tracker
+## Start here
 
-### Part 1 · Foundations & tools (repetition, ~27.5 h)
+1. **JDK** — Java 25 is already on this machine (`java -version`). Any JDK 17+ works.
+2. **Eclipse IDE for Java Developers** — <https://www.eclipse.org/downloads/packages/>. Eclipse is **required** at the oral exam, so use it from day 1.
+3. **git + GitHub** — installed (`git 2.54`, `gh` signed in as `LukasTidenJ`).
+4. **PlantUML** — put `plantuml.jar` in `~/tools/` (Download from <https://plantuml.com/download>). Optional: the PlantUML plugin for Eclipse, update site <https://plantuml.github.io/plantuml-eclipse/>.
+5. **Clone this repo** and work inside it:
+   ```bash
+   git clone git@github.com:LukasTidenJ/isgc08-study-plan.git
+   cd isgc08-study-plan
+   ```
+6. Keep a **`playground/`** folder for your own practice (it is ignored by git, or copy it out when you want). Keep your two real repos separate: `isgc08-notes` (course notes + toy diagrams) and your labb repo.
+7. Open **`lessons/01-setup.md`** and follow it. Do not read ahead.
 
-| # | Chapter | Hours | Course link | Done |
-|---|---|---|---|---|
-| 1 | [Course map & toolchain bootcamp](chapters/01-course-map-and-toolchain.md) | 2 | Modul 0 Steg 2 (Eclipse, Git/GitHub/Markdown, PlantUML) | [ ] |
-| 2 | [OO theory, the Java way](chapters/02-oo-theory-the-java-way.md) | 3 | Modul 0 Steg 1 tutorial 1 | [ ] |
-| 3 | [Use-case diagrams & writing the problem textually](chapters/03-use-case-modeling.md) | 2 | Modul 0 Steg 1 tutorial 2 | [ ] |
-| 4 | [Class diagrams: analysis vs design](chapters/04-class-diagrams-analysis-vs-design.md) | 3 | Modul 0 Steg 1 tutorial 2 | [ ] |
-| 5 | [Sequence diagrams](chapters/05-sequence-diagrams.md) | 2.5 | Modul 0 Steg 1 tutorial 2 | [ ] |
-| 6 | [Java interfaces, abstract classes & polymorphism](chapters/06-java-interfaces-and-polymorphism.md) | 3 | Modul 0 Steg 1 tutorial 3 | [ ] |
-| 7 | [Packages, Eclipse projects, JARs & javadoc](chapters/07-packages-jars-javadoc.md) | 2 | Modul 0 Steg 1 tutorials 4 & 9 | [ ] |
-| 8 | [Collections, generics & the standard library](chapters/08-collections-and-generics.md) | 3 | Modul 0 Steg 1 tutorial 8 | [ ] |
-| 9 | [Swing basics](chapters/09-swing-basics.md) | 3 | Modul 0 Steg 1 tutorials 5 & 6 | [ ] |
-| 10 | [Event handling, listeners & mouse events](chapters/10-event-handling-and-mouse-events.md) | 3 | Modul 0 Steg 1 tutorial 7 | [ ] |
-
-### Part 2 · Design & GRASP (Modul 1, ~11 h)
-
-| # | Chapter | Hours | Course link | Done |
-|---|---|---|---|---|
-| 11 | [MVC & layered architecture](chapters/11-mvc-and-layered-architecture.md) | 3 | Genomgång 1–3, Labb 1–2 | [ ] |
-| 12 | [Design principles & how to read a pattern](chapters/12-design-principles-and-reading-patterns.md) | 3 | GoF kap. 1, Genomgång 4 | [ ] |
-| 13 | [GRASP part 1](chapters/13-grasp-part-1.md) | 2.5 | Genomgång 4 (särtryck) | [ ] |
-| 14 | [GRASP part 2](chapters/14-grasp-part-2.md) | 2.5 | Genomgång 4 (särtryck) | [ ] |
-
-### Part 3 · GoF patterns in focus (Modul 2, ~11.5 h)
-
-| # | Chapter | Hours | Course link | Done |
-|---|---|---|---|---|
-| 15 | [GoF catalogue & Factory](chapters/15-gof-and-factory.md) | 3 | Modul 2 Steg 1, `example_factory` | [ ] |
-| 16 | [Adapter](chapters/16-adapter.md) | 2 | Modul 2 Steg 2, `example_adapter` | [ ] |
-| 17 | [Composite](chapters/17-composite.md) | 2 | Modul 2 Steg 3, `example_composite` | [ ] |
-| 18 | [Facade](chapters/18-facade.md) | 2 | Modul 2 Steg 4, `example_MVC_Skier_GUI` | [ ] |
-| 19 | [Chain of Responsibility](chapters/19-chain-of-responsibility.md) | 2.5 | Modul 2 Steg 5, `example_chain_of_responsibility` | [ ] |
-
-### Part 4 · Laboration track (~6 h planning/self-review + lab work itself)
-
-| # | Chapter | Hours | Course link | Done |
-|---|---|---|---|---|
-| 20 | [Lab track, VG criteria & oral exam](chapters/20-labs-and-oral-exam.md) | 6 | Labb 1–4, muntlig examination | [ ] |
+If setup fails, the troubleshooting list at the bottom of lesson 01 covers the usual suspects. Do not install anything else yet.
 
 ---
 
-## What the course actually examines (keep this visible)
+## How a lesson works
 
-Learning outcomes, and where the plan covers each:
+Every lesson has the same shape:
 
-| LÖ | Outcome | Chapters |
-|---|---|---|
-| 1 | Explain what design patterns are and how they are used | 12, 15–19 |
-| 2 | Identify, analyse, model and document OO design problems textually and in UML | 2–5, 11, 13–14, 20 |
-| 3 | Use design patterns in modelling work and in Java development | 15–19, 20 |
-| 4 | Solve OO design problems by applying patterns in Java | 6–10, 15–19, 20 |
+| Part | What you do |
+|---|---|
+| **The idea** | Read 3–5 short paragraphs. One new concept only. |
+| **Type it** | Make the small example yourself — a `.puml` diagram or a Java class. Run or render it. Change one thing. |
+| **Exercise** | Build one slightly bigger thing using only what you have learned. |
+| **Solution** | Compare after you finish. Read the **Why it works** bullets. |
+| **Check yourself** | Two quick questions with answers. |
 
-Course modules and what they demand from you:
+A lesson takes **30–60 minutes** (a few pattern lessons take ~60–75). If a lesson feels long, stop after **Type it** and come back — the exercise will still be there.
 
-- **Modul 0 (repetition)**: tutorials on OO theory, UML, Java interfaces, packages, Swing, events, collections, JARs. Ends with **Labb 1** — a *design-only* lab (UML for a Swing text editor: use cases, class diagrams, sequence diagrams for analysis + design, in a GitHub repo as markdown). No code in Labb 1.
-- **Modul 1 (design)**: MVC, GRASP. **Labb 2** builds the designed app (MVC, one boundary class per layer, optional save-guard features). **Labb 3** clones it, adds a console view and picks the view with a Factory.
-- **Modul 2 (GoF)**: Factory, Adapter, Composite, Facade, Chain of Responsibility. **Labb 4** = increments 1 and 2 (Model with Composite + Facade + file persistence; then Controller + Swing View). Labb 4 is the **basis for the oral examination**; the VG-level features (move / delete / resize any element) require a Chain of Responsibility.
-- **Tools**: Eclipse (mandatory at the oral exam), git + GitHub, markdown `readme.md` as wiki, PlantUML or UMLet for UML, JUnit optional but useful for your own testing.
+Don't skip **Type it**. Reading UML and reading Java feel like learning; drawing it and typing it is learning.
+
+---
+
+## Need more reps?
+
+Every lesson has **3 extra exercises** in [`exercises/`](exercises/README.md), with complete solutions at the bottom of each page. Same rule as the lessons: an exercise for lesson 12 uses only lessons 01–12, never anything later.
+
+Use them when the lesson exercise felt short, or when you want one more rep before a lab. Optional, no deadlines.
+
+---
+
+## The 20 lessons
+
+### Part 1 — Tools and foundations (lessons 01–05)
+
+| # | Lesson | You make | Done |
+|---:|---|---|---|
+| 01 | [Setup and first diagram](lessons/01-setup-and-first-diagram.md) | A repo where a rendered diagram shows in README | [ ] |
+| 02 | [OO theory, the Java way](lessons/02-oo-theory-the-java-way.md) | An `Account` hierarchy + a class diagram | [ ] |
+| 03 | [Use-case diagrams](lessons/03-use-cases-and-writing-the-problem.md) | Library use-case diagram + one written use case | [ ] |
+| 04 | [Class diagrams: analysis vs design](lessons/04-class-diagrams-analysis-vs-design.md) | Café order model, analysis + design | [ ] |
+| 05 | [Sequence diagrams](lessons/05-sequence-diagrams.md) | ATM withdrawal: analysis + design pair | [ ] |
+
+**Checkpoint:** Labb 1 is a design lab — start it after lesson 05 (see [`labs/labb1-design-model.md`](labs/labb1-design-model.md)).
+
+### Part 2 — Java you need for the labs (lessons 06–10)
+
+| # | Lesson | You make | Done |
+|---:|---|---|---|
+| 06 | [Interfaces, abstract classes, polymorphism](lessons/06-interfaces-abstract-polymorphism.md) | `Payable` interface + polymorphic total | [ ] |
+| 07 | [Packages, Eclipse, JARs, javadoc](lessons/07-packages-jars-javadoc.md) | A runnable JAR + your own javadoc HTML | [ ] |
+| 08 | [Collections and generics](lessons/08-collections-and-generics.md) | Sort, dedupe, look up, dispatch | [ ] |
+| 09 | [Swing basics](lessons/09-swing-basics.md) | A window with menu, text area, status bar | [ ] |
+| 10 | [Events, listeners and mouse](lessons/10-events-and-mouse.md) | Drag a rectangle on a canvas | [ ] |
+
+**Checkpoint:** [Labb 2 — text editor implementation](labs/labb2-text-editor.md) after lesson 10.
+
+### Part 3 — Design, MVC and GRASP (lessons 11–14)
+
+| # | Lesson | You make | Done |
+|---:|---|---|---|
+| 11 | [MVC and layered architecture](lessons/11-mvc-and-layers.md) | A 3-layer counter app + role diagram | [ ] |
+| 12 | [Design principles and how to read a pattern](lessons/12-design-principles-and-reading-patterns.md) | SOLID fixes + your pattern worksheet | [ ] |
+| 13 | [GRASP part 1](lessons/13-grasp-part-1.md) | Parking garage responsibilities | [ ] |
+| 14 | [GRASP part 2](lessons/14-grasp-part-2.md) | Vending machine, protected variations | [ ] |
+
+**Checkpoint:** [Labb 3 — console view + Factory](labs/labb3-console-view-factory.md) after lesson 14.
+
+### Part 4 — The five GoF patterns (lessons 15–19)
+
+| # | Lesson | You make | Done |
+|---:|---|---|---|
+| 15 | [GoF catalogue and Factory](lessons/15-gof-and-factory.md) | Simple Factory → Factory Method card payments | [ ] |
+| 16 | [Adapter](lessons/16-adapter.md) | Legacy logger adapter, units translated correctly | [ ] |
+| 17 | [Composite](lessons/17-composite.md) | Nested menu tree with a recursion guard | [ ] |
+| 18 | [Facade](lessons/18-facade.md) | `TheaterFacade` with three goal methods | [ ] |
+| 19 | [Chain of Responsibility](lessons/19-chain-of-responsibility.md) | Expense approval chain + step-debug trace | [ ] |
+
+**Checkpoints:** [Labb 4 inkr. 1 — Model](labs/labb4-inkr1-model.md) after lesson 15–16 and [Labb 4 inkr. 2 + VG — GUI and VG features](labs/labb4-inkr2-gui-vg.md) after lesson 19.
+
+### Part 5 — The exam
+
+| # | Lesson | You make | Done |
+|---:|---|---|---|
+| 20 | [Lab track, self-review and oral exam](lessons/20-lab-track-and-oral-exam.md) | Checklists, a 5-minute Eclipse demo, oral answers | [ ] |
+
+---
+
+## Checkpoints (labs)
+
+The four course laborationer, written the way the labs are written in your C# course: **what you build, the requirements, a build plan, and a self-check gate.** No solutions — the designs and code are yours.
+
+| Lab | What | When | Page |
+|---|---|---|---|
+| Labb 1 | UML model of a text editor (design only, no code) | after lesson 05 | [labb1-design-model.md](labs/labb1-design-model.md) |
+| Labb 2 | Implement the text editor (MVC, files, shortcuts) | after lesson 10 | [labb2-text-editor.md](labs/labb2-text-editor.md) |
+| Labb 3 | Clone Labb 2, add console View + Factory choice | after lesson 14 | [labb3-console-view-factory.md](labs/labb3-console-view-factory.md) |
+| Labb 4 inkr. 1 | Model layer of a drawing program (Composite, Facade, persistence) | after lesson 15–16 | [labb4-inkr1-model.md](labs/labb4-inkr1-model.md) |
+| Labb 4 inkr. 2 | Controller + Swing View + VG features (Chain of Responsibility) | after lesson 19 | [labb4-inkr2-gui-vg.md](labs/labb4-inkr2-gui-vg.md) |
 
 ---
 
 ## Companion files
 
-- [`resources.md`](resources.md) — every book chapter, tutorial and link used in the plan, in one place.
-- [`templates/labb-selfreview.md`](templates/labb-selfreview.md) — generic self-review checklist for a UML model / MVC lab submission (use before supervision sessions).
-- [`oral-exam-simulator.md`](oral-exam-simulator.md) — 30 oral-exam questions with answer skeletons, escalations and weak-answer traps, a 25-drill rapid-fire bank, a 25-minute mock exam script, and a scoring tracker. Use from Chapter 12 onward; final timed run in the week before the *muntlig examination*.
+- [`exercises/README.md`](exercises/README.md) — the extra exercises (3 per lesson), with the "only lessons 01–NN" rule.
+- [`resources.md`](resources.md) — every book chapter, tutorial and link in one place.
+- [`oral-exam-simulator.md`](oral-exam-simulator.md) — 30 oral-exam questions with answer skeletons + a rapid-fire bank + a 25-minute mock exam script.
+- [`templates/labb-selfreview.md`](templates/labb-selfreview.md) — generic requirement-traceability + UML + code review gate to copy into your lab repo.
 
 ---
 
-## Ground rules that save marks
+## Six rules the examiner checks
 
-- **Diagrams must be readable directly in the markdown wiki on GitHub.** PlantUML blocks are not rendered by GitHub — commit the rendered image and embed it. Label every diagram with a name *and* whether it is **analysis** or **design**.
-- **Every analysis sequence diagram needs at least one design sequence diagram.** Labb 1 requires *at least one* design sequence diagram per analysis one.
-- **One class per layer may talk in or out of that layer.** Draw the cycle/sequence to prove it, not just the class boxes.
-- **Attributes carry datatypes; methods carry full signatures; relationship attributes are shown.** A class box with just names is not a design class diagram.
-- **Eclipse at the oral exam**, even if you code elsewhere.
+1. **Diagrams must be visible in the GitHub markdown.** GitHub does not render `plantuml` blocks — commit a rendered `.svg`/`.png` and embed it with `![...](diagrams/x.svg)`.
+2. **Every diagram has a caption** naming its type (use-case / class / sequence) and whether it is **analysis** or **design**.
+3. **One design sequence diagram per analysis sequence diagram** (or more).
+4. **One class per MVC layer may communicate across that layer's boundary.** Draw it, don't just say it.
+5. **Design class diagrams:** every attribute has a datatype, every method a full signature, every relationship has multiplicities or a reason not to.
+6. **Eclipse at the oral exam**, even if you code somewhere else.
 
-*Reading links verified 2026-12-16. The course tree (Canvas / kursträd) is always authoritative for screencasts, tutorials and the Larman GRASP excerpt.*
+*The course tree (Canvas) is always authoritative for the screencasts, tutorials and the Larman GRASP excerpt. This plan links them by name.*
