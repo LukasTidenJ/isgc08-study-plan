@@ -13,14 +13,32 @@ This is a self-study course for **ISGC08 Designmönster, Java och UML** (7.5 hp,
 1. **JDK** — Java 25 is already on this machine (`java -version`). Any JDK 17+ works.
 2. **Eclipse IDE for Java Developers** — <https://www.eclipse.org/downloads/packages/>. Eclipse is **required** at the oral exam, so use it from day 1.
 3. **git + GitHub** — installed (`git 2.54`, `gh` signed in as `LukasTidenJ`).
-4. **PlantUML** — put `plantuml.jar` in `~/tools/` (Download from <https://plantuml.com/download>). Optional: the PlantUML plugin for Eclipse, update site <https://plantuml.github.io/plantuml-eclipse/>.
-5. **Clone this repo** and work inside it:
+4. **PlantUML** — already installed at `~/tools/plantuml.jar` (v1.2026.10). Optional: the PlantUML plugin for Eclipse, update site <https://plantuml.github.io/plantuml-eclipse/>.
+5. **Clone this repo** (already at `~/Documents/Skola/ISGC08 java och UML/isgc08-study-plan`):
    ```bash
    git clone git@github.com:LukasTidenJ/isgc08-study-plan.git
    cd isgc08-study-plan
    ```
-6. Keep a **`playground/`** folder for your own practice (it is ignored by git, or copy it out when you want). Keep your two real repos separate: `isgc08-notes` (course notes + toy diagrams) and your labb repo.
-7. Open **`lessons/01-setup.md`** and follow it. Do not read ahead.
+
+### Your working folders on this machine
+
+These are the exact paths the lessons use. The folder name contains a **space**, so quote every path in the terminal:
+
+| What | Path |
+|---|---|
+| **Notes repo** (root: `README.md`, `notes/`, `playground/`) | `~/Documents/Skola/ISGC08 java och UML` |
+| **Diagrams** (every `.puml` + rendered `.svg`) | `~/Documents/Skola/ISGC08 java och UML/diagrams` |
+| **`plantuml.jar`** | `~/tools/plantuml.jar` |
+| Practice code (`playground/`, git-ignored) | `~/Documents/Skola/ISGC08 java och UML/playground` |
+| This study plan (own repo, ignored by your notes repo) | `~/Documents/Skola/ISGC08 java och UML/isgc08-study-plan` |
+
+Render any diagram from anywhere — the `.svg` lands next to the `.puml`:
+
+```bash
+java -jar ~/tools/plantuml.jar -tsvg "$HOME/Documents/Skola/ISGC08 java och UML/diagrams/hello.puml"
+```
+
+6. Open **`lessons/01-setup-and-first-diagram.md`** and follow it. Do not read ahead.
 
 If setup fails, the troubleshooting list at the bottom of lesson 01 covers the usual suspects. Do not install anything else yet.
 

@@ -57,7 +57,7 @@ Note on the course's "grund vs fördjupning" marking: grund is what you must be 
 | JDK | `java -version` already works on this machine (Temurin 25) | Eclipse needs a JRE/JDK configured in *Window > Preferences > Java > Installed JREs* |
 | Eclipse IDE for Java Developers | <https://www.eclipse.org/downloads/packages/> | Eclipse is **required** at the oral exam. Workspace here: `~/eclipse-workspace` |
 | PlantUML Eclipse plugin | Update site: <https://plantuml.github.io/plantuml-eclipse/> via *Help > Install New Software…* (also on Marketplace as "PlantUML plugin") | Lets you edit `.puml` and preview in the *PlantUML* view |
-| PlantUML CLI (`plantuml.jar`) | <https://plantuml.com/download> — `java -jar plantuml.jar -tsvg diagrams/*.puml` | Batch-render all diagrams to `.svg` so GitHub shows them |
+| PlantUML CLI (`plantuml.jar`) | Already at `~/tools/plantuml.jar` — <https://plantuml.com/download> | Render one: `java -jar ~/tools/plantuml.jar -tsvg "$HOME/Documents/Skola/ISGC08 java och UML/diagrams/NAME.puml"` |
 | PlantUML docs | <https://plantuml.com/class-diagram>, <https://plantuml.com/sequence-diagram>, <https://plantuml.com/use-case-diagram>, <https://plantuml.com/eclipse> | Syntax reference for lessons 3–5 |
 | UMLet / UMLetino | <https://www.umletino.com/umletino.html> | Alternative the course recommends; drag-and-drop instead of text |
 | Git + GitHub | installed (`git 2.54`, `gh` logged in as `LukasTidenJ`) | Lessons 1 & 11 use it for every deliverable |
@@ -84,12 +84,16 @@ GitHub renders Mermaid fenced blocks, **not** `plantuml` fenced blocks. So for a
 Workflow:
 
 ```bash
-# 1. edit the .puml
-# 2. render next to it
-java -jar plantuml.jar -tsvg diagrams/*.puml
-# 3. commit both
-git add diagrams && git commit -m "diagrams: design class model (v1)"
-git push
+# your paths on this machine — quote them, the folder name has a space
+D="$HOME/Documents/Skola/ISGC08 java och UML"
+JAR="$HOME/tools/plantuml.jar"
+
+# 1. edit $D/diagrams/<name>.puml
+# 2. render next to it (one file, or all at once)
+java -jar "$JAR" -tsvg "$D/diagrams/design-class-document.puml"
+java -jar "$JAR" -tsvg "$D"/diagrams/*.puml
+# 3. commit both from the notes repo root
+cd "$D" && git add diagrams && git commit -m "diagrams: design class model (v1)" && git push
 ```
 
 Keep file names prefixed by purpose, e.g. `analysis-use-case-editor.puml`, `analysis-sequence-open-file.puml`, `design-responsive-class-editor.puml`, and always add a caption line under the image naming the diagram type and whether it is *analysis* or *design*.

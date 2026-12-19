@@ -30,8 +30,8 @@ Every diagram here is a *toy* domain. No lab design.
 **Goal:** One command renders every diagram in `diagrams/`.
 
 **Build:**
-1. Write `render.sh` in the notes repo root: loops over `diagrams/*.puml` and runs `java -jar ~/tools/plantuml.jar -tsvg "$f"`; stops on the first failure (`set -e`).
-2. Make it executable (`chmod +x render.sh`), add two diagrams, run it, check the `.svg` timestamps changed.
+1. Write `render.sh` in the notes repo root (`~/Documents/Skola/ISGC08 java och UML`): it renders every `diagrams/*.puml` using `~/tools/plantuml.jar` and stops on the first failure (`set -e`).
+2. Make it executable (`chmod +x render.sh`), add two diagrams, run `./render.sh`, check the `.svg` timestamps changed.
 3. Commit `render.sh` and add the one-line usage to `README.md` (`./render.sh`).
 
 **Rules:** the script must take no arguments. Print a line per file rendered.
@@ -82,8 +82,10 @@ README:
 ```bash
 #!/usr/bin/env bash
 set -e
-for f in diagrams/*.puml; do
-  java -jar ~/tools/plantuml.jar -tsvg "$f"
+DIR="$(cd "$(dirname "$0")" && pwd)"
+JAR="$HOME/tools/plantuml.jar"
+for f in "$DIR"/diagrams/*.puml; do
+  java -jar "$JAR" -tsvg "$f"
   echo "rendered $f"
 done
 ```

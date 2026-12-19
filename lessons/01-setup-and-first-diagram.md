@@ -34,8 +34,21 @@ That's it. Source + rendered image + an embed line. Do this from day one and Lab
 
 ## Type it
 
-1. Download `plantuml.jar` into `~/tools/` (any folder that doesn't move).
-2. Make a scratch folder and create `diagrams/hello.puml`:
+Your paths on this machine (same in every lesson):
+
+- `plantuml.jar` → `~/tools/plantuml.jar` (already installed, v1.2026.10)
+- diagrams → `~/Documents/Skola/ISGC08 java och UML/diagrams/`
+
+**The folder name contains a space — always quote the path.** A bare `diagrams/hello.puml` only works when your terminal is standing in the folder that *contains* `diagrams/`, which is why it said "No file found" earlier.
+
+1. Check the jar and make sure the diagrams folder exists:
+
+```bash
+ls ~/tools/plantuml.jar
+mkdir -p "$HOME/Documents/Skola/ISGC08 java och UML/diagrams"
+```
+
+2. Create `~/Documents/Skola/ISGC08 java och UML/diagrams/hello.puml` (you already have this one):
 
 ```plantuml
 @startuml
@@ -43,16 +56,16 @@ Alice -> Bob : hello toolchain
 @enduml
 ```
 
-3. Render it from the terminal:
+3. Render it with the **full, quoted path**:
 
 ```bash
-java -jar ~/tools/plantuml.jar -tsvg diagrams/hello.puml
-ls diagrams/
+java -jar ~/tools/plantuml.jar -tsvg "$HOME/Documents/Skola/ISGC08 java och UML/diagrams/hello.puml"
+ls -la "$HOME/Documents/Skola/ISGC08 java och UML/diagrams/"
 ```
 
 You should see `hello.puml` and `hello.svg`. Open `hello.svg` in a browser.
 
-4. Put this in `README.md`:
+4. Put this in `~/Documents/Skola/ISGC08 java och UML/README.md`. That folder **is** your notes repo root, and `diagrams/` sits right under it, so the relative image link works on GitHub:
 
 ```markdown
 # My ISGC08 notes
@@ -64,11 +77,21 @@ You should see `hello.puml` and `hello.svg`. Open `hello.svg` in a browser.
 *Demo · sequence diagram · smoke test*
 ```
 
-5. Commit and push:
+5. Make the course folder a git repo and push it. The `.gitignore` keeps the big epub/lecture files, your practice code and the nested study-plan repo out of the notes repo:
 
 ```bash
+cd "$HOME/Documents/Skola/ISGC08 java och UML"
+cat > .gitignore <<'EOF'
+.DS_Store
+*.epub
+*.pages
+isgc08-study-plan/
+playground/
+out/
+bin/
+EOF
 git init -b main
-git add -A
+git add README.md .gitignore diagrams/hello.puml diagrams/hello.svg
 git commit -m "setup: first rendered PlantUML diagram"
 gh repo create isgc08-notes --public --source=. --remote=origin --push
 ```
@@ -79,12 +102,18 @@ gh repo create isgc08-notes --public --source=. --remote=origin --push
 
 ## Exercise — build it yourself
 
-Create your **notes repo** (`isgc08-notes`) with this diagram in it.
+Add the first real diagram to your notes repo (`~/Documents/Skola/ISGC08 java och UML`).
 
-1. Create the repo on GitHub (public) and clone it, or `gh repo create --source=. --push` as above.
-2. Create `diagrams/basics-notation-class.puml`: a class diagram with **two** classes, `Library` and `Book`, joined by a `"1" -- "0..*"` association with role label `holds >`.
-3. Render it to `.svg` and open the SVG.
-4. Embed it in `README.md` with a **caption line** underneath:
+1. Start in the repo root: `cd "$HOME/Documents/Skola/ISGC08 java och UML" && git status` — it is a git repo after step 5 above.
+2. Create `diagrams/basics-notation-class.puml` (i.e. `~/Documents/Skola/ISGC08 java och UML/diagrams/basics-notation-class.puml`): a class diagram with **two** classes, `Library` and `Book`, joined by a `"1" -- "0..*"` association with role label `holds >`.
+3. Render it and open the SVG:
+
+```bash
+java -jar ~/tools/plantuml.jar -tsvg "$HOME/Documents/Skola/ISGC08 java och UML/diagrams/basics-notation-class.puml"
+open "$HOME/Documents/Skola/ISGC08 java och UML/diagrams/basics-notation-class.svg"
+```
+
+4. Embed it in `~/Documents/Skola/ISGC08 java och UML/README.md` with a **caption line** underneath:
 
 ```markdown
 *Analysis · class diagram · library and books*
@@ -121,10 +150,12 @@ README section:
 *Analysis · class diagram · library holds books*
 ```
 
-Commands that must all work from the repo root:
+Commands that must all work (run from the notes repo root, `~/Documents/Skola/ISGC08 java och UML`):
 
 ```bash
-java -jar ~/tools/plantuml.jar -tsvg diagrams/basics-notation-class.puml
+D="$HOME/Documents/Skola/ISGC08 java och UML"
+java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/basics-notation-class.puml"
+cd "$D"
 git add diagrams/ README.md
 git commit -m "diagrams: library class box + multiplicity"
 git push
