@@ -2,7 +2,7 @@
 
 **Allowed concepts:** lessons 00–06 — interfaces, abstract classes, `implements`, `extends`, polymorphism, default methods, functional interfaces, class-diagram `..|>`.
 
-No collections beyond `List.of` (08); no Swing (09).
+You'll see `List` and `List.of` here — read [java-primer.md](../java-primer.md) §2 (2 min) if they're new; you meet collections properly in lesson 08. No Swing (09).
 
 ## Exercise 1 — A `Saveable` mixin
 

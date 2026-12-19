@@ -2,7 +2,7 @@
 
 **Allowed concepts:** lessons 00–02 — classes, objects, encapsulation, inheritance, composition, polymorphism, class-diagram notation.
 
-No interfaces (06), no collections beyond `List.of` (08). Code goes in `playground/`.
+No interfaces (06), no collections (08) — use arrays. Code goes in `playground/`.
 
 ## Exercise 1 — A shape hierarchy
 
@@ -11,7 +11,7 @@ No interfaces (06), no collections beyond `List.of` (08). Code goes in `playgrou
 **Build:**
 1. `ShapeDemo.java`: `abstract class Shape` with `private final String name`, constructor, `String name()`, `abstract double area()`.
 2. `Circle extends Shape` (`radius`), `Rect extends Shape` (`w`, `h`) and `Square extends Rect` (one side).
-3. `main`: a `List<Shape>` with all three; print `name + ": " + area()` for each; no `instanceof`.
+3. `main`: a `Shape[]` array with all three; print `name + ": " + area()` for each; no `instanceof`.
 4. Add a `Triangle` and change only the new class + the list.
 
 **Rules:** `radius`/`w`/`h` are `private`. `area()` is `abstract` on `Shape`.
@@ -43,8 +43,6 @@ No interfaces (06), no collections beyond `List.of` (08). Code goes in `playgrou
 ### Exercise 1
 
 ```java
-import java.util.List;
-
 abstract class Shape {
     private final String name;
     Shape(String name) { this.name = name; }
@@ -73,7 +71,7 @@ class Triangle extends Shape {
 
 public class ShapeDemo {
     public static void main(String[] args) {
-        List<Shape> shapes = List.of(new Circle(1), new Rect(2, 3), new Square(4), new Triangle(2, 5));
+        Shape[] shapes = { new Circle(1), new Rect(2, 3), new Square(4), new Triangle(2, 5) };
         for (Shape s : shapes) System.out.println(s.name() + ": " + s.area());
     }
 }

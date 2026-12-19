@@ -102,8 +102,9 @@ public class PaintPanelDemo extends JPanel {
         super.paintComponent(g);
         g.setColor(new Color(160, 190, 240));
         for (Rectangle r : rects) g.fillRect(r.x, r.y, r.width, r.height);
-        g.setColor(Color.DARK_GRAY);
-        g.fill(new Ellipse2D.Double(circle.x, circle.y, circle.width, circle.height));
+        Graphics2D g2 = (Graphics2D) g;            // Graphics2D can fill a Shape directly
+        g2.setColor(Color.DARK_GRAY);
+        g2.fill(circle);
     }
 
     public static void main(String[] args) {

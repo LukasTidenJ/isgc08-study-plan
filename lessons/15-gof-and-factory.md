@@ -43,11 +43,11 @@ class InvoicePayment implements Payment {
 
 class PaymentFactory {                          // Simple Factory
     static Payment create(String kind) {
-        return switch (kind) {
-            case "card" -> new CardPayment();
-            case "invoice" -> new InvoicePayment();
-            default -> throw new IllegalArgumentException(kind);
-        };
+        switch (kind) {
+            case "card":    return new CardPayment();
+            case "invoice": return new InvoicePayment();
+            default:        throw new IllegalArgumentException("unknown payment: " + kind);
+        }
     }
 }
 

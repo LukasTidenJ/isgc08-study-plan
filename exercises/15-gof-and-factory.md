@@ -60,7 +60,7 @@ class ShapeFactory {
 }
 ```
 
-**Why it works:** the factory becomes open for new products (register a lambda), and `create` has no branches. The cost: the registry itself is mutable state you must test, and the `Map<String, Supplier>` is the same shape as `Map<String, Runnable>` dispatch (a lightweight Command/Factory in JDK clothing). Simple Factory with a `switch` would be shorter and fine for 2 fixed shapes.
+**Why it works:** `Supplier<Shape>` is just "a function that takes nothing and returns a Shape" — `() -> new Circle(1.0)` is one (see [java-primer.md](../java-primer.md) §4). The factory becomes open for new products (register a lambda), and `create` has no branches. The cost: the registry itself is mutable state you must test, and the `Map<String, Supplier>` is the same shape as `Map<String, Runnable>` dispatch (a lightweight Command/Factory in JDK clothing). Simple Factory with a `switch` would be shorter and fine for 2 fixed shapes.
 
 ### Exercise 2
 

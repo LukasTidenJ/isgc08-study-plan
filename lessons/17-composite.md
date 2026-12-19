@@ -128,12 +128,12 @@ class DirNode extends Node {
         children.add(n);
     }
     List<Node> children() { return List.copyOf(children); }
-    long size() { return children.stream().mapToLong(Node::size).sum(); }
+    long size() { long total = 0; for (Node c : children) total += c.size(); return total; }
     void print(String indent) {
         System.out.println(indent + "+ " + name);
         for (Node c : children) c.print(indent + "  ");
     }
-    int leafCount() { return children.stream().mapToInt(Node::leafCount).sum(); }
+    int leafCount() { int n = 0; for (Node c : children) n += c.leafCount(); return n; }
 }
 ```
 

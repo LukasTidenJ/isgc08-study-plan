@@ -10,7 +10,7 @@ One place for every reading referenced by the lessons. The course tree (Canvas) 
 | Course tree — Modul 0 tutorials & Steg 2 tooling | Canvas, `Moduler` | 1–10 |
 | Screencasts `Genomgång 1–6`, Modul 2 screencasts | Canvas, `Moduler > Screencasts` | 11–19 |
 | GRASP excerpt from *Applying UML and Patterns* (Larman) | Canvas, `Filer` | 13, 14 |
-| Course example repo | <https://github.com/karlstad-business-school/ISGC08-examples> | 11, 15–19, 20 |
+| Course example repo | <https://github.com/karlstad-business-school/ISGC08-examples> — clone: `cd "$HOME/Documents/Skola/ISGC08 java och UML" && git clone https://github.com/karlstad-business-school/ISGC08-examples.git` | 11, 15–19, 20 |
 | Drawing API (for Labb 4 inkrement 1) | <https://github.com/karlstad-business-school/ISGC08-drawingapi> | 20 |
 
 Folders/branches in `ISGC08-examples` mentioned in the course text: `Example_MVC_Skier`, `Example_MVC_Skier_GUI`, `example_factory`, `example_adapter`, `example_composite`, `example_chain_of_responsibility` (branch), plus the design-model example referenced by Labb 1's specification.

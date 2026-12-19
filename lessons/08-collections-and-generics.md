@@ -53,18 +53,27 @@ A `Comparator` is the first GoF-shaped thing in the JDK: a swappable algorithm o
 
 ## Type it
 
+> New syntax here: `w -> w.equals("fig")` is a **lambda** and `Tag::weight` is a **method reference** — read [java-primer.md](../java-primer.md) §4 and §6 (2 min) if these are new. You only need to recognise them, not invent them.
+
 `playground/CollectionsDemo.java`:
 
 ```java
 import java.util.*;
 
 public class CollectionsDemo {
-    record Tag(String name, int weight) {}
+    static class Tag {
+        private final String name;
+        private final int weight;
+        Tag(String name, int weight) { this.name = name; this.weight = weight; }
+        String name() { return name; }
+        int weight() { return weight; }
+        @Override public String toString() { return name + ":" + weight; }
+    }
 
     public static void main(String[] args) {
         List<String> words = new ArrayList<>(List.of("pear", "fig", "apple", "fig"));
         Set<String> unique = new HashSet<>(words);
-        System.out.println("unique: " + unique);
+        System.out.println("unique: " + unique);          // 3 words (order may differ)
 
         Map<String, Integer> weight = new HashMap<>();
         weight.put("pear", 3);
@@ -78,12 +87,14 @@ public class CollectionsDemo {
         List<Tag> tags = new ArrayList<>(List.of(
             new Tag("sale", 2), new Tag("new", 5), new Tag("eco", 3)));
         tags.sort(Comparator.comparingInt(Tag::weight).reversed());
-        System.out.println(tags);                       // [new, eco, sale]
+        System.out.println(tags);                       // [new:5, eco:3, sale:2]
     }
 }
 ```
 
-**A `record` generates `equals`/`hashCode` for you** (all components), so two `new Tag("sale", 2)` records *are* equal. To see the broken case, change `record Tag` to a plain `class Tag` with no overrides and put two equal ones in a `HashSet` — you'll get **two** entries.
+**Try this:** `System.out.println(new Tag("sale", 2).equals(new Tag("sale", 2)));` prints **false** — the `Tag` class above has no `equals` of its own, so Java compares "is this the very same object?" and answers no. Put two equal-looking `new Tag("sale", 2)` in a `HashSet` and you get **two** entries. Add `equals` and `hashCode` (formula under the table above) and it becomes one entry — that's the whole contract.
+
+Also note: `new ArrayList<>(List.of("a", "b"))` makes a **growable** copy of a fixed-size `List.of(...)` list, which is why `words.removeIf(...)` works on it.
 
 ## Exercise — build it yourself
 

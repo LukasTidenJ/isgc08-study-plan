@@ -38,7 +38,8 @@ Render any diagram from anywhere — the `.svg` lands next to the `.puml`:
 java -jar ~/tools/plantuml.jar -tsvg "$HOME/Documents/Skola/ISGC08 java och UML/diagrams/hello.puml"
 ```
 
-6. **Never drawn a UML diagram before? Start with [`lessons/00-uml-from-zero.md`](lessons/00-uml-from-zero.md).** It's 25 minutes of just *looking* at three pictures — no software, no syntax. Then open **`lessons/01-setup-and-first-diagram.md`** and follow it. Do not read ahead.
+6. **Barely know Java?** Skim [`java-primer.md`](java-primer.md) first (15 min) — it explains the few Java features the lessons lean on beyond variables/if/loops (arrays, `List`, lambdas, `record`, reading compiler errors). And when a lesson uses Java you don't recognise, that page is the first place to look. Eclipse clicks are in [`eclipse-basics.md`](eclipse-basics.md); error messages are in [`troubleshooting.md`](troubleshooting.md).
+7. **Never drawn a UML diagram before? Start with [`lessons/00-uml-from-zero.md`](lessons/00-uml-from-zero.md).** It's 25 minutes of just *looking* at three pictures — no software, no syntax. Then open **`lessons/01-setup-and-first-diagram.md`** and follow it. Do not read ahead.
 
 If setup fails, the troubleshooting list at the bottom of lesson 01 covers the usual suspects. Do not install anything else yet.
 
@@ -144,9 +145,21 @@ The four course laborationer, written the way the labs are written in your C# co
 
 ---
 
+## Course examples you'll need (from lesson 11 on)
+
+Lessons 11 and 15–19 read the official course example repo. Clone it once into your course folder now (it sits next to this repo, and is git-ignored in your notes repo):
+
+```bash
+cd "$HOME/Documents/Skola/ISGC08 java och UML"
+git clone https://github.com/karlstad-business-school/ISGC08-examples.git
+```
+
 ## Companion files
 
-- [`exercises/README.md`](exercises/README.md) — the extra exercises (3 per lesson), with the "only lessons 01–NN" rule.
+- [`java-primer.md`](java-primer.md) — **"Java you need"**: the extra Java syntax the lessons use (arrays, `List`, lambdas, `record`, `switch`, reading a compiler error). Keep it open in a tab while doing lessons 02–10.
+- [`eclipse-basics.md`](eclipse-basics.md) — the 10 minutes of Eclipse you need: create project/package/class, run, add a JAR, debug.
+- [`troubleshooting.md`](troubleshooting.md) — "when it doesn't work": every common error message (javac, PlantUML, GitHub, Eclipse) and its fix.
+- [`exercises/README.md`](exercises/README.md) — the extra exercises (3 per lesson), with the "only lessons 00–NN" rule.
 - [`resources.md`](resources.md) — every book chapter, tutorial and link in one place.
 - [`oral-exam-simulator.md`](oral-exam-simulator.md) — 30 oral-exam questions with answer skeletons + a rapid-fire bank + a 25-minute mock exam script.
 - [`templates/labb-selfreview.md`](templates/labb-selfreview.md) — generic requirement-traceability + UML + code review gate to copy into your lab repo.

@@ -98,6 +98,7 @@ public class DragRect extends JPanel {
 
 ```java
 import javax.swing.*;
+import java.awt.*;
 import java.util.*;
 
 public class CommandTable {

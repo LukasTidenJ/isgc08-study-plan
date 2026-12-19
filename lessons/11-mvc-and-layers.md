@@ -36,6 +36,8 @@ Why bother? Three real payoffs you will see in the labs:
 
 ## Type it
 
+> `Runnable` in the interfaces below means "a piece of code with no arguments and no return value" (a method reference or lambda fits) — see [java-primer.md](../java-primer.md) §4 if that's new.
+
 A toy **counter** in three files, with the boundary done right. `playground/mvc/`:
 
 ```java

@@ -59,6 +59,8 @@ The same classes appear in two versions, with a clear job each:
 | Visibility | not shown | `+` and `-` shown |
 | Validated against | the requirements | your Java code |
 
+*(A type like `LocalDate` simply means "a date". You never need to use it in code in this lesson — it's just a type name in a diagram.)*
+
 Work order: **analysis first** (what things exist?), **then design** (exact types and methods). Both are required in Labb 1, and every diagram must be labelled which one it is.
 
 ## Type it — build it up

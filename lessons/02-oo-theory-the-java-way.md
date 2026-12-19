@@ -4,6 +4,8 @@
 
 **Before this:** `lessons/01-setup-and-first-diagram.md` — you have a working diagrams folder and repo.
 
+> Arrays feel shaky? Two minutes: [java-primer.md](../java-primer.md) §1.
+
 **Time:** 45–60 min.
 
 ---
@@ -93,8 +95,6 @@ Misse: meow
 Build a tiny bank example: one abstract class and two subclasses. The first lines are written for you — fill in the rest.
 
 ```java
-import java.util.List;
-
 public class AccountDemo {
 
     static abstract class Account {
@@ -118,8 +118,10 @@ public class AccountDemo {
     public static void main(String[] args) {
         SavingsAccount s = new SavingsAccount(10_000);
         s.addInterest();
-        // 3. TODO: make a List<Account> with s and a new CheckingAccount(5_000)
-        // 4. TODO: loop it and print  kind() + ": " + balance() + " cents"
+        // 3. TODO: make an array with s and a new CheckingAccount(5_000):
+        //    Account[] accounts = { s, new CheckingAccount(5_000) };
+        // 4. TODO: loop over it with  for (Account a : accounts)
+        //    and print  a.kind() + ": " + a.balance() + " cents"
     }
 }
 ```
@@ -164,7 +166,7 @@ Account <|-- CheckingAccount
     public static void main(String[] args) {
         SavingsAccount s = new SavingsAccount(10_000);
         s.addInterest();
-        List<Account> accounts = List.of(s, new CheckingAccount(5_000));
+        Account[] accounts = { s, new CheckingAccount(5_000) };
         for (Account a : accounts) {
             System.out.println(a.kind() + ": " + a.balance() + " cents");
         }
@@ -174,7 +176,7 @@ Account <|-- CheckingAccount
 **Why it works:**
 
 - **`private balance` + protected `addToBalance`** lets the subclass add interest without opening the field to everyone.
-- **`Account a : accounts`** — the loop asks for `kind()` and `balance()`, which exist on `Account`, so it works for any account kind. The object's real class runs its own `kind()`.
+- **`for (Account a : accounts)`** — the loop asks for `kind()` and `balance()`, which exist on `Account`, so it works for any account kind. The object's real class runs its own `kind()`.
 - **`Account <|-- SavingsAccount`** is the inheritance arrow: solid line, hollow triangle pointing at the parent (the class being extended).
 
 ## Check yourself

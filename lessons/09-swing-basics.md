@@ -26,6 +26,8 @@ A `JTextArea` goes inside a **`JScrollPane`** so it gets scrollbars. Menus: buil
 
 **Custom painting** is a method you override: `protected void paintComponent(Graphics g)` on a `JPanel`. Your state lives in fields on the panel; the paint method only draws the current state; `repaint()` asks Swing to call `paintComponent` again. Always call `super.paintComponent(g)` first (it clears the background) and remember coordinates start at `(0,0)` **top-left**, y growing downward.
 
+> First time you see `e -> ...`? That's a **lambda** — read [java-primer.md](../java-primer.md) §4 (2 min). It means "when this happens, do that". You'll copy this pattern a lot.
+
 **The threading rule:** all UI work happens on the **Event Dispatch Thread (EDT)**. Build windows inside `SwingUtilities.invokeLater(() -> { ... });`. Never do slow work (`Thread.sleep`, file I/O over a network, big loops) inside an event handler — it freezes the window while it runs.
 
 ## Type it

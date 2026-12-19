@@ -26,6 +26,8 @@ The listener is usually an **interface** you either implement in a small class, 
 | `WindowListener` | `windowClosing`, `windowOpened`, … | `JFrame` | intercept "close" |
 | `DocumentListener` | `insertUpdate`, `removeUpdate`, `changedUpdate` | a text area's `Document` | text changed → dirty flag |
 
+> First time you see `new MouseAdapter() { ... }`? That's an **anonymous class** — read [java-primer.md](../java-primer.md) §5 (2 min): "make a subclass right here without a name".
+
 **Adapters** (`MouseAdapter`, `WindowAdapter`) are abstract classes with empty implementations of all listener methods, so you override only the ones you need. **Lambdas** work only for single-method interfaces (`ActionListener`), so mouse events need an adapter or a named class.
 
 **Adding a mouse listener is not enough for drag.** `mousePressed`/`mouseReleased` come from `MouseListener`; `mouseDragged` comes from `MouseMotionListener`. Add **both**:
@@ -69,7 +71,9 @@ public class RubberBand extends JPanel {
                 preview = new Rectangle(anchor);
             }
             @Override public void mouseDragged(MouseEvent e) {
-                preview = new Rectangle(anchor, e.getPoint());
+                Point p = e.getPoint();
+                int x = Math.min(anchor.x, p.x), y = Math.min(anchor.y, p.y);
+                preview = new Rectangle(x, y, Math.abs(anchor.x - p.x), Math.abs(anchor.y - p.y));
                 repaint();
             }
             @Override public void mouseReleased(MouseEvent e) {

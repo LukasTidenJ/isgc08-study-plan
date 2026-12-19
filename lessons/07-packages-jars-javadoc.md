@@ -38,6 +38,8 @@ To use **someone else's JAR** (in this course: `Painter.jar`, the drawing engine
 
 ## Type it
 
+Everything here is done from the terminal, so you don't need Eclipse to follow along. Eclipse clicks are in the exercise.
+
 ```bash
 mkdir -p playground/pkg/src/app playground/pkg/src/model
 cat > playground/pkg/src/model/Greeter.java <<'EOF'
@@ -67,7 +69,7 @@ Now break the rule on purpose: add `import javax.swing.*;` to `model/Greeter.jav
 
 Build and document a small **library** project.
 
-1. In Eclipse, create a Java project `isgc08-lib` with packages `app`, `domain`, `util`. A class in each (`Main`, `Book`, `TextUtils`).
+1. In Eclipse, create a Java project `isgc08-lib` with packages `app`, `domain`, `util`, and one class in each (`Main`, `Book`, `TextUtils`). Step-by-step clicks: [eclipse-basics.md](../eclipse-basics.md) §2–3 (if Eclipse is new to you, read the whole page first — it's 10 minutes).
 2. `Book`: `private String title`, `private String author`, a constructor, and `String label()` returning `title + " (" + author + ")"`.
 3. `util/TextUtils`: `public static String initials(String name)`.
 4. `app/Main`: print 2 books' `label()` and one set of initials.
