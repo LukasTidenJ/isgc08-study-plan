@@ -1,0 +1,19 @@
+@startuml
+interface MenuComponent {
+  + render(indent : String) : void
+}
+class MenuItem {
+  - label : String
+  + render(indent : String) : void
+}
+class Menu {
+  - label : String
+  - children : List<MenuComponent>
+  + add(c : MenuComponent) : void
+  + render(indent : String) : void
+  + children() : List<MenuComponent>
+}
+MenuComponent <|.. MenuItem
+MenuComponent <|.. Menu
+Menu "1" *-- "0..*" MenuComponent : children >
+@enduml

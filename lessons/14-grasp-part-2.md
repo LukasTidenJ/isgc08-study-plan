@@ -12,78 +12,154 @@
 
 ## The idea
 
+Lesson 13's five rules answer *who has the data* and *who receives the event*. When the answer is "nobody obvious" — that's when these four rules show up:
+
 | GRASP | The question | The rule | Example |
 |---|---|---|---|
-| **Polymorphism** | how do I handle *type variation* in behaviour? | assign the behaviour to the types that implement it; the client calls the same method on the interface — no `if`/`switch` on type | `shape.area()`, `rule.tax(net)` |
-| **Pure Fabrication** | to whom do I give a responsibility when no domain class fits? | **invent** a convenience class that isn't a domain concept (`Repository`, `SaveService`, `Logger`, `TaxTable`) — keeps domain classes cohesive and coupling low | `FileDocumentStore` |
-| **Indirection** | how do I avoid direct coupling between two things? | put an **intermediary** between them and talk through it | boundary interface between layers; a Facade |
-| **Protected Variations** | how do I keep this design stable when a requirement varies? | find the point of **instability** and shield it behind an **interface** / polymorphism | "the view may change" → `View` interface; "new shapes later" → element interface |
+| **Polymorphism** | how do I handle behaviour that varies by *type*? | give the behaviour to the types (implement the same interface); the client calls one method — no `if`/`switch` on type | `shape.area()`, `rule.tax(net)` |
+| **Pure Fabrication** | who gets a job when no domain class fits? | **invent** a class that isn't a business concept — `FeeTable`, `Repository`, `SaveService`, `Logger` — to keep domain classes focused | `SeasonRates implements FeeTable` |
+| **Indirection** | how do I stop two things from knowing each other? | put an **intermediary** between them and talk through it | the boundary interfaces in MVC; later, a Facade |
+| **Protected Variations** | how do I keep the design steady when a requirement varies? | find the point of **instability** and put an **interface** in front of it | "the view may change" → `View` interface; "rates change" → `FeeTable` |
 
-Plus two guidelines that apply to everything: **Low Coupling** and **High Cohesion** (the evaluators), and **Don't talk to strangers** (a method should only call methods on `this`, its own fields, its parameters, and objects it creates — not `a.getB().getC().doD()`).
+Plus the guideline **Don't talk to strangers** (a.k.a. Law of Demeter): a method should only call methods on `this`, its own fields, its parameters, and objects it creates — **not** `a.getB().getC().doD()`.
 
-**The script you'll use for the rest of the course:**
+**The script** you'll use for the rest of the course:
 
-> **Variation point** → **hide it behind an abstraction** (Polymorphism/Indirection) → if there's no natural domain class to own it, **invent one** (Pure Fabrication).
+> **Variation point** → **hide it behind an abstraction** (Polymorphism / Indirection) → if no domain class can own the abstraction, **invent one** (Pure Fabrication).
 
-**The bridge to GoF:** GRASP is *why* the GoF patterns exist. Facade = Indirection + Low Coupling + Protected Variations. Adapter = Indirection + Low Coupling. Factory = Creator + Protected Variations. When you give an oral-exam answer, naming the GRASP principle behind a pattern is exactly the "how they are used" part of learning outcome 1.
+**How this bridges to GoF:** GRASP is *why* the GoF patterns exist. Facade ≈ Indirection + Low Coupling + Protected Variations. Adapter ≈ Indirection + Low Coupling. Factory ≈ Creator + Protected Variations. In the oral exam, naming the GRASP behind a pattern is literally the "how they are used" part.
 
-## Type it
+## Type it — build it up
 
-Return to the **parking garage** fee problem from lesson 13: `Ticket` doesn't own the rate table, and `Garage` shouldn't absorb everything. Apply the script:
+The fee problem from lesson 13: `Ticket` doesn't own the rate table and shouldn't learn it.
+
+**Step 1 — the abstraction (Pure Fabrication).** `playground/GarageFee.java`:
 
 ```java
-interface FeeTable {                  // variation point: fees change per season/garage
-    long feeFor(long minutes, String carType);
+interface FeeTable {                               // invented class — not a domain concept
+    long feeFor(long minutes, String carType);     // one method → a lambda can implement it
 }
 
+class SeasonRates implements FeeTable {            // one concrete table per season
+    public long feeFor(long minutes, String carType) {
+        long hourly = carType.equals("truck") ? 3000 : 2000;
+        return Math.max(0, minutes) * hourly / 60;
+    }
+}
+```
+
+**Step 2 — the domain class depends on the interface, not on a table.** Add `Garage`:
+
+```java
 class Garage {
-    private final FeeTable fees;      // depends on the abstraction, not a concrete table
-    Garage(FeeTable fees) { this.fees = fees; }
+    private final FeeTable fees;                   // depends on the abstraction (Protected Variations)
+    Garage(FeeTable fees) { this.fees = fees; }    // the table is handed in (Indirection)
     long feeFor(Ticket ticket) {
         return fees.feeFor(ticket.minutes(), ticket.carType());
     }
 }
 ```
 
-Read what happened: `FeeTable` is a **Pure Fabrication** (no domain thing called "fee table"); `Garage` depends on the interface (**Protected Variations**); `Garage` receives the table rather than constructing it (**Indirection**, low coupling); a new season's prices = a new class implementing `FeeTable`, with `Garage` untouched.
+And a `Ticket` for the demo:
+
+```java
+class Ticket {
+    private final long minutes;
+    private final String carType;
+    Ticket(long minutes, String carType) { this.minutes = minutes; this.carType = carType; }
+    long minutes() { return minutes; }
+    String carType() { return carType; }
+}
+```
+
+**Step 3 — wire it in `main` and run.**
+
+```java
+public class GarageFee {
+    public static void main(String[] args) {
+        Garage garage = new Garage(new SeasonRates());
+        System.out.println(garage.feeFor(new Ticket(90, "car")));    // 3000
+        System.out.println(garage.feeFor(new Ticket(60, "truck")));  // 3000
+    }
+}
+```
+
+Add the `public` class wrapper properly (put the four types inside one file with `public class GarageFee` around them). *Expected:* `3000` twice.
+
+**Step 4 — a new season without touching `Garage`.** Add a second class in the same file:
+
+```java
+class HolidayRates implements FeeTable {
+    public long feeFor(long minutes, String carType) { return 0; }   // free parking on holidays
+}
+```
+
+In `main`: `new Garage(new HolidayRates())` → `0`. **`Garage` was not edited.** That's the Protected Variations payoff. Also: a lambda works too — `new Garage((mins, type) -> mins * 10)`.
+
+**Step 5 — fix a Demeter chain.** Here's a smell:
+
+```java
+void notifyUser(Order o) { o.getCustomer().getContact().sendEmail("shipped"); }
+```
+
+The caller knows `Order` has a `Customer` which has a `Contact` which can send email — three hops of knowledge. Rewrite it as a **tell**:
+
+```java
+// in Order:
+void notifyCustomer(String msg) { customer.notify(msg); }
+// in Customer:
+void notify(String msg) { contact.sendEmail(msg); }
+// caller:
+void notifyUser(Order o) { o.notifyCustomer("shipped"); }
+```
+
+Now if `Customer` changes how it stores `Contact`, nothing outside `Customer` cares.
 
 ## Exercise — build it yourself
 
-Apply all four rules to a **vending machine** toy.
+1. **Protected Variations table** in `notes/ch14-vending-pv.md` — a **vending machine** toy. Rows: *anticipated change | point of instability | abstraction | what stays unchanged*. At least 4 rows: which snack is dispensed, prices, payment method, display/logging.
+2. For each row name the GRASP rule that resolves it.
+3. **Design class diagram** (`diagrams/vending-model.puml`) where all four rules from this lesson actually appear (e.g. a `PaymentMethod` interface, a `PriceTable`/`Display` Pure Fabrication). Under it, a 4-row table `class | which GRASP justifies it`.
+4. **Fix a Demeter chain** in any toy code you have: rewrite `a.getB().getC().doD()` with one delegation method; 1 line on the coupling change.
+5. **Bridge table** in `notes/ch14-grasp-to-gof.md` — your best guess for now:
 
-1. List the **variation points** in `notes/vending-pv.md`: one row each — *anticipated change | point of instability | abstraction that shields it | what stays unchanged*. At least 4 rows (snack selection, price changes, payment method, display or logging).
-2. For each, name the GRASP rule that resolves it (Polymorphism / Pure Fabrication / Indirection / Protected Variations).
-3. Sketch a design class diagram (classes, types, full signatures, multiplicities) where every one of the four GRASP rules is actually used. In a table under it: `class | role | which GRASP justifies it`.
-4. Find and fix one **law-of-Demeter** chain in any toy code you have: `a.getB().getC().doD()` → rewrite with a delegation method; write one sentence on the coupling change.
-5. Fill your `notes/ch14-grasp-to-gof.md` bridge table (your best guess now):
-   `Pattern | which GRASP it embodies | which variation it protects` — rows Factory, Adapter, Composite, Facade, Chain of Responsibility. You'll revisit it in lesson 19.
+   ```
+   Pattern            | GRASP it embodies              | variation it protects
+   Factory            |                                |
+   Adapter            |                                |
+   Composite          |                                |
+   Facade             |                                |
+   Chain of Resp.     |                                |
+   ```
 
-**Rules:** no GoF pattern names in steps 1–3 (you're using GRASP only). A class with no domain name needs a sentence saying which Pure Fabrication it is.
+   You'll fill it properly after lesson 19.
+
+**Rules:** in steps 1–3 no GoF pattern names (GRASP only). A class with no domain name is fine — say which Pure Fabrication it is.
 
 ## Solution — compare after you finish
 
-| Variation | Point of instability | Shield | Stays unchanged |
+| Variation | Point of instability | Shield (abstraction) | Stays unchanged |
 |---|---|---|---|
-| Snack selection changes | `VendingMachine` choosing concrete products | `Product` interface + a `Supplier`/selection map (Polymorphism) | the dispense loop, the facade |
-| Prices change | price lookup inside the machine | `PriceTable` (Pure Fabrication) injected (Indirection) | the machine, the products |
-| Payment method changes | payment logic inside the button handler | `PaymentMethod` interface (`pay(cents) : boolean`) | the machine controller |
-| Display/logging changes | prints spread across the machine | `Display` interface | the machine logic |
+| which snack is dispensed | machine choosing concrete products | `Product` interface + selection | the dispense loop |
+| prices change | price lookup inside the machine | `PriceTable` (Pure Fabrication), injected | the machine, the products |
+| payment method changes | payment logic inside the machine | `PaymentMethod` interface `pay(long cents) : boolean` | the machine controller |
+| display/logging changes | prints spread through the machine | `Display` interface | the machine logic |
 
-Bridge table (first pass): Factory → Creator + Protected Variations → protects "which class is instantiated"; Adapter → Indirection + Low Coupling → protects "the foreign interface"; Composite → Polymorphism → protects "new element kinds / groups"; Facade → Indirection + PV → protects "subsystem change"; Chain of Responsibility → Indirection → protects "which object handles the request".
+First-pass bridge table: Factory → Creator + Protected Variations → protects "which class is instantiated"; Adapter → Indirection + Low Coupling → "the foreign interface"; Composite → Polymorphism → "new element kinds / groups"; Facade → Indirection + PV → "subsystem change"; Chain of Responsibility → Indirection + Low Coupling → "which object handles the request".
 
 **Why it works:**
 
-- **Every row names an abstraction** — that's Protected Variations: the change is absorbed by one new class, the rest of the design is closed (`open for extension, closed for modification`).
-- **`VendingMachine` depending on `PaymentMethod`** instead of on concrete payment classes is also Polymorphism and Low Coupling — one mechanism, three GRASP names.
-- **`PriceTable` is honest Pure Fabrication**: no domain concept called a price table existed — you invented it to keep `VendingMachine` and `Product` focused.
-- **The Demeter fix** removes a chain of three knowledge objects: `a` no longer needs to know that `B` has a `C`. That's indirection by delegation (a "tell, don't ask" move).
+- **Every row names an abstraction.** The change gets absorbed by one new class; the rest of the code is closed (OCP).
+- **`Garage` taking a `FeeTable` in its constructor** is Indirection *and* Dependency Inversion — you didn't need a new word, just a new parameter.
+- **`SeasonRates` is an honest Pure Fabrication**: no domain concept called a fee table exists; you invented it so `Garage` and `Ticket` stay focused on parking.
+- **The Demeter fix** removed knowledge: `notifyUser` no longer knows about `Contact`. Short chains = fewer things to change.
 
 ## Check yourself
 
-1. Which GRASP would justify inventing a `DocumentRepository` class that appears nowhere in the requirements?
-2. "I need the View to be either Swing or console" — which GRASP rule is *directly* about this, and what do you build?
+1. Which GRASP justifies inventing a `DocumentRepository` class that appears nowhere in the requirements?
+2. "The View must be either Swing or console." Which GRASP is *directly* about that, and what do you build?
 
-**Key:** 1. Pure Fabrication — invented class to keep domain classes cohesive and coupling low. 2. Protected Variations (with Polymorphism + Indirection): a `View` interface that both implementations realise, so the layers depend on the abstraction only.
+**Key:** 1. Pure Fabrication. 2. Protected Variations (with Polymorphism + Indirection): one `View` interface that both implement, so the layers depend on the abstraction only.
 
 ## You can now…
 

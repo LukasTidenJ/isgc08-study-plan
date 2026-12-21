@@ -12,45 +12,66 @@
 
 ## The idea
 
-A **package** is a folder with a `package` statement at the top of every file in it. It does two jobs: it groups related classes, and it creates a **visibility boundary** — a class with no modifier (package-private) can only be seen inside the same package. So `model` classes can be invisible to `view` classes *by the compiler*, not by hope.
+**A package is a folder with a matching `package` line** at the top of every file inside it. Two files, two folders:
 
-In this course a package layout mirrors the architecture:
+```
+playground/pkg/src/
+  model/Greeter.java    ← first line: package model;
+  app/Main.java         ← first line: package app;
+```
+
+The `package model;` line must match the folder `model/` — Java refuses to find the class otherwise. **The class's full name becomes `model.Greeter`** — that is what `import model.Greeter;` means.
+
+A package does a second job: **visibility**. A class written with no `public` (package-private) can only be used by code in the *same* package. So a layer can hide its insides from the other layers — with the compiler as the guard, not hope.
+
+**The course's layer convention:**
 
 ```
 src/
-  app/        Main.java             — wires everything together
-  model/      Document.java         — domain + rules; never imports Swing
-  controller/ DocumentController.java
-  view/       DocumentView.java     — Swing; never imports model
+  app/          Main.java             — wires everything together
+  model/        Document.java         — domain + rules; must not import Swing
+  controller/   DocumentController.java
+  view/         DocumentView.java     — Swing; calls the controller, not the model
 ```
 
-You can check it in one command: `grep -rn "javax.swing" src/model` must print nothing. That's a design rule made testable.
+and the layer check is one terminal command: `grep -rn "javax.swing" src/model` → must print **nothing**.
 
-A **JAR** is a zip file of classes plus `META-INF/MANIFEST.MF`. If the manifest says `Main-Class: app.Main`, then `java -jar app.jar` runs the program. Build one with:
+**A JAR is a zip file with your classes inside** plus `META-INF/MANIFEST.MF`. If the manifest has `Main-Class: app.Main`, `java -jar app.jar` runs it. Three commands:
 
 ```bash
-jar cfe app.jar app.Main -C out .
-java -jar app.jar
-jar tf app.jar          # list the contents
+javac -d out $(find src -name '*.java')    # compile everything into out/
+jar cfe app.jar app.Main -C out .          # c = create, f = file, e = main class, -C out . = take contents of out/
+java -jar app.jar                          # run
 ```
 
-To use **someone else's JAR** (in this course: `Painter.jar`, the drawing engine): put it in `lib/`, add it to the command line with `-cp lib/app.jar:lib/painter.jar` on the terminal, or **Project → Properties → Java Build Path → Libraries → Add External JARs…** in Eclipse. In a runnable JAR, `-cp` or the manifest's `Class-Path:` handles it.
+**Using someone else's JAR** (in this course: `Painter.jar`, the drawing engine): put it in `lib/`, then tell Java where it is. Terminal: `-cp lib/other.jar:out`; Eclipse: **right-click project ▸ Build Path ▸ Configure Build Path ▸ Libraries ▸ Add External JARs…** The `-cp` list is called the **classpath** — the places Java searches for classes.
 
-**Javadoc** is the documentation tool. You write `/** ... */` comments on public members with `@param`, `@return`, `@throws`, `{@code ...}`; `javadoc` turns them into HTML. Reading an unfamiliar API's `doc/index.html` (like the drawing engine's) is a skill the labs test: class list → class page → method summary → method detail.
+**Javadoc** is documentation written in the source as `/** ... */` comments and turned into an HTML site:
+
+```java
+/**
+ * Returns the total price.
+ * @param qty how many items, must be 0 or more
+ * @return the price in cents
+ */
+```
+
+`javadoc -d build/doc -sourcepath src -subpackages model` produces `build/doc/index.html`. And reading someone's `doc/index.html` (the drawing engine's!) is how you learn an API you've never seen: **class list → class page → method summary → method detail**.
 
 ## Type it
 
-Everything here is done from the terminal, so you don't need Eclipse to follow along. Eclipse clicks are in the exercise.
+**Step 1 — two packages, compiled by hand.** Paste this whole block into Terminal:
 
 ```bash
-mkdir -p playground/pkg/src/app playground/pkg/src/model
-cat > playground/pkg/src/model/Greeter.java <<'EOF'
+D="$HOME/Documents/Skola/ISGC08 java och UML"
+mkdir -p "$D/playground/pkg/src/app" "$D/playground/pkg/src/model"
+cat > "$D/playground/pkg/src/model/Greeter.java" <<'EOF'
 package model;
 public class Greeter {
     public String greet(String name) { return "Hello, " + name; }
 }
 EOF
-cat > playground/pkg/src/app/Main.java <<'EOF'
+cat > "$D/playground/pkg/src/app/Main.java" <<'EOF'
 package app;
 import model.Greeter;
 public class Main {
@@ -59,36 +80,60 @@ public class Main {
     }
 }
 EOF
-javac -d playground/pkg/out $(find playground/pkg/src -name '*.java')
-java -cp playground/pkg/out app.Main
-jar cfe playground/pkg/hello.jar app.Main -C playground/pkg/out .
-java -jar playground/pkg/hello.jar
+cd "$D/playground/pkg"
+javac -d out $(find src -name '*.java')
+java -cp out app.Main
 ```
 
-Now break the rule on purpose: add `import javax.swing.*;` to `model/Greeter.java` and run `grep -rn "javax.swing" playground/pkg/src/model` — that's the layer check you'll use on your labs.
+*You should see:* `Hello, ISGC08`. Look: `java -cp out app.Main` uses the **full class name with package** (`app.Main`), and the compiled files land in `out/app/Main.class` and `out/model/Greeter.class`. `out` is not in any `package` line — `javac` recreates the package folders inside `out`.
+
+**Step 2 — make it a runnable JAR.** Same terminal, still in `playground/pkg`:
+
+```bash
+jar cfe hello.jar app.Main -C out .
+java -jar hello.jar
+```
+
+*You should see* `Hello, ISGC08` again. Then `jar tf hello.jar` lists the contents — including `META-INF/MANIFEST.MF`. Unzip that file (`unzip -p hello.jar META-INF/MANIFEST.MF`) and find the line `Main-Class: app.Main`. That line is the **only** difference between a jar you can `java -jar` and one you can't.
+
+**Step 3 — break the layer rule on purpose.** Add `import javax.swing.*;` to the top of `model/Greeter.java`, then run:
+
+```bash
+grep -rn "javax.swing" src/model
+```
+
+It prints the line. Remove the import; grep prints nothing. That's your layer check for every lab.
 
 ## Exercise — build it yourself
 
-Build and document a small **library** project.
+Build and document a small library in **Eclipse** (first time in Eclipse? read [eclipse-basics.md](../eclipse-basics.md) — the clicks below assume §2–4).
 
-1. In Eclipse, create a Java project `isgc08-lib` with packages `app`, `domain`, `util`, and one class in each (`Main`, `Book`, `TextUtils`). Step-by-step clicks: [eclipse-basics.md](../eclipse-basics.md) §2–3 (if Eclipse is new to you, read the whole page first — it's 10 minutes).
-2. `Book`: `private String title`, `private String author`, a constructor, and `String label()` returning `title + " (" + author + ")"`.
-3. `util/TextUtils`: `public static String initials(String name)`.
-4. `app/Main`: print 2 books' `label()` and one set of initials.
-5. `domain/Book.java`: add javadoc on the class and constructor with `@param`, and on `label()` with `@return`.
-6. Run `javadoc -d build/doc -sourcepath src -subpackages domain,util`, open `build/doc/index.html` in a browser and click through to `Book`.
-7. From Eclipse: **File → Export → Java → JAR file** (or `jar cfe`), set Main class `app.Main`, save as `isgc08-lib.jar`, then run `java -jar isgc08-lib.jar` from the terminal.
-8. Add `lib/` with any third jar (e.g. your `plantuml.jar`) to the project's **Java Build Path** and confirm the project still builds. Note the steps in `notes/ch07-commands.md`.
+1. **File ▸ New ▸ Java Project** → name `isgc08-lib` → Finish (no module-info).
+2. Right-click `src` ▸ New ▸ Package → `app`, `domain`, `util`. One class in each:
+   - `Book` in `domain`: `private String title; private String author;`, a constructor, `String label()` returning `title + " (" + author + ")"`.
+   - `TextUtils` in `util`: `public static String initials(String name)` (returns e.g. `"AB"` for `"Anna Bo"`).
+   - `Main` in `app`: print two books' `label()` and one set of initials. Run it.
+3. Add javadoc to `Book`: a `/** ... */` on the class, and on the constructor with `@param title` and `@param author`.
+4. Run javadoc from the terminal in the project folder:
+   ```bash
+   cd ~/eclipse-workspace/isgc08-lib
+   javadoc -d build/doc -sourcepath src -subpackages domain,util
+   ```
+   Open `build/doc/index.html` in a browser, click through to `Book` → its constructor. It rendered your comments.
+5. Export a runnable JAR: right-click project ▸ **Export ▸ Java ▸ JAR file** → put it at `isgc08-lib.jar`, choose **Run Configuration** or hand-set the Main class `app.Main`, Finish. Then `java -jar isgc08-lib.jar` runs it.
+6. Put a JAR into the build path: create `lib/`, drop your `plantuml.jar` or any jar there, right-click the project ▸ **Build Path ▸ Configure Build Path ▸ Libraries ▸ Add External JARs…** → choose it → Apply. The project must still build.
+7. Write the commands you used in `notes/ch07-commands.md`.
 
-**Rules:** packages on disk must match the `package` statements. No Swing imports in `domain`. Javadoc on all public members of `Book`. Both `java -cp` and `java -jar` must work.
+**Rules:** packages on disk match the `package` statements; no Swing imports in `domain`; javadoc on the `Book` class and constructor; both `java -cp out app.Main` and `java -jar` work in the terminal demo.
 
 ## Solution — compare after you finish
 
 ```
-src/
-  app/Main.java
-  domain/Book.java
-  util/TextUtils.java
+playground/pkg/src/
+  app/Main.java        package app;      public class Main   (main here)
+  model/Greeter.java   package model;    public class Greeter
+playground/pkg/out/                     ← .class files, same folder tree
+playground/pkg/hello.jar                ← runnable (Main-Class in manifest)
 ```
 
 ```java
@@ -120,26 +165,19 @@ public class Book {
 }
 ```
 
-```bash
-javac -d out $(find src -name '*.java')
-jar cfe isgc08-lib.jar app.Main -C out .
-java -jar isgc08-lib.jar
-javadoc -d build/doc -sourcepath src -subpackages domain,util
-```
-
 **Why it works:**
 
-- **`package domain;` matches `src/domain/`** — Java requires the folder and the package to agree, or the class isn't found. Eclipse enforces this when you use New → Class.
-- **Package-private classes stay invisible across layers** — that's the compiler enforcing the architecture; you only have to choose visibility deliberately.
-- **`jar cfe` sets the manifest's `Main-Class`** — without the `e` the JAR has no entry point and `java -jar` fails with "no main manifest attribute".
-- **The javadoc tool reads `/** ... */` with `@param`/`@return`** and turns it into the same kind of `index.html` you'll open for the drawing engine. Reading and writing are the same format.
+- **`package model;` matches `src/model/`** — the folder is part of the class's name (`model.Greeter`), which is why `java -cp out app.Main` needs the dotted name, not a file path.
+- **`jar cfe`** writes `Main-Class: app.Main` into the manifest; without it, `java -jar` fails with *"no main manifest attribute"*.
+- **The classpath (`-cp out` / `-cp lib/x.jar:out`)** is simply "where to look for classes"; the `:` is macOS's separator.
+- **Reading javadoc** = opening `index.html` and using the summary table to find the method you need. **Writing** javadoc = the same format, so you already know its shape.
 
 ## Check yourself
 
-1. `java -jar` says "no main manifest attribute" — what's missing and how do you add it?
-2. How do you check that your Model package doesn't depend on Swing?
+1. `java -jar` says "no main manifest attribute". What is missing, and how do you add it?
+2. How do you check in one command that `src/model` doesn't depend on Swing?
 
-**Key:** 1. The manifest needs `Main-Class: app.Main`; create the JAR with `jar cfe app.jar app.Main -C out .` or set the main class in Eclipse's JAR export. 2. `grep -rn "javax.swing" src/model` — it should print nothing.
+**Key:** 1. The manifest needs `Main-Class: app.Main` — create the JAR with `jar cfe app.jar app.Main -C out .`, or set the main class in Eclipse's export dialog. 2. `grep -rn "javax.swing" src/model` — it should print nothing.
 
 ## You can now…
 

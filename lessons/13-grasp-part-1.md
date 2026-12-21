@@ -12,39 +12,106 @@
 
 ## The idea
 
-**GRASP** = *General Responsibility Assignment Software Patterns*. The question is always: **which class should get this responsibility?**
+A **responsibility** is a job a class has: knowing something, doing something, deciding something, creating something. Drawing a class diagram is mostly making one decision over and over:
 
-| GRASP | The question | The rule | Watch out |
+> **Which class should get this responsibility?**
+
+**GRASP** (*General Responsibility Assignment Software Patterns*) is nine rules of thumb for answering that. This lesson takes the five basic ones — one line each:
+
+| GRASP | Ask yourself | The rule | Watch out |
 |---|---|---|---|
-| **Information Expert** | where should this *operation* go? | put it in the class that **has the information needed to do it** | the literal expert may be an unfocused class or create coupling → then delegate or invent a class |
-| **Creator** | who creates a new `A`? | assign `B` the job if `B` **contains** `A` (composition), **aggregates** `A`, **records** `A`, **closely uses** `A`, or **has the initialisation data** (in that preference order) | not a factory for polymorphic families (lesson 15) |
-| **Controller** | who receives a **system event**? | a class representing the **system** or a **use-case handler** — not the UI widget | watch the bloated controller (a 30-method class) |
-| **Low Coupling** | how do we limit the effect of change? | assign responsibilities so dependencies are minimal and attached to stable things | not an end in itself — indirection for a dependency you'll never change is waste |
-| **High Cohesion** | how do we keep classes focused? | one coherent job per class; easy to understand, not a god class | splitting into 40 tiny classes is also bad |
+| **Information Expert** | where should this *operation* go? | give it to the class that **has the information needed** to do it | the literal expert can be unfocused, or create coupling → then delegate or invent a class |
+| **Creator** | who creates a new `A`? | assign it to `B` if `B` **contains** `A`, **aggregates** `A`, **records** `A`, **closely uses** `A`, or **has the data to initialise** `A` — in that order | not for polymorphic families (lesson 15) |
+| **Controller** | who receives a **system event**? | a class that represents the whole **system** or a **use-case handler**, not a UI widget | beware the bloated controller (30 methods) |
+| **Low Coupling** | how do we limit the blast radius of change? | assign responsibilities so dependencies are few and point at stable things | an *evaluation* rule, not a goal in itself: indirection costs too |
+| **High Cohesion** | how do we keep classes focused? | one coherent job per class; easy to explain | splitting into 40 atomic classes is also bad |
 
-These are not five patterns you "apply" once — they are the five questions you ask while drawing every class diagram. **Information Expert** and **Creator** give the default assignment; **Low Coupling/High Cohesion** are the tests that tell you when the default is wrong; **Controller** is the rule that keeps BPMN-style use-case handling out of buttons.
+**The important bit:** Expert and Creator give the *default* assignment. Low Coupling and High Cohesion are how you *check* whether the default was wrong. Controller keeps event handling out of the buttons.
 
-**Controller vs MVC Controller:** the GRASP Controller is a *class that receives system events* and delegates the work — in your MVC labs it usually lives in the controller layer (e.g. `DocumentController` or a class that handles the `save` use case). The MVC "C" is an architectural layer; the GRASP Controller is a responsibility-assignment answer about "who answers when this event arrives".
+**Controller ≠ MVC's Controller.** The GRASP Controller is the answer to "who receives this system event?" — usually a class in the controller *layer* (e.g. `DocumentController` or a `SaveUseCase`). The MVC "Controller" is an architectural layer. One is a rule about responsibility, the other is a place in the architecture; they usually coincide in the labs.
 
-## Type it
+**A practical loop** — for each operation, ask:
 
-A **parking garage** toy: `Garage`, `Level`, `Spot`, `Car`, `Ticket`.
+1. *Who has the data?* → that's the **Expert** candidate.
+2. *Does that overload the class or add a new dependency?* → check **Cohesion** and **Coupling**.
+3. *Something being made?* → run the **Creator** checklist in order.
+4. *Something arriving from the user?* → **Controller**, not the widget.
 
-- `garage.isFull()` → **Information Expert** says `Garage` (it holds levels/spots), or `Level` per level... choose the class that has the data.
-- `spot.isFree()` → `Spot` has the state.
-- `garage.feeFor(ticket)` → the fee depends on a rate table the `Ticket` doesn't have. Information expert is **not obvious**; don't force it into `Ticket` — put the rate table in its own class (a **Pure Fabrication**, lesson 14).
-- Creating a `Ticket` when a car enters → **Creator**: the `Level` or `Garage` that records the entry or has the data (`entryTime`, `spot`); the UI (a button handler) must **not** do it.
+## Type it — build it up
+
+A **parking garage** toy. No code — this is a paper/notes exercise with a small diagram at the end. Work in `notes/grasp-garage.md`.
+
+**Step 1 — the classes.** Copy this little table of candidates:
+
+| Class | Knows about |
+|---|---|
+| `Garage` | its `Level`s |
+| `Level` | its `Spot`s |
+| `Spot` | `isFree`, maybe which `Car` |
+| `Ticket` | `entryTime`, `carType` |
+| `Car` | `registrationNumber`, `type` |
+
+**Step 2 — fill the Expert column.** For each operation, write the class that has the data:
+
+| Operation | Expert candidate | Why |
+|---|---|---|
+| `spot.isFree()` | `Spot` | it holds the flag |
+| `garage.isFull()` | `Garage` (or each `Level` asked) | it has the counts |
+| `level.freeSpots()` | `Level` | it holds its spots |
+| `ticket.minutesParked(now)` | `Ticket` | it holds `entryTime` |
+| `garage.feeFor(ticket)` | **no natural expert** — see below | |
+| `car.fee(ticket)`? | nobody | |
+
+**Step 3 — notice the operation with no home.** The fee needs a *rate table* (prices per hour per car type, different each season) — and no domain class owns that. Do **not** shove it into `Ticket`: the ticket would suddenly know pricing. Write the note "pricing table belongs to a separate thing — lesson 14 names the rule". This tension is the lesson.
+
+**Step 4 — Creator, in order.** Who creates a `Ticket` when a car enters? Walk the checklist out loud:
+- contains? `Garage` contains its levels — `Level` contains spots, not tickets.
+- records? `Garage` records the ticket → **`Garage`** (or the `Entry` controller).
+Write the line: *`Garage` creates `Ticket` because it records it and has the data (entry time, car).*
+
+**Step 5 — Controller.** The system event "car arrives at the barrier" should not be received by the `JButton`. Write down the receiver: an `EntryGateController` (or `Garage` as the system class), which then asks `Garage` → creates `Ticket`.
+
+**Step 6 — draw it.** Put a 4-class class diagram in `diagrams/garage-model.puml` (fill the multiplicities yourself):
+
+```plantuml
+@startuml
+class Garage {
+  - name : String
+  + isFull() : boolean
+  + enter(car : Car, at : LocalDateTime) : Ticket
+}
+class Level {
+  - number : int
+  + freeSpots() : int
+}
+class Spot {
+  - free : boolean
+  + isFree() : boolean
+}
+class Ticket {
+  - entryTime : LocalDateTime
+  - carType : String
+  + minutesParked(now : LocalDateTime) : long
+}
+Garage "1" o-- "1..*" Level : has >
+Level "1" o-- "0..*" Spot : has >
+@enduml
+```
+
+![Class diagram — GRASP part 1 (1)](../diagrams/lesson-13-grasp-part-1-1.svg)
+
+Render it (`java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/garage-model.puml"`) and look at the `.svg`.
 
 ## Exercise — build it yourself
 
-Write the responsibility table for a **hotel booking** toy.
+A **hotel booking** toy — same procedure as above, on paper (`notes/hotel-table.md`).
 
 1. Classes: `Hotel`, `Room`, `Booking`, `Guest`, `RoomType`.
-2. For each operation, decide the owner class and name the GRASP criterion: `book(guest, room, nights)`, `cancel(booking)`, `totalFor(booking)`, `isAvailable(room, date)`, `nightlyPrice(room)`.
-3. Put it in `notes/hotel-table.md`: `operation | owner class | which GRASP | one-sentence justification`.
-4. Draw a design class diagram with the 5 classes, multiplicities, typed attributes and signatures (use the lesson 04 standard).
-5. Mark the 3 operations where the information is split across classes and say what you'd do rather than cramming them into one class.
-6. Describe one "system event" for this hotel (e.g. "guest checks in") and say which class receives it (GRASP Controller) and which class it delegates to.
+2. Table `operation | owner class | which GRASP | one-sentence justification` for: `book(guest, room, nights)`, `cancel(booking)`, `totalFor(booking)`, `isAvailable(room, date)`, `nightlyPrice(room)`.
+3. For each row name the GRASP that decided (Expert / Creator / Controller).
+4. Mark the operations where the information is split across classes and say what you'd do instead of cramming it into one class.
+5. Draw a design class diagram of the 5 classes (typed attributes, ≥5 full signatures, multiplicities). Embed with a caption.
+6. Name one **system event** (e.g. "guest checks in"), say which class receives it (GRASP Controller) and what it delegates to.
 
 **Rules:** every operation gets a named GRASP criterion. No "the UI does it". No silent switching of owner mid-operation.
 
@@ -52,26 +119,25 @@ Write the responsibility table for a **hotel booking** toy.
 
 | Operation | Owner | GRASP | Why |
 |---|---|---|---|
-| `book(guest, room, nights)` | `Hotel` (or a `BookingService` — see below) | Creator + Controller | the hotel records bookings and has the data; the event comes from the system, not a widget |
-| `cancel(booking)` | `Booking` (sets its status) | Information Expert | the booking holds its own status |
-| `totalFor(booking)` | `Booking` (or `RoomType` × nights) | Information Expert | `Booking` has nights + room |
-| `isAvailable(room, date)` | `Room` | Information Expert | `Room` knows its own bookings |
-| `nightlyPrice(room)` | `Room` → its `RoomType` | Expert + delegation | price belongs to the type, not the individual room |
+| `book(guest, room, nights)` | `Hotel` (or a `BookingService`) | Creator + Controller | hotel records bookings and has the data; the event comes from the system, not a widget |
+| `cancel(booking)` | `Booking` | Information Expert | the booking holds its own status |
+| `totalFor(booking)` | `Booking` | Expert (delegating to `RoomType`) | has `nights` and the room |
+| `isAvailable(room, date)` | `Room` | Expert | room knows its bookings |
+| `nightlyPrice(room)` | `Room` → `RoomType` | Expert + delegation | price belongs to the type, not the individual room |
 
 **Why it works:**
 
-- **`Hotel` creates the `Booking`** because it records bookings and has the guest/room/nights — Creator. It fits the MVC Controller role too: the reception UI calls `Hotel`, not the other way around.
-- **`Booking` asks `RoomType` for the price** instead of copying the price into every booking (Expert in the narrow class + delegation). Earlier you'd duplicate price data.
-- **`totalFor` in `Booking`** needs `nights` (own data) and `room.nightlyPrice()` — a one-hop delegation; don't make the UI compute the total.
-- **`isAvailable` on `Room`** prevents `Hotel` from reaching into bookings: the hotel asks the room.
-- **The split-information ops (fee/price/total)** are where you'd consider a Pure Fabrication (`PricingService`) rather than forcing everything into one class — the hotel table works because price is in `RoomType`; the parking fee table has no natural domain owner.
+- **`Hotel` creates `Booking`** because it records bookings and has guest/room/nights — Creator. And it is the system class the UI's event reaches first — Controller.
+- **`Booking` asks `RoomType` for the price** instead of copying the price into every booking — Expert at the narrowest class, plus one-hop delegation.
+- **`totalFor` on `Booking`** has `nights` (own data) and asks `room.nightlyPrice()` — one hop, not three.
+- **The split-information rows** are where you'd invent a helper class (a Pure Fabrication — next lesson) rather than force everything into one class.
 
 ## Check yourself
 
-1. A user clicks "Book room" in a Swing window — which class should *receive* that system event, using GRASP Controller?
-2. `Creator` criteria: `B` should create `A` if… name three, in order.
+1. A user clicks "Book room". Which class should *receive* that system event under GRASP Controller?
+2. Name three Creator criteria, in order.
 
-**Key:** 1. A class representing the system / the use case (a hotel/booking controller or service), not the `JButton`. 2. `B` contains, aggregates or records `A` (then: closely uses it; has the initialisation data).
+**Key:** 1. A class representing the system / the use case (hotel/booking controller or service) — not the `JButton`. 2. `B` contains, aggregates or records `A` (then: closely uses `A`; has the initialisation data).
 
 ## You can now…
 

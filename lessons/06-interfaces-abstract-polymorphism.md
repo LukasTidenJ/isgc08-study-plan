@@ -42,7 +42,7 @@ A class can implement **many** interfaces. An **abstract class** is the other op
 - Classes share a real **family with shared data** ("a SavingsAccount *is an* Account") → **abstract class** (like `Account` in lesson 02).
 - You want to add a **capability** to classes that already have a parent ("can be paid", "can be saved", "can be drawn") → **interface**.
 
-**Polymorphism replaces the `if` chain.** Without an interface, code that handles many shapes looks like this:
+**Polymorphism replaces the `if` chain.** Without an interface:
 
 ```java
 double sum = 0;
@@ -57,89 +57,115 @@ for (Object o : things) {
 }
 ```
 
-Every new shape means editing that `if`. With an interface, each shape knows its own `area()`, and the loop just calls it:
+With an interface, each shape knows its own `area()` and the loop just calls it:
 
 ```java
 double sum = 0;
 for (Shape s : shapes) sum += s.area();
 ```
 
-No `instanceof`, no cast, and adding a `Triangle` touches only the new class. This is the idea behind **every** design pattern later in the course.
+No `instanceof`, no cast — and adding a `Triangle` touches only the new class. This is the idea behind **every** design pattern later in the course.
 
-**Two bonus words:**
-- a **functional interface** has exactly one method, so a lambda (`x -> ...`) can be used where it's expected (you'll see this in Swing, lesson 09);
-- a **default method** is a method in an interface that already has a body: `default boolean largerThan(Shape o) { return area() > o.area(); }`. Implementors get it for free.
+**Two bonus words:** a **functional interface** has exactly one method, so a lambda (`x -> ...`) can be used where it's expected; a **default method** is a method in an interface that already has a body:
 
-> New syntax in this lesson: none beyond `interface`/`implements`. If arrays feel shaky, [java-primer.md](../java-primer.md) §1 is two minutes.
+```java
+default boolean largerThan(Shape other) { return area() > other.area(); }
+```
 
-## Type it
+> New syntax: none beyond `interface`/`implements`. Arrays shaky? [java-primer.md](../java-primer.md) §1 (2 min).
 
-`playground/ShapesDemo.java` — two classes, one interface, one array:
+## Type it — build it up
+
+Do the steps in order. Compile and run after each one.
+
+**Step 1 — the interface and one class.** Create `playground/ShapesDemo.java`:
 
 ```java
 interface Shape {
     double area();                               // every Shape must have an area()
 }
 
-class Circle implements Shape {                  // Circle IS a Shape
+class Circle implements Shape {
     private final double r;
     Circle(double r) { this.r = r; }
     public double area() { return Math.PI * r * r; }
 }
+```
 
+*Compile it:* `javac -d out playground/ShapesDemo.java` → no errors (a file can have no `main`).
+
+**Step 2 — a `main` that uses it through the interface.**
+
+```java
+public class ShapesDemo {
+    public static void main(String[] args) {
+        Shape s = new Circle(1);                 // declare as Shape, create a Circle
+        System.out.println(s.area());            // 3.141592653589793
+    }
+}
+```
+
+Run: `java -cp out ShapesDemo`. **Notice:** `s` is a `Shape`, yet it runs `Circle.area()`.
+
+**Step 3 — a second class and a loop that doesn't care.**
+
+```java
 class Rect implements Shape {
     private final double w, h;
     Rect(double w, double h) { this.w = w; this.h = h; }
     public double area() { return w * h; }
 }
-
-public class ShapesDemo {
-    static double total(Shape[] shapes) {        // takes anything Shape-shaped
-        double sum = 0;
-        for (Shape s : shapes) sum += s.area();  // the object's own area() runs
-        return sum;
-    }
-
-    public static void main(String[] args) {
-        Shape[] shapes = { new Circle(1), new Rect(2, 3) };
-        System.out.println(total(shapes));       // 9.14159...
-    }
-}
 ```
 
-Compile and run:
+and in `main`:
 
-```bash
-D="$HOME/Documents/Skola/ISGC08 java och UML"
-cd "$D"
-javac -d out playground/ShapesDemo.java
-java -cp out ShapesDemo
+```java
+Shape[] shapes = { new Circle(1), new Rect(2, 3) };
+double sum = 0;
+for (Shape sh : shapes) sum += sh.area();
+System.out.println(sum);                          // 9.141592653589793
 ```
 
-*You should see:* `9.141592653589793` (π·1² + 2·3).
+**Step 4 — add a shape without touching the loop.** Add `Triangle` (`base`, `height`, returns `base * height / 2`), put `new Triangle(4, 2)` in the array. The loop stays exactly the same — that's the whole point.
 
-**Now change one thing:** add a third class `Triangle implements Shape` with a `base` and a `height` that returns `base * height / 2`, and put `new Triangle(4, 2)` in the array. You changed **only the new class and the array** — `total()` did not change at all. That's polymorphism.
-
-Then try the `default` method: add this line inside `interface Shape` (after `double area();`):
+**Step 5 — a default method.** Add this line inside `interface Shape` (after `double area();`):
 
 ```java
 default boolean largerThan(Shape other) { return area() > other.area(); }
 ```
 
-and in `main` print `new Circle(2).largerThan(new Rect(3, 3))` — it compiles without touching `Circle` or `Rect`.
+Print `new Circle(2).largerThan(new Rect(3, 3))` from `main`. It compiles without touching `Circle` or `Rect`.
 
 ## Exercise — build it yourself
 
-`InvoicesDemo` — one interface, two classes that have nothing else in common.
+`InvoicesDemo` — one interface, two classes that have nothing else in common. (Starter code + TODOs below.)
 
-1. Create `playground/InvoicesDemo.java`.
-2. Write `interface Payable { double amountDue(); }`.
-3. Write `class Invoice implements Payable` with fields `private final String number;` and `private final double net;`, a constructor `Invoice(String number, double net)`, and `public double amountDue()` returning `net * 1.25`.
-4. Write `class Subscription implements Payable` with fields `plan`, `months`, `monthly`, a constructor, and `public double amountDue()` returning `monthly * months`.
-5. Write `static double totalDue(Payable[] items)` — loop over the array and sum `p.amountDue()`. No `instanceof`, no casts.
-6. In `main`, build `Payable[] items = { new Invoice("INV-1", 100), new Subscription("Pro", 3, 49) };`, print each amount and the total.
-7. Compile and run (same two commands as in Type it, with `InvoicesDemo`).
-8. Draw the design class diagram in `diagrams/invoices-class.puml` from this skeleton (fill in the rest):
+```java
+public class InvoicesDemo {
+
+    // 1. TODO: interface Payable { double amountDue(); }
+
+    // 2. TODO: class Invoice implements Payable
+    //      fields: private final String number; private final double net;
+    //      constructor Invoice(String number, double net)
+    //      amountDue() returns net * 1.25
+
+    // 3. TODO: class Subscription implements Payable
+    //      fields: plan (String), months (int), monthly (double)
+    //      constructor Subscription(String plan, int months, double monthly)
+    //      amountDue() returns monthly * months
+
+    // 4. TODO: static double totalDue(Payable[] items) — sum p.amountDue() in a loop
+
+    public static void main(String[] args) {
+        // 5. TODO: Payable[] items = { new Invoice("INV-1", 100), new Subscription("Pro", 3, 49) };
+        //    print each p.amountDue(), then "total: " + totalDue(items)
+    }
+}
+```
+
+6. Compile and run: `javac -d out playground/InvoicesDemo.java` then `java -cp out InvoicesDemo`. *You should see* `125.0`, `147.0`, `total: 272.0`.
+7. Draw the design class diagram in `diagrams/invoices-class.puml` (skeleton below — fill in the rest):
 
 ![Class diagram — Interfaces, abstract classes & polymorphism (1)](../diagrams/lesson-06-interfaces-abstract-polymorphism-1.svg)
 
@@ -168,7 +194,7 @@ Payable <|.. Subscription
 
 </details>
 
-9. Render it and embed it in your README with the caption `*Design · class diagram · invoices*`.
+8. Render (`java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/invoices-class.puml"`) and embed in your README with caption `*Design · class diagram · invoices*`.
 
 **Rules:** the interface has no fields. `totalDue` contains no `instanceof` and no casts. Both classes implement the same interface.
 
@@ -209,12 +235,6 @@ public class InvoicesDemo {
         System.out.println("total: " + totalDue(items));
     }
 }
-```
-
-In the diagram, also add constructors if you want them written out — in PlantUML a constructor is a method line with the class name and no return type:
-
-```
-+ Invoice(number : String, net : double)
 ```
 
 **Why it works:**

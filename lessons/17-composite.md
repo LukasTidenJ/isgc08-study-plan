@@ -14,47 +14,69 @@
 
 **Intent (GoF):** *"Compose objects into tree structures to represent part-whole hierarchies. Composite lets clients treat individual objects and compositions of objects uniformly."*
 
-The problem it solves: a client that draws a *shape* has to draw a *group of shapes* too, and a client that draws a group has to recurse over subgroups. Without Composite, every client ends up with `if (isGroup) … else …` and breaks when a new kind appears.
+**The everyday version:** a file is a thing; a folder is a thing made of things; a folder can contain folders. You want to say "how big is this?" to *either* and get an answer, without asking "are you a folder or a file?".
 
-**Participants:**
+**The four roles:**
 
-| Role | Class | Job |
+| Role | In the menu example | Job |
 |---|---|---|
-| **Component** | an interface (or abstract class) | the common operations, e.g. `draw()`; in the transparent variant also `add/remove/getChild` |
-| **Leaf** | the primitives | implements `draw()` for themselves; no children |
-| **Composite** | the container | holds a list of `Component`; implements `draw()` by **delegating to each child** (recursion); manages children |
-| **Client** | the code using the tree | calls `draw()` on the root; never asks "leaf or group?" |
+| **Component** | `MenuComponent` (interface) | the common operation, e.g. `render(String indent)` |
+| **Leaf** | `MenuItem` | does the operation for itself; has no children |
+| **Composite** | `Menu` | holds `List<Component>` children; `render` **loops and calls the same method on each child** (recursion); `add`/`remove` children |
+| **Client** | your `main` | calls `render` on the root; never asks leaf or container |
 
-**Two variants** — you must be able to choose:
+![Class diagram — Composite (1)](../diagrams/lesson-17-composite-1.svg)
 
-| | Transparent | Safe |
-|---|---|---|
-| Where are `add`/`remove`? | on `Component` (leaves throw `UnsupportedOperationException` or ignore) | only on `Composite` |
-| Client uniformity | any `Component` can be told `add` — runtime error if leaf | must cast/check before adding — compile-time safe |
-| Cost | `Component` is fat, misuse is a runtime error | casting at the construction site; less uniform |
-| Best when | many kinds of composite and clients manipulate all uniformly | the tree is built in one place (loader, facade, factory) |
+<details>
+<summary>PlantUML source</summary>
 
-**Consequences** — say both sides:
-*Benefits:* arbitrary depth; client code works through `Component`; new leaf/composite kinds don't change existing traversal; matches natural part-whole domains (menus, file trees, drawing groups, expression trees).
-*Liabilities:* hard to restrict tree structure (e.g. "only these children allowed" needs explicit checks); transparency can put irrelevant methods on leaves; **cycles** (`group.add(group)`) create infinite recursion; exposing the child list breaks encapsulation; deep trees recurse deeply; iterating while mutating breaks.
-
-**Java specifics that keep it safe:**
-
-```java
-private final List<Component> children = new ArrayList<>();
-public void add(Component c) {
-    if (c == null) throw new IllegalArgumentException("null child");
-    if (c == this) throw new IllegalArgumentException("cannot contain itself");
-    children.add(c);
+```plantuml
+@startuml
+interface MenuComponent {
+  + render(indent : String) : void
 }
-public List<Component> children() { return List.copyOf(children); }  // read-only view
+class MenuItem {
+  - label : String
+  + render(indent : String) : void
+}
+class Menu {
+  - label : String
+  - children : List<MenuComponent>
+  + add(c : MenuComponent) : void
+  + render(indent : String) : void
+  + children() : List<MenuComponent>
+}
+MenuComponent <|.. MenuItem
+MenuComponent <|.. Menu
+Menu "1" *-- "0..*" MenuComponent : children >
+@enduml
 ```
 
-**Design hints:** keep the children in an ordered `List` (draw order = order in the list — specify which one is "on top"), reject `null`, reject `this`, and if cycles are possible write an `isAncestor` check. Clear it with `Composite` vs `Decorator`: a Decorator wraps **one** component with the **same** interface and adds behaviour; a Composite holds **many** children and treats whole and part uniformly.
+</details>
 
-## Type it
+**The recursion is one line:** `for (MenuComponent c : children) c.render(indent + "  ");` — the container doesn't know what's inside; `MenuItem`'s own `render` is where it stops.
 
-A **menu** toy in `playground/CompositeMenu.java`:
+**Transparent or safe?** Where do `add`/`remove` live?
+
+| | **Transparent** | **Safe** |
+|---|---|---|
+| `add`/`remove` declared on | `Component` (leaf throws `UnsupportedOperationException`) | only on `Composite` |
+| Client treats all nodes alike | yes, at compile time | must cast/check before adding |
+| Cost | leaf is fat; misuse = runtime error | casts at the construction site |
+
+Pick one and say why: building the tree in one place (loader/facade/controller) → **safe** keeps `Component` lean; clients adding anywhere → **transparent**.
+
+**Consequences — say both sides.** *Benefits:* trees of any depth; clients treat leaf and container the same; new leaf kinds don't touch the traversal. *Liabilities:* hard to restrict what a tree may contain ("only these children" = explicit checks); transparency forces irrelevant methods on leaves; **cycles** (`menu.add(menu)`) recurse forever; returning the internal child list lets clients break the invariant.
+
+**So guard the tree:** reject `null`, reject `this`, reject ancestors; keep `children` private and return `List.copyOf(children)`; keep an ordered list (draw order = order).
+
+**Composite vs Decorator:** a Decorator wraps **one** component with the **same interface** and adds behaviour; a Composite holds **many** children and treats whole and part uniformly.
+
+## Type it — build it up
+
+`playground/CompositeMenu.java`. Compile + run after each step.
+
+**Step 1 — Component + Leaf.**
 
 ```java
 import java.util.ArrayList;
@@ -69,43 +91,74 @@ class MenuItem implements MenuComponent {
     MenuItem(String label) { this.label = label; }
     public void render(String indent) { System.out.println(indent + "- " + label); }
 }
+```
 
+**Step 2 — Composite with recursion.**
+
+```java
 class Menu implements MenuComponent {
     private final String label;
     private final List<MenuComponent> children = new ArrayList<>();
+
     Menu(String label) { this.label = label; }
+
     void add(MenuComponent c) {
         if (c == null) throw new IllegalArgumentException("null child");
         if (c == this) throw new IllegalArgumentException("cannot contain itself");
         children.add(c);
     }
+
     public void render(String indent) {
         System.out.println(indent + "* " + label);
-        for (MenuComponent c : children) c.render(indent + "  ");
+        for (MenuComponent c : children) c.render(indent + "  ");   // ← the recursion
     }
 }
 ```
 
-Build a File menu with two items, plus an Edit menu, and add a submenu. `render("")` on the root prints the whole tree — and the `render` method of `Menu` never mentions `MenuItem`.
+**Step 3 — a tree and a client.** Add a `public class CompositeMenu` with `main`:
+
+```java
+public class CompositeMenu {
+    public static void main(String[] args) {
+        Menu root = new Menu("Arkiv");
+        root.add(new MenuItem("Nytt"));
+        root.add(new MenuItem("Öppna"));
+        Menu sub = new Menu("Senaste");
+        sub.add(new MenuItem("kontrakt.docx"));
+        root.add(sub);
+
+        root.render("");            // one call renders the whole tree
+    }
+}
+```
+
+Run it → the nested menu prints with indentation. **Notice:** the loop in `Menu.render` never mentions `MenuItem`; `sub` is rendered by the exact same call as a leaf.
+
+**Step 4 — break it, fix it.** Try `sub.add(root);` → your guard should throw. Remove the `if (c == this)` line, put `root.add(root)` instead, and run — infinite recursion until the stack overflows (`StackOverflowError`). Put the guard back.
+
+**Step 5 — count leaves without touching render.** Add `int leafCount()` to `MenuComponent`; `MenuItem` returns `1`; `Menu` returns the sum of the children's `leafCount()` (a `for` loop). Adding a new node type later will need its own `leafCount` — but never a change to `render`.
 
 ## Exercise — build it yourself
 
-Build a **file system** composite and try to break it.
+Build a **file system** composite (`playground/FileTree.java`) and try to break it.
 
-1. `playground/FileTree.java`: `Node` (Component) with `long size()`; `FileNode` (Leaf) with a size; `DirNode` (Composite) whose `size()` is the sum of its children's sizes.
-2. Both implement `Node`; `DirNode` holds `List<Node> children`, has `add`/`remove`/`children()`.
-3. **Guards:** reject `null`, reject `this`, reject an ancestor (write `isAncestor(Node candidate)` by walking… you have no parent pointer, so instead keep a `Set` or walk — decide and say which approach you took).
-4. Make `children()` return an unmodifiable copy; confirm `dir.children().add(...)` throws.
-5. Add a `print(String indent)` method that prints names and sizes — the recursion must go through `Node`, not `instanceof`.
-6. Add a `count(Node)` that returns leaf count. Then add a **third** node type (`LinkNode` with size 0) and change nothing but the new class.
-7. Render a PlantUML class diagram (Component interface, Leaf, Composite with self/many composition `"0..*"`, guard noted). Embed with a caption.
-8. Read `example_composite` in `ISGC08-examples` and write `notes/ch17-example.md`: Component, leaves, composites, the recursion method, and how AWT and Swing variants differ.
+1. `abstract class Node` with `abstract long size()` and `abstract void print(String indent)`.
+2. `FileNode extends Node`: fields `name`, `bytes`; `size()` returns `bytes`; `print` prints one line.
+3. `DirNode extends Node`: `name`, `List<Node> children`, `add(Node)`, `size()` = sum of children's sizes, `print` recurses, `leafCount()` counts leaves (sum; leaf = 1).
+4. **Guards:** `add` rejects `null` and `this`; also reject a node that's already in the tree (keeps it simple: `if (children.contains(n)) throw ...`). `children()` returns `List.copyOf(children)` — show in `main` that `dir.children().add(...)` throws.
+5. Build: root dir → two files + a subdir → nested file. Print the tree and the total size.
+6. Add a third node type `LinkNode` with size 0 — **change only the new class**, run again.
+7. Draw the class diagram (`diagrams/filetree-class.puml`): `Node`, `FileNode`, `DirNode`, and the `"1" *-- "0..*"` self-composition on `DirNode` — render and embed.
+8. Read `example_composite` in `ISGC08-examples` and write `notes/ch17-example.md`: Component, leaves, composites, the recursion method, and how the AWT and Swing versions differ.
 
-**Rules:** the traversal (`size`, `print`, `count`) must not use `instanceof`. `children()` must not expose the internal list. `add(this)` must throw.
+**Rules:** the traversal uses no `instanceof`; `children()` does not expose the internal list; `add(this)` throws.
 
 ## Solution — compare after you finish
 
 ```java
+import java.util.ArrayList;
+import java.util.List;
+
 abstract class Node {
     abstract long size();
     abstract void print(String indent);
@@ -113,7 +166,8 @@ abstract class Node {
 }
 
 class FileNode extends Node {
-    private final String name; private final long bytes;
+    private final String name;
+    private final long bytes;
     FileNode(String name, long bytes) { this.name = name; this.bytes = bytes; }
     long size() { return bytes; }
     void print(String indent) { System.out.println(indent + "- " + name + " (" + bytes + ")"); }
@@ -124,35 +178,51 @@ class DirNode extends Node {
     private final String name;
     private final List<Node> children = new ArrayList<>();
     DirNode(String name) { this.name = name; }
+
     void add(Node n) {
         if (n == null) throw new IllegalArgumentException("null");
         if (n == this) throw new IllegalArgumentException("self");
+        if (children.contains(n)) throw new IllegalArgumentException("already added");
         children.add(n);
     }
     List<Node> children() { return List.copyOf(children); }
     long size() { long total = 0; for (Node c : children) total += c.size(); return total; }
+    int leafCount() { int n = 0; for (Node c : children) n += c.leafCount(); return n; }
     void print(String indent) {
         System.out.println(indent + "+ " + name);
         for (Node c : children) c.print(indent + "  ");
     }
-    int leafCount() { int n = 0; for (Node c : children) n += c.leafCount(); return n; }
+}
+
+public class FileTree {
+    public static void main(String[] args) {
+        DirNode root = new DirNode("home");
+        root.add(new FileNode("notes.txt", 120));
+        root.add(new FileNode("photo.png", 5000));
+        DirNode docs = new DirNode("docs");
+        docs.add(new FileNode("cv.pdf", 300));
+        root.add(docs);
+        root.print("");
+        System.out.println("total bytes: " + root.size());
+        System.out.println("leaves: " + root.leafCount());
+    }
 }
 ```
 
 **Why it works:**
 
-- **`size()` on `DirNode` calls `Node.size()` on each child** — that is the recursion; it works for files and for nested dirs identically, with no type check.
-- **`leafCount()` returns 1 for a leaf** and sums children for a composite — the same operation means two natural things at two levels, and the client doesn't care.
-- **`this` guard stops the simplest infinite recursion** (`dir.add(dir)`); `children()` returning `List.copyOf` stops a client from bypassing `add` and corrupting the list.
-- **A `LinkNode` at size 0** needs no traversal edits: `size/print/leafCount` are inherited and only its own values differ — Open/Closed in action.
-- **The self-referencing composition `"0..*"`** in the diagram is what a composite class looks like: a `DirNode` "contains" zero to many `Node`s.
+- **`size()` on `DirNode` calls `c.size()` through `Node`** — the recursion; files and nested dirs work identically with zero type checks.
+- **`leafCount()` = 1 for a leaf, sum for a composite** — the same method means two natural things at two levels; the client doesn't care.
+- **The guards** stop the simplest infinite recursion (`dir.add(dir)`) and a duplicate-child loop; `List.copyOf` stops a client from bypassing `add`.
+- **A new `LinkNode` at size 0** needs no traversal edits — that's Open/Closed, visible.
+- **The self-composition `"1" *-- "0..*"`** in the diagram is the visual signature of Composite: a `DirNode` contains zero-to-many `Node`s.
 
 ## Check yourself
 
-1. Transparent or safe Composite — which one lets a leaf be passed to `add()` at compile time, and what happens at runtime?
-2. Why is a Component's `children()` returning the internal list a bug?
+1. Transparent or safe — which one lets a leaf be passed to `add()` at compile time, and what happens then?
+2. Why is returning the internal child list a bug?
 
-**Key:** 1. Transparent — `add` is declared on `Component`, so it compiles; the leaf must reject it (throw or ignore) at runtime, which is a bug discovered late. 2. A client could add a child that bypasses the guard/cycle check, and could remove a node while it is being iterated — breaking the invariant and causing `ConcurrentModificationException` or an inconsistent tree.
+**Key:** 1. Transparent — `add` is on `Component`, so it compiles; the leaf must reject it at runtime (throw or ignore), a bug discovered late. 2. A client could add a child that skips your guard, or remove a node while you're iterating — corrupting the tree or throwing `ConcurrentModificationException`.
 
 ## You can now…
 

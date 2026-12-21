@@ -14,43 +14,118 @@
 
 **Intent (GoF):** *"Provide a unified interface to a set of interfaces in a subsystem. Facade defines a higher-level interface that makes the subsystem easier to use."*
 
-A **subsystem** is a group of classes that together do something (all of `model`, all of the drawing engine, a home theater). The **Facade** is a class that offers the client a few **goal-named** methods and, behind each one, performs the right sequence of subsystem calls.
+**The everyday version:** a home cinema has an amplifier, a DVD player, a projector and lights. To "watch a movie" you'd have to dim the lights, turn on the projector, set wide mode, turn on the amp, set the volume, start the DVD — **in that order**. Instead of everyone knowing that recipe, there's one button labelled **"Watch movie"**. That button is the Facade.
 
-**Participants — there are only two:**
+**Only two roles:**
 
 | Role | Job |
 |---|---|
-| **Facade** | knows which subsystem classes do the work; delegates client requests to them; combines steps so the client makes one call |
-| **Subsystem classes** | do the actual work; know **nothing** about the Facade; don't point back at it |
+| **Facade** | knows which subsystem classes do the work; delegates requests to them; combines the steps so the client makes **one call** |
+| **Subsystem classes** | do the actual work; know **nothing** about the Facade (no back-arrows!) |
 
-**Collaborations:** client calls one Facade method → the Facade calls several subsystem objects in the correct order and returns a simple answer. The client never learns the choreography.
+![Class diagram — Facade (1)](../diagrams/lesson-18-facade-1.svg)
 
-**The difference from Adapter in one question:** *Is the client blocked by a **mismatched** interface to **one** class (→ Adapter), or by the **complexity of many** classes (→ Facade)?* Adapter **converts**; Facade **simplifies and decouples**. Also: **Mediator** coordinates peers that talk to each other; **Proxy** controls access to one object, same interface; **Decorator** adds behaviour to one object, same interface. A Facade does not forbid direct subsystem use — if a client really needs the low-level API, it can still call it. The pattern is about offering a **simpler doorway**, not blocking the old one.
+<details>
+<summary>PlantUML source</summary>
 
-**Consequences:**
+```plantuml
+@startuml
+class TheaterFacade {
+  + watchMovie(title : String) : void
+  + endMovie() : void
+}
+class Amplifier {
+  + on() : void
+  + setVolume(v : int) : void
+}
+class DvdPlayer {
+  + play(title : String) : void
+  + stop() : void
+}
+class Projector {
+  + on() : void
+  + wideMode() : void
+}
+class Lights {
+  + dim(pct : int) : void
+}
+class Client
+Client --> TheaterFacade
+TheaterFacade --> Amplifier
+TheaterFacade --> DvdPlayer
+TheaterFacade --> Projector
+TheaterFacade --> Lights
+@enduml
+```
 
-- *Benefits:* clients depend only on the Facade; the subsystem can change its internals without touching clients; **layering** — one entry point per layer (this is the course's "one class per layer may communicate in/out" rule); hides complexity.
-- *Liabilities:* a Facade grows into a **god class** if every method/feature is added to it; can hide useful functionality; extra indirection. Keep it narrow: methods named for **client goals** ("saveToFile", "watchMovie"), not a re-export of every getter; if a second audience appears, add a **second Facade** rather than widening this one; if the subsystem classes can stay package-private, do that — then the Facade is *really* the only door.
+</details>
 
-**In the labs:** the Model Facade is the single doorway the other layers use — load/save, add/remove element, etc. It hides the Composite tree, the adapter to the drawing engine and the persistence format.
+**The client calls one goal; the facade owns the choreography.** That decouples the client from *how many* classes are involved and *what order* they must be called in.
 
-## Type it
+**Consequences — both sides:**
 
-**Home theater**: `Amplifier`, `DvdPlayer`, `Projector`, `Lights` — each with 2–3 methods.
+- *Benefits:* clients depend only on the Facade; the subsystem can change internally without touching clients; **layering** — one entry point per layer (this is exactly the course's "one class per layer may communicate in/out" rule); hides complexity.
+- *Liabilities:* a Facade grows into a **god class** when every new feature is added to it; can hide useful low-level functionality; extra indirection.
+
+**How to avoid the god facade:** name methods for **client goals** (`watchMovie`), not for subsystem getters (`getAmpVolume`); keep the audience narrow (one facade per audience); if a facade's subsystem classes can stay package-private — do that, then it's really the only door. Facade ≠ Adapter: Adapter **converts** one class's mismatched interface; Facade **simplifies** access to **many** classes. (And Mediator coordinates peers that talk to each other; Proxy controls access to one object, same interface; Decorator adds behaviour to one object, same interface.)
+
+## Type it — build it up
+
+`playground/TheaterDemo.java` — build the subsystem first, then the facade over it.
+
+**Step 1 — the subsystem (4 classes, each with 2–3 small methods).**
 
 ```java
-class Amplifier { void on() { System.out.println("amp on"); } void setVolume(int v) { System.out.println("vol " + v); } }
-class DvdPlayer { void play(String title) { System.out.println("play " + title); } void stop() { System.out.println("stop"); } }
-class Projector { void on() { System.out.println("projector on"); } void wideMode() { System.out.println("16:9"); } }
-class Lights { void dim(int pct) { System.out.println("lights " + pct + "%"); } }
+class Amplifier {
+    void on() { System.out.println("amp on"); }
+    void setVolume(int v) { System.out.println("vol " + v); }
+}
+class DvdPlayer {
+    void play(String title) { System.out.println("play " + title); }
+    void stop() { System.out.println("stop"); }
+}
+class Projector {
+    void on() { System.out.println("projector on"); }
+    void wideMode() { System.out.println("16:9"); }
+    void off() { System.out.println("projector off"); }
+}
+class Lights {
+    void dim(int pct) { System.out.println("lights " + pct + "%"); }
+}
+```
 
+**Step 2 — feel the pain without a facade.** Write this `main` and run it:
+
+```java
+public class TheaterDemo {
+    public static void main(String[] args) {
+        Lights lights = new Lights();
+        Projector projector = new Projector();
+        Amplifier amp = new Amplifier();
+        DvdPlayer dvd = new DvdPlayer();
+
+        lights.dim(10);
+        projector.on();
+        projector.wideMode();
+        amp.on();
+        amp.setVolume(5);
+        dvd.play("Dune");
+    }
+}
+```
+
+Six lines the *client* must remember and keep in the right order. If the amp must be on before the projector, every client must learn that.
+
+**Step 3 — the facade.** Add:
+
+```java
 class TheaterFacade {
+    private final Lights lights = new Lights();
+    private final Projector projector = new Projector();
     private final Amplifier amp = new Amplifier();
     private final DvdPlayer dvd = new DvdPlayer();
-    private final Projector projector = new Projector();
-    private final Lights lights = new Lights();
 
-    void watchMovie(String title) {          // one client goal = several subsystem calls
+    void watchMovie(String title) {             // one client goal = the whole choreography
         lights.dim(10);
         projector.on();
         projector.wideMode();
@@ -58,42 +133,97 @@ class TheaterFacade {
         amp.setVolume(5);
         dvd.play(title);
     }
+
     void endMovie() {
         dvd.stop();
-        amp.on();
+        projector.off();
         lights.dim(100);
     }
 }
 ```
 
-The client says `theater.watchMovie("Dune")` — one call, no knowledge of the order or the classes.
+And replace `main`'s body with:
+
+```java
+TheaterFacade theater = new TheaterFacade();
+theater.watchMovie("Dune");
+```
+
+Run it — identical output, but now the **client is two lines** and knows **no** subsystem class. Add a `pauseMovie()` goal: the client change is one line and the choreography stays in one place.
+
+**Step 4 — test the god-facade smell.** Someone asks for `getAmpVolume()`, `getProjectorFocus()`, `listDvdChapters()`. Write down (in a comment or notes) which ones are **client goals** worth adding and which are just **getters leaking the subsystem** — the second kind belongs to subsystem users or a second, narrow facade, not this one.
+
+**Step 5 — find the course's facade.** In `ISGC08-examples/example_MVC_Skier_GUI` (the View side), find the class that the rest of the app calls and the 2–3 classes behind it; write them in `notes/ch18-example.md` (a short choreography it performs too).
 
 ## Exercise — build it yourself
 
-Build a **computer start-up** facade, then try to grow it wrongly and fix it.
+A **computer start-up** facade (`playground/ComputerFacadeDemo.java`).
 
-1. `playground/ComputerFacadeDemo.java`: subsystem classes `Cpu`, `Memory`, `HardDrive` with realistically named methods (`freeze()`, `jump(long addr)`, `load(long sector, int size)`; `load(addr, data)`; `read(sector, size)`).
-2. `ComputerFacade.start()` does the right ordered sequence: CPU freeze → hard drive read → memory load → CPU jump. `shutdown()` another ordered sequence. `Computer` client calls only those two.
-3. Draw the PlantUML class diagram: client `-->` Facade, Facade `-->` the three subsystem classes; **no arrow** from subsystem to Facade. Render + caption.
-4. Now the bad version: a colleague adds 6 getters to the facade (`getAmpVolume()`, `getLightsLevel()`, …). Write the two alternatives you'd choose between: (a) add them all to the facade, (b) keep the Facade goal-named and expose a separate optional low-level facade or let that client reach the subsystem directly. Decide and write 2 sentences why.
-5. Read the **View** part of `Example_MVC_Skier_GUI` in `ISGC08-examples`: name the facade class, 2–3 classes behind it, one multi-step choreography it does, and its client. Write it in `notes/ch18-example.md`.
-6. Fill the **Facade** row of `notes/pattern-worksheet.md` (problem, why naive fails, verbatim-ish intent, participants, collaborations, 2 benefits, 2 liabilities, alternative, when not).
+1. Subsystem classes: `Cpu { void freeze(); void jump(long pos); void execute(); }`, `Memory { void load(long pos, byte[] data); }`, `HardDrive { byte[] read(long sector, int size); }` — just `println` inside each.
+2. `ComputerFacade.start()`: `cpu.freeze(); memory.load(0, disk.read(0, 1024)); cpu.jump(0); cpu.execute();`. `shutdown()`: a second short sequence.
+3. `Computer` (the client) has only `boot()` calling `facade.start()` — **no subsystem names** in the client.
+4. Run it; paste the output in `notes/ch18-notes.md`.
+5. Draw the class diagram in `diagrams/computer-facade.puml` from this skeleton (add the remaining subsystem classes and arrows):
 
-**Rules:** the Client must not name any subsystem class. The facade methods must be goals, not getters. The diagram must have no arrow pointing *to* the Facade from the subsystem.
+![Class diagram — Facade (2)](../diagrams/lesson-18-facade-2.svg)
+
+<details>
+<summary>PlantUML source</summary>
+
+```plantuml
+@startuml
+class Computer
+class ComputerFacade {
+  + start() : void
+  + shutdown() : void
+}
+class Cpu {
+  + freeze() : void
+  + jump(pos : long) : void
+  + execute() : void
+}
+class Memory {
+  + load(pos : long, data : byte[]) : void
+}
+class HardDrive {
+  + read(sector : long, size : int) : byte[]
+}
+Computer --> ComputerFacade : facade >
+ComputerFacade --> Cpu
+ComputerFacade --> Memory
+ComputerFacade --> HardDrive
+@enduml
+```
+
+</details>
+
+6. Render and embed with caption `*Design · class diagram · computer facade*`.
+7. Read the **View** part of `Example_MVC_Skier_GUI` (course `ISGC08-examples`): name the facade class, 2–3 classes behind it, one multi-step choreography it does, and its client → `notes/ch18-example.md`.
+8. Fill the **Facade** row of `notes/pattern-worksheet.md` (problem, why naive fails, intent, participants, collaborations, 2 benefits, 2 liabilities, when NOT).
+
+**Rules:** the client never names a subsystem class. Facade methods are goals, not getters. No arrow from any subsystem class to the facade.
 
 ## Solution — compare after you finish
 
 ```java
-class Cpu { void freeze() {} void jump(long pos) {} void execute() {} }
-class Memory { void load(long pos, byte[] data) {} }
-class HardDrive { byte[] read(long sector, int size) { return new byte[size]; } }
+class Cpu {
+    void freeze() { System.out.println("cpu freeze"); }
+    void jump(long pos) { System.out.println("cpu jump " + pos); }
+    void execute() { System.out.println("cpu execute"); }
+}
+class Memory {
+    void load(long pos, byte[] data) { System.out.println("memory load " + data.length + " bytes at " + pos); }
+}
+class HardDrive {
+    byte[] read(long sector, int size) { System.out.println("disk read " + size + " bytes"); return new byte[size]; }
+}
 
 class ComputerFacade {
     private final Cpu cpu = new Cpu();
     private final Memory memory = new Memory();
     private final HardDrive disk = new HardDrive();
 
-    void start() {                                    // one goal
+    void start() {
         cpu.freeze();
         memory.load(0, disk.read(0, 1024));
         cpu.jump(0);
@@ -106,21 +236,25 @@ class Computer {
     private final ComputerFacade facade = new ComputerFacade();
     void boot() { facade.start(); }
 }
+
+public class ComputerFacadeDemo {
+    public static void main(String[] args) { new Computer().boot(); }
+}
 ```
 
 **Why it works:**
 
-- **`start()` is the choreography** — three subsystem objects called in a specific order; the client only says "start".
-- **No subsystem class appears in `Computer`** — that's the weak coupling Facade buys you; swap `HardDrive` for a solid-state class and `Computer` is untouched.
-- **The goal-named rule** is what keeps the Facade from becoming a god class: `start()`/`shutdown()` describe what the *client* wants. Adding `getLightsLevel()` would be re-exporting the subsystem — that's a different use case and deserves different treatment (direct use or a separate facade).
-- **The diagram's missing back-arrows** are the structural proof: subsystem classes don't know the Facade exists (GoF's Structure shows the same).
+- **`start()` is the choreography** — three subsystem objects called in a fixed order; the client says only "start".
+- **`Computer` names no subsystem class** — swap `HardDrive` for an SSD class and `Computer` is unchanged.
+- **Goal names keep the Facade from bloating**: `start()`/`shutdown()` are what the client wants. `getAmpVolume()` would re-export the subsystem; a different audience gets a different, narrow facade (or direct access, which GoF allows).
+- **The diagram has no back-arrows** — structurally, the subsystem doesn't know the facade exists.
 
 ## Check yourself
 
-1. Adapter or Facade: "the client needs to call `Inventory.reserve` but the method is `Stockroom.checkOut`" vs "the client needs to print an invoice and that takes 5 classes"?
-2. What two habits keep a Facade from becoming a god class?
+1. Adapter or Facade: "the client needs to call `Stockroom.checkOut` but the method is `Inventory.reserve`" vs "the client needs to print an invoice and that takes five classes"?
+2. Name two habits that stop a Facade becoming a god class.
 
-**Key:** 1. Adapter (one class, mismatched interface) vs Facade (many classes, simplify). 2. Name methods for client goals not subsystem getters, and split/add a second Facade when a new audience appears instead of widening the first.
+**Key:** 1. Adapter (one class, mismatched interface) vs Facade (many classes, simplify). 2. Name methods for client goals not subsystem getters; and add a second narrow facade when a new audience appears instead of widening the first.
 
 ## You can now…
 

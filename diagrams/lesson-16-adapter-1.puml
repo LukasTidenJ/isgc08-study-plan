@@ -1,0 +1,19 @@
+@startuml
+interface Logger {
+  + log(message : String) : void
+}
+class LegacyLogger {
+  + writeEntry(level : String, text : String) : void
+}
+class LoggerAdapter {
+  - legacy : LegacyLogger
+  + log(message : String) : void
+}
+class App {
+  - logger : Logger
+  + run() : void
+}
+App --> Logger : calls >
+Logger <|.. LoggerAdapter
+LoggerAdapter --> LegacyLogger : delegates >
+@enduml

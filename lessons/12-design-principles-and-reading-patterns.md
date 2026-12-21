@@ -12,32 +12,89 @@
 
 ## The idea
 
-A **design pattern** is a **named, proven solution to a recurring design problem in a given context**. It is not code, not a library, not an algorithm: it describes **roles** (classes/objects), their **responsibilities** and **collaborations**, and its **consequences** (benefits and liabilities). The **name** is the point — "put a Facade here" communicates a whole structure and its trade-offs in a word, and a catalogue of names lets designers compare designs. Using a pattern without a reason just adds indirection.
+**A design pattern is a named, proven solution to a recurring design problem in a given context.** Think of a recipe in a cookbook for a kitchen problem: "my sauce splits" → "make a roux". The recipe doesn't cook for you; it tells you the *roles* (flour, butter), the *collaboration* (melt, whisk, add milk), and the *trade-offs* (it takes 10 minutes, it's not gluten-free).
 
-GoF describes every pattern in the same **order** — learn this order, because you will read all five patterns in lessons 15–19 this way:
+In software a pattern describes:
 
-> **Intent** → Also Known As → **Motivation** (the little story showing why the naive design hurts) → **Applicability** → **Structure** (the diagram) → **Participants** (role → responsibility) → **Collaborations** (who talks to whom) → **Consequences** (benefits *and* liabilities) → Implementation → Sample Code → Known Uses → Related Patterns.
+- **roles** — which classes/objects take part,
+- **responsibilities and collaborations** — who does what, and who calls whom,
+- **consequences** — what gets easier and what gets harder.
 
-Reading only Structure + Sample Code is the classic mistake: the structure *looks* the same whether the pattern helps you or not. The **Consequences** are where the engineering judgement lives.
+It is **not** code you paste, not a library, not an algorithm. And it's not a badge of quality: used without a reason, a pattern just adds classes and indirection. Its superpower is the **name** — "put a Facade here" communicates a whole design and its trade-offs in three words.
 
-**Two questions to judge any design:**
+**GoF describes every pattern in the same order.** Memorise this list — lessons 15–19 will have you read patterns this way:
 
-- **Coupling** — how many things must change when this one changes? (Aim: low coupling, to stable things.)
-- **Cohesion** — does this class do one coherent job? (Aim: high cohesion.)
+> **Intent** → Also Known As → **Motivation** (the story showing why the naive design hurts) → Applicability → Structure (the diagram) → **Participants** (role → job) → **Collaborations** (who calls whom) → **Consequences** (benefits *and* liabilities) → Implementation → Sample Code → Known Uses → Related Patterns
 
-**SOLID** in one line each:
+Read it in that order: Intent + Motivation give you *the idea*, Participants + Collaborations give you *the mechanism*, Consequences give you *judgement*. Reading only Structure and Sample Code is the classic mistake.
+
+**Two questions that judge any design:**
+
+- **Coupling** — how many things must change when this one thing changes? (*low* is good — and coupling to a stable interface is fine.)
+- **Cohesion** — does this class do one job? (*high* is good.)
+
+**SOLID in one line each:**
 
 | | Principle | Means | Smell |
 |---|---|---|---|
-| S | Single responsibility | one reason to change per class | class named `ManagerUtilHelper` |
-| O | Open/closed | open for extension, closed for modification | adding a type = editing an `if` chain |
-| L | Liskov substitution | any subtype can stand in for its supertype | override throws `UnsupportedOperationException` |
-| I | Interface segregation | many small role interfaces beat one fat one | interfaces with methods clients never call |
-| D | Dependency inversion | depend on abstractions, not concretions | `new MySqlDatabase()` inside a service |
+| **S** | Single responsibility | one reason to change per class | `ManagerUtilHelper` |
+| **O** | Open/closed | open for extension, closed for modification | adding a type = editing an `if` chain |
+| **L** | Liskov substitution | a subtype can stand in for its supertype without surprises | override throws `UnsupportedOperationException` |
+| **I** | Interface segregation | small role interfaces beat one fat one | interface methods nobody calls |
+| **D** | Dependency inversion | depend on abstractions, not concretions | `new MySqlDatabase()` inside a service |
 
-## Type it
+## Type it — build it up
 
-A **Liskov violation** in 12 lines: `Square extends Rectangle` is famous because `Square.setWidth` also changes height while callers of `Rectangle` don't expect that. Write it:
+**Step 1 — feel an OCP violation.** Put this in `playground/TaxDemo.java`:
+
+```java
+public class TaxDemo {
+    static double tax(String customerType, double net) {
+        if (customerType.equals("private")) return net * 0.25;
+        else if (customerType.equals("company")) return net * 0.20;
+        else throw new IllegalArgumentException("unknown: " + customerType);
+    }
+    public static void main(String[] args) {
+        System.out.println(tax("private", 100));   // 25.0
+        System.out.println(tax("company", 100));   // 20.0
+    }
+}
+```
+
+Run it. Now add a `"student"` rate (0.10). You had to **edit `tax()`** — adding a type modified tested code. That's the OCP smell.
+
+**Step 2 — make it open for extension.** Add an interface and a `Map` of rules; the method never changes again:
+
+```java
+import java.util.*;
+
+public class TaxDemo {
+    interface TaxRule { double tax(double net); }
+
+    static final Map<String, TaxRule> RULES = new HashMap<>();
+    static {
+        RULES.put("private", net -> net * 0.25);
+        RULES.put("company", net -> net * 0.20);
+        RULES.put("student", net -> net * 0.10);      // new type = one line, tax() untouched
+    }
+
+    static double tax(String customerType, double net) {
+        TaxRule r = RULES.get(customerType);
+        if (r == null) throw new IllegalArgumentException("unknown: " + customerType);
+        return r.tax(net);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(tax("private", 100));
+        System.out.println(tax("company", 100));
+        System.out.println(tax("student", 100));    // 10.0
+    }
+}
+```
+
+Same output for the first two, new type added without touching `tax()`. (You may prefer an `interface` with three small implementing classes — same idea, a bit more typing.)
+
+**Step 3 — feel an LSP violation.** `playground/LspDemo.java`:
 
 ```java
 class Rectangle {
@@ -50,15 +107,27 @@ class Square extends Rectangle {
     @Override void setWidth(int w) { width = w; height = w; }
     @Override void setHeight(int h) { width = h; height = h; }
 }
+
+public class LspDemo {
+    static int check(Rectangle r) {        // a caller that assumes it's a rectangle
+        r.setWidth(5);
+        r.setHeight(4);
+        return r.area();
+    }
+    public static void main(String[] args) {
+        System.out.println(check(new Rectangle()));  // 20
+        System.out.println(check(new Square()));     // 16 — surprise!
+    }
+}
 ```
 
-A method `int check(Rectangle r) { r.setWidth(5); r.setHeight(4); return r.area(); }` returns `20` for a `Rectangle` and `16` for a `Square` — a caller can no longer trust a `Rectangle`. Fix: don't inherit `Square` from mutable `Rectangle`; make both implement a `Shape` interface with `area()` (or make `Rectangle` immutable). That is *the* shape of "favour composition / program to an interface".
+`Square` cannot stand in for `Rectangle` — the caller's expectation breaks. Fix: don't extend; give both an interface `Shape { int area(); }` (remember lesson 06's "favour composition over inheritance").
 
 ## Exercise — build it yourself
 
-Fill in your **pattern worksheet** and use it once.
+1. **Write the definition** in `notes/pattern-definition.md` — ≤4 sentences, from memory, *before* re-reading §1.1. Then check what you missed (named? context? roles? consequences?).
+2. **Make your pattern worksheet** in `notes/pattern-worksheet.md`:
 
-1. In `notes/pattern-worksheet.md`, write this template (one section per pattern):
    ```
    ### <Pattern name>
    - Problem:
@@ -70,48 +139,35 @@ Fill in your **pattern worksheet** and use it once.
    - 2 liabilities:
    - Alternative / when NOT to use:
    ```
-2. Copy the wording of the **Intent** of Composite and Adapter from GoF Ch. 4 and note which of the 11 description sections you found them in.
-3. Write a **small SOLID fix**: a class `TaxCalculator` with a `switch` on `customerType` (three types) that computes tax. Refactor to add a new type without editing existing code (O — open/closed) and without `switch` — use a `Map<String, TaxRule>` or polymorphism. Record which principle you used.
-4. Add a **Dependency Inversion** fix to your toy from lesson 11 if it needs it: make sure every field in the controller is an interface type.
-5. List which **GRASP** principle does the most work in your lesson 11 toy — write 2 sentences (you'll formally learn GRASP next lesson).
+3. **Fill it once:** copy the exact **Intent** of Composite and Adapter from GoF Ch. 4 into the worksheet's two headings. Also write the two Composite *benefits* and two *liabilities* in your own words.
+4. **Refactor a SOLID smell** (the `TaxDemo` was O — now do D): take the lesson 11 `ConverterController` and confirm every field is an interface type. If not, fix it; write one line saying what changed.
+5. **Count the reasons to change** in your counter/MVC toy: for each class write one line — its single job (or note if it has two).
+6. **List the GoF families**: Creational / Structural / Behavioural, with how many patterns each (check GoF §1.3).
 
-**Rules:** no pattern names for the SOLID fix beyond what's obvious. Don't write full pattern entries yet — fill them in as you meet each one in lessons 15–19.
+**Rules:** no pattern names invented for the SOLID fix. You don't fill all `###` entries yet — you'll add rows as you meet each pattern in lessons 15–19.
 
 ## Solution — compare after you finish
 
-**Pattern definition (should be close to this):** "A named solution to a recurring design problem in a given context. It describes the roles and relationships of classes and objects, their responsibilities and collaborations, and the consequences of using it; it is not code you can call and it does not remove the need to decide."
+**A good definition:** "A named solution to a recurring design problem in a given context. It describes the roles, responsibilities, collaborations and consequences of a design; it is not code you can call and it does not remove the need to decide."
 
-**Why the naive design fails (Composite — preview):** a client that draws a group must walk it recursively and asks "is this a leaf?" everywhere; new element kinds break every client. Composite makes the whole and the part the same type.
+**Tax refactor check:** the fix moved the *variation* (which rate for which customer type) out of the method into data you can extend. The method's dependency is now on a stable abstraction (`TaxRule`), and a new type touches nothing it already tests.
 
-**SOLID fix for tax:**
+**Composite — the two sentences to write:** benefits — recursive hierarchies of any depth, clients treat leaf and container alike; liabilities — hard to restrict the tree's structure, and the Component can become fat/inconsistent.
 
-```java
-interface TaxRule { long tax(long netCents); }
-
-class TaxCalculator {
-    private final Map<String, TaxRule> rules;
-    TaxCalculator(Map<String, TaxRule> rules) { this.rules = rules; }
-    long tax(String customerType, long netCents) {
-        TaxRule r = rules.get(customerType);
-        if (r == null) throw new IllegalArgumentException("unknown customer type: " + customerType);
-        return r.tax(netCents);
-    }
-}
-```
+**D check:** the controller's fields should read `private final ConverterModel model;` and `private ConverterView view;` — interface types — with `SwingConverterView` and `CelsiusModel` appearing only in `Main`. If your code has a concrete class in a controller/model field, that's the D violation.
 
 **Why it works:**
 
-- **The map of rules is open for extension** — add `rules.put("student", ...)` in the wiring code, `TaxCalculator` is unchanged (O). A `switch` would be edited every time.
-- **Dependency inversion in lesson 11's toy** means `ConverterController` holds `ConverterModel`/`ConverterView` interfaces, not concrete classes — swap the view without changing the controller (this is literally Labb 3's design move).
-- **The GoF reading order** is: start with Intent and Motivation to get the *idea*, then Participants/Collaborations to see the *mechanism*, then Consequences to judge it. Structure is the picture of those three, not a separate thing.
-- **"Coupling/cohesion"** is the vocabulary you'll use in the oral exam answer to "why is this better?" — not "it's cleaner".
+- **SOLID is coupling/cohesion in five costumes.** OCP = "let variation happen without editing stable code"; LSP = "subtypes must be safe substitutes"; DIP = "depend on what's stable". The `Map<String, TaxRule>` and `Shape` interface are small, concrete ways to see it.
+- **The worksheet forces the GoF order on you**: if you can't write "Why the naive design fails", you cannot yet explain *why* the pattern exists — you've only memorised the diagram.
+- **Reasons-to-change counting** is the SRP test you'll reuse in every later class.
 
 ## Check yourself
 
-1. Why is "a reusable solution to a problem" a *weak* definition of design pattern? What should you add?
+1. Why is "a reusable solution to a problem" a weak definition of a design pattern? What three things does it miss?
 2. Which SOLID principle does `class Car { private Engine engine; }` (instead of `Car extends Engine`) most directly support?
 
-**Key:** 1. It misses *named*, *context*, *roles/collaborations*, and *consequences* — a pattern describes what gets easier and what gets harder; it isn't a generic good-practice slogan. 2. Composition over inheritance supports **open/closed** and **Liskov** (the interface of `Engine` stays out of `Car`; `Car` isn't substitutable for `Engine`), and low coupling.
+**Key:** 1. It misses the **name**, the **context**, and **roles/collaborations/consequences** — nothing about when it applies or what it costs. 2. Composition over inheritance supports **open/closed** (Car isn't coupled to Engine's whole API), **Liskov** (Car is not a fake subtype of Engine) and low coupling.
 
 ## You can now…
 

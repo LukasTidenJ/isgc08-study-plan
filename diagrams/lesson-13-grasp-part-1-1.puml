@@ -1,0 +1,22 @@
+@startuml
+class Garage {
+  - name : String
+  + isFull() : boolean
+  + enter(car : Car, at : LocalDateTime) : Ticket
+}
+class Level {
+  - number : int
+  + freeSpots() : int
+}
+class Spot {
+  - free : boolean
+  + isFree() : boolean
+}
+class Ticket {
+  - entryTime : LocalDateTime
+  - carType : String
+  + minutesParked(now : LocalDateTime) : long
+}
+Garage "1" o-- "1..*" Level : has >
+Level "1" o-- "0..*" Spot : has >
+@enduml

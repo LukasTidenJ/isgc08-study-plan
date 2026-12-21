@@ -6,7 +6,7 @@ interface ConverterModel {
 }
 interface ConverterView {
   + show(celsius : double, fahrenheit : double) : void
-  + onConvert(handler : Runnable) : void
+  + clear() : void
 }
 class CelsiusModel
 class SwingConverterView

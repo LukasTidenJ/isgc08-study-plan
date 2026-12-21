@@ -1,0 +1,27 @@
+@startuml
+class TheaterFacade {
+  + watchMovie(title : String) : void
+  + endMovie() : void
+}
+class Amplifier {
+  + on() : void
+  + setVolume(v : int) : void
+}
+class DvdPlayer {
+  + play(title : String) : void
+  + stop() : void
+}
+class Projector {
+  + on() : void
+  + wideMode() : void
+}
+class Lights {
+  + dim(pct : int) : void
+}
+class Client
+Client --> TheaterFacade
+TheaterFacade --> Amplifier
+TheaterFacade --> DvdPlayer
+TheaterFacade --> Projector
+TheaterFacade --> Lights
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+abstract class Handler {
+  # successor : Handler
+  + setSuccessor(next : Handler) : void
+  {abstract} + handle(amount : int) : void
+}
+class TeamLead {
+  + handle(amount : int) : void
+}
+class Manager {
+  + handle(amount : int) : void
+}
+class Director {
+  + handle(amount : int) : void
+}
+class Fallback {
+  + handle(amount : int) : void
+}
+class Client
+Client --> Handler : sends request to the head >
+Handler <|-- TeamLead
+Handler <|-- Manager
+Handler <|-- Director
+Handler <|-- Fallback
+Handler --> Handler : successor >
+@enduml

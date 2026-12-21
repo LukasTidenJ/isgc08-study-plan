@@ -12,45 +12,71 @@
 
 ## The idea
 
-Swing uses the **delegation event model**. A component (a `JButton`, a `JPanel` under the mouse, a `JMenuItem`) is an **event source**. You register a **listener** on it; when the event happens the source calls a method on the listener with an **event object** that describes it:
+When you click a button, something must happen. Swing's model has three parts:
+
+1. **The source** — the `JButton`, `JMenuItem`, or `JPanel` that gets clicked or moves under the mouse.
+2. **The listener** — an object you register on the source: `button.addActionListener(...)`.
+3. **The event** — passed to the listener's method: `ActionEvent e` for a click, `MouseEvent e` for the mouse.
+
+A listener is just an **interface with one or more methods**. You saw in lesson 06 that one-method interfaces can be written as a **lambda**:
 
 ```java
-button.addActionListener(e -> status.setText("clicked"));
+button.addActionListener(e -> status.setText("clicked"));   // e = the ActionEvent
 ```
 
-The listener is usually an **interface** you either implement in a small class, an **adapter** class, or a λ if the interface has one method. The important interfaces:
+The event objects carry information: `e.getActionCommand()` (the command string), `e.getSource()` (which component), and for mouse events `e.getX()`, `e.getY()`, `e.getPoint()` — **relative to the component the listener sits on**.
 
-| Interface | Methods | Source | For |
-|---|---|---|---|
-| `ActionListener` | `actionPerformed(ActionEvent e)` | buttons, menu items, text field Enter | commands |
-| `MouseListener` | `mouseClicked`, `mousePressed`, `mouseReleased`, `mouseEntered`, `mouseExited` | any component | press, release, click |
-| `MouseMotionListener` | `mouseDragged`, `mouseMoved` | any component | dragging, hover |
-| `WindowListener` | `windowClosing`, `windowOpened`, … | `JFrame` | intercept "close" |
-| `DocumentListener` | `insertUpdate`, `removeUpdate`, `changedUpdate` | a text area's `Document` | text changed → dirty flag |
+The interfaces this lesson uses:
 
-> First time you see `new MouseAdapter() { ... }`? That's an **anonymous class** — read [java-primer.md](../java-primer.md) §5 (2 min): "make a subclass right here without a name".
+| Interface | Its methods | Fires when |
+|---|---|---|
+| `ActionListener` | `actionPerformed(e)` | button/menu item clicked, text field Enter |
+| `MouseListener` | `mousePressed`, `mouseReleased`, `mouseClicked`, `mouseEntered`, `mouseExited` | button down / up / click on a component |
+| `MouseMotionListener` | `mouseDragged`, `mouseMoved` | the mouse moves while held down / without button |
+| `WindowListener` | `windowClosing`, … | the window's close button is pressed |
 
-**Adapters** (`MouseAdapter`, `WindowAdapter`) are abstract classes with empty implementations of all listener methods, so you override only the ones you need. **Lambdas** work only for single-method interfaces (`ActionListener`), so mouse events need an adapter or a named class.
-
-**Adding a mouse listener is not enough for drag.** `mousePressed`/`mouseReleased` come from `MouseListener`; `mouseDragged` comes from `MouseMotionListener`. Add **both**:
+**Adapters.** `MouseListener` has five methods but you usually care about two → Swing gives you `MouseAdapter`, an abstract class with *all five written as empty methods*, so you override just the two you want:
 
 ```java
-MouseAdapter both = new MouseAdapter() {
+new MouseAdapter() {
     @Override public void mousePressed(MouseEvent e) { ... }
     @Override public void mouseDragged(MouseEvent e) { ... }
-    @Override public void mouseReleased(MouseEvent e) { ... }
-};
-canvas.addMouseListener(both);
-canvas.addMouseMotionListener(both);
+}
 ```
 
-`e.getX()` / `e.getY()` are relative to the component the listener is on. A gesture is a **sequence**: `mousePressed` stores the anchor point in a field; `mouseDragged` computes `(dx, dy)` from the anchor and repaints; `mouseReleased` commits. The state lives in fields of the listener/panel, **not** in the paint method.
+That `new MouseAdapter() { … }` is an **anonymous class**: "make a subclass right here without a name, and use it" ([java-primer.md](../java-primer.md) §5). Because it has several methods, it can't be a lambda.
 
-**Accelerators**: `menuItem.setAccelerator(KeyStroke.getKeyStroke("ctrl S"))` binds a shortcut to the menu item. And **closing guard**: use `setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE)` plus a `WindowAdapter` overriding `windowClosing` that asks the user first — `EXIT_ON_CLOSE` closes without asking.
+**Drag = three events.** `mousePressed` stores the start point in a **field**; `mouseDragged` gets the new point and repaints; `mouseReleased` commits the result. **Force yourself to remember:** `mousePressed`/`mouseReleased` come from `MouseListener`, **`mouseDragged` comes from `MouseMotionListener`** — you must add **both**:
 
-## Type it
+```java
+canvas.addMouseListener(mouse);
+canvas.addMouseMotionListener(mouse);
+```
 
-`playground/RubberBand.java` — a drag that previews and commits a rectangle:
+**Two more tools:** `menuItem.setAccelerator(KeyStroke.getKeyStroke("ctrl C"))` gives a menu item a keyboard shortcut, and to ask before the window closes you set `DO_NOTHING_ON_CLOSE` plus a `WindowAdapter` overriding `windowClosing` (the plain `EXIT_ON_CLOSE` closes immediately, no question).
+
+## Type it — build it up
+
+**Step 1 — one button, one lambda.** `playground/Clicker.java`: a panel with a label and a button; the button sets the label text. (Copy your `NotepadWindow` skeleton from lesson 09 and strip it down.) Notice: the label `status` is a variable in `main`, and the lambda can read it.
+
+**Step 2 — four buttons, no `if` chains.** Instead of one listener per button with `if (e.getSource() == …)`, put the behaviours in a `Map<String, Runnable>` keyed by the button text:
+
+```java
+Map<String, Runnable> actions = new LinkedHashMap<>();
+actions.put("Öppna", () -> status.setText("öppnar…"));
+actions.put("Spara", () -> status.setText("sparar…"));
+actions.put("Nytt",  () -> status.setText("nytt dokument"));
+```
+
+Then one shared listener for every button:
+
+```java
+ActionListener shared = e -> actions.get(e.getActionCommand()).run();
+```
+
+`e.getActionCommand()` is the button's text (unless you set another with `setActionCommand`). Adding a fifth button = one `actions.put(...)` line; no handler changes.
+
+**Step 3 — a mouse canvas.** Create `playground/RubberBand.java` — a `JPanel` with fields and the two listeners:
 
 ```java
 import javax.swing.*;
@@ -60,9 +86,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class RubberBand extends JPanel {
-    private final List<Rectangle> committed = new ArrayList<>();
-    private Point anchor;          // set on press
-    private Rectangle preview;     // updated on drag
+    private final List<Rectangle> committed = new ArrayList<>();   // finished rectangles
+    private Point anchor;            // where the drag started
+    private Rectangle preview;       // the rubber-band rectangle while dragging
 
     public RubberBand() {
         setPreferredSize(new Dimension(480, 300));
@@ -86,8 +112,8 @@ public class RubberBand extends JPanel {
                 repaint();
             }
         };
-        addMouseListener(mouse);
-        addMouseMotionListener(mouse);
+        addMouseListener(mouse);             // press + release
+        addMouseMotionListener(mouse);       // drag  ← DON'T FORGET THIS ONE
     }
 
     @Override protected void paintComponent(Graphics g) {
@@ -113,20 +139,24 @@ public class RubberBand extends JPanel {
 }
 ```
 
-Drag a few rectangles. Note that **pressing anywhere** starts a rectangle, and the preview follows the mouse. Notice which field makes the rectangle possible.
+Compile, run, **drag** a few rectangles. While you drag, a red outline follows the mouse; on release it becomes a filled blue rectangle and stays.
+
+**Step 4 — break it and fix it.** Comment out `addMouseMotionListener(mouse);` and run again: rectangles appear only when you press and release, the outline never follows the mouse. Why? `mouseDragged` is on `MouseMotionListener`. Put it back.
+
+**Step 5 — a keyboard shortcut.** In a menu (like lesson 09), add `item.setAccelerator(KeyStroke.getKeyStroke("ctrl S"));` and try it. Note: accelerators on `JMenuItem` work while the frame is focused — the menu bar doesn't have to be open.
 
 ## Exercise — build it yourself
 
-Build `ClickSelect` — click a rectangle to select it.
+Build `playground/ClickSelect.java` — click a rectangle to select it.
 
-1. Start from `RubberBand` (copy to `playground/ClickSelect.java`).
-2. Keep a `Rectangle selected` field.
-3. In `mousePressed`, loop over `committed` and set `selected` to the last rectangle that `contains(e.getPoint())`; otherwise `selected = null`. (Loop in reverse if you want the topmost one — write down which order you chose.)
-4. In `paintComponent`, draw the selected rectangle in a different colour (`Color.ORANGE` or similar).
-5. Add a small button below the canvas (`Skapa en till`) that adds a fixed rectangle at `(20, 20)` — this proves selection survives repaint.
-6. Add a `KeyStroke` accelerator: `ctrl A` selects all… or simply clears the selection; whichever you pick, show it works.
+1. Start from `RubberBand`'s layout: a `ClickSelect` panel with `List<Rectangle> committed` and a `Rectangle selected` field.
+2. In `mousePressed`, loop over `committed` and select the one that `contains(e.getPoint())` — otherwise `selected = null`. **Loop backwards** (`for (int i = committed.size()-1; i >= 0; i--)`) so the last-added (topmost) rectangle wins on overlap. Call `repaint()`.
+3. In `paintComponent`, draw the selected rectangle orange and the rest light blue.
+4. In `main`, add a button `Skapa en till` under the canvas that adds a fixed rectangle `new Rectangle(20, 20, 120, 80)` and repaints.
+5. Add a second rectangle at `(80, 60, 120, 80)` (they overlap!) and click in the overlap — check that the second one wins.
+6. Add a menu item with `ctrl A` accelerator that clears `selected` (or selects the first) — your choice, just show it works.
 
-**Rules:** the `contains` test decides what is hit. No `instanceof`. The selection is a field, not a local. `mousePressed` is where hit-testing happens.
+**Rules:** selection is a **field** (survives repaint), not a local. Hit-testing happens in `mousePressed`. No `instanceof`.
 
 ## Solution — compare after you finish
 
@@ -147,7 +177,7 @@ public class ClickSelect extends JPanel {
         addMouseListener(new MouseAdapter() {
             @Override public void mousePressed(MouseEvent e) {
                 selected = null;
-                for (int i = committed.size() - 1; i >= 0; i--) {
+                for (int i = committed.size() - 1; i >= 0; i--) {      // topmost first
                     if (committed.get(i).contains(e.getPoint())) {
                         selected = committed.get(i);
                         break;
@@ -160,6 +190,7 @@ public class ClickSelect extends JPanel {
 
     public void addFixedRectangle() {
         committed.add(new Rectangle(20, 20, 120, 80));
+        committed.add(new Rectangle(80, 60, 120, 80));                 // overlaps the first
         repaint();
     }
 
@@ -190,17 +221,16 @@ public class ClickSelect extends JPanel {
 
 **Why it works:**
 
-- **The reverse loop picks the topmost** of overlapping rectangles (the last drawn is nearest the eye): the first hit going backwards is the one the user sees on top. You must decide this order deliberately — it's a design choice, not an accident.
-- **`selected` is a field** so it survives repaint; `paintComponent` reads it and colours that rectangle differently.
-- **`contains(e.getPoint())`** is the hit test — and asking *each* shape rather than pulling its fields into the listener is exactly the design idea that becomes Adapter/Composite/Chain of Responsibility later.
-- **`canvas.addFixedRectangle()`** creates a new rectangle at a fixed place; it stays selected if the old `selected` reference still points to it (use `repaint()` to show any change).
+- **The backwards loop** picks the topmost of overlapping rectangles (the last one drawn). That loop order is a design decision, not an accident — the same idea as "first handler in the chain wins" in lesson 19.
+- **`selected` is a field**, so it survives `repaint()`; `paintComponent` just reads it and picks the colour.
+- **`contains(e.getPoint())`** is the hit test — asking the rectangle itself. Asking each object "is it you?" instead of pulling its data apart is the shape of every pattern in the rest of the course.
 
 ## Check yourself
 
-1. You added a `MouseAdapter` for `mousePressed` and `mouseDragged`, but dragging doesn't fire. What did you forget?
-2. Why does `EXIT_ON_CLOSE` make a save-guard impossible, and what do you use instead?
+1. You added a `MouseAdapter` with `mousePressed` and `mouseDragged`, but dragging never fires. What is missing?
+2. Why can't `EXIT_ON_CLOSE` be used together with a "save before exit?" question, and what do you use instead?
 
-**Key:** 1. `addMouseMotionListener(mouse)` — drag events come from `MouseMotionListener`, press/release from `MouseListener`. 2. It closes immediately without letting a handler object; use `DO_NOTHING_ON_CLOSE` plus a `WindowAdapter` overriding `windowClosing`, ask the user, then dispose/exit if they confirm.
+**Key:** 1. `addMouseMotionListener(mouse)` — drag events come from `MouseMotionListener`; press/release from `MouseListener`. 2. `EXIT_ON_CLOSE` closes without asking; use `DO_NOTHING_ON_CLOSE` + a `WindowAdapter` overriding `windowClosing`, ask with `JOptionPane.showConfirmDialog`, and call `frame.dispose()` only if they say yes.
 
 ## You can now…
 

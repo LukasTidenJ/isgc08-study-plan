@@ -1,0 +1,13 @@
+@startuml
+interface Sensor {
+  + celsius() : double
+}
+class OldThermometer {
+  + readingFahrenheitTenths() : int
+}
+class ThermometerAdapter {
+  + celsius() : double
+}
+Sensor <|.. ThermometerAdapter
+ThermometerAdapter --> OldThermometer : delegates >
+@enduml

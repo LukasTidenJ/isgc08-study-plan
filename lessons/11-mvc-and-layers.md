@@ -12,118 +12,148 @@
 
 ## The idea
 
-**MVC** gives each part one job and one reason to change:
+You already know interfaces (lesson 06), Swing (09) and events (10). **MVC** is a rule for *who is allowed to know what* when those are combined:
 
 | Layer | Responsible for | Must **not** know |
 |---|---|---|
-| **Model** | the data and the rules; saves/loads; tells *that* it changed | any widget, any Swing class, any dialog |
-| **View** | drawing the state, collecting input, showing dialogs | the Model's internals; business rules |
-| **Controller** | translating user intent into Model calls; deciding what the View shows next | the View's internal widgets in detail |
+| **Model** | the data and the rules; saving/loading; that "something changed" | any widget, any Swing class, any dialog |
+| **View** | showing the state, collecting input, showing dialogs | the Model's internals or its rules |
+| **Controller** | turning a user action into Model calls; choosing what the View shows next | the View's internal widgets in detail |
 
-The course adds a strict rule to normal MVC: **minimal communication between layers — only one class in each layer may communicate out of or into the layer.** In practice that means one boundary class (often behind an interface) per layer boundary, and the other classes of the layer stay hidden behind it:
+The course adds a strict version of the rule: **only one class in each layer may communicate out of or into that layer.** So there is one **boundary class** per layer boundary — usually behind an interface — and the other classes of that layer stay invisible:
 
 ```
-View implementation  --uses-->  <<interface>> ViewBoundary          (View → outside)
-Controller implementation --uses--> <<interface>> ModelBoundary       (Controller → Model)
-Model implementation  --implements--> ModelBoundary
+SwingCounterView ──implements──▶ CounterView (interface)      ← the View's one door
+CounterModel     ──implements──▶ Counter  (interface)          ← the Model's one door
+CounterController ──▶ Counter          (calls the Model door)
+CounterController ──▶ CounterView       (calls the View door)
 ```
 
-Why bother? Three real payoffs you will see in the labs:
+Three payoffs you will see in the labs:
 
-1. **Swappable View** — Labb 3 replaces Swing with a console view without touching Model or Controller.
-2. **Testable** — a fake View or fake Model implementing the interface can be plugged in.
-3. **Guarded change** — one class per boundary is the only place to update when a layer's contract changes.
+1. **Swappable View** — Labb 3 replaces the Swing view with a console view, no Model/Controller changes.
+2. **Testable** — a fake View or fake Model can implement the interface.
+3. **Guarded change** — the boundary class is the only place to edit when a layer's contract changes.
 
-**Draw it:** in a design class diagram the interface sits at the boundary, and the calling layer's dependency (`..>`) points at the **interface**, never at the implementation. In a design sequence diagram, every message crossing the boundary touches only the boundary class.
+**Why a `Map` is not needed here — the wiring lives in `main`.** `Main` creates the concrete classes and hands them to the controller. That's the only place allowed to know all the concrete names (it's called the composition root).
 
-## Type it
+> `Runnable` in the code below means "a piece of code with no arguments and no return value" — a lambda fits (see [java-primer.md](../java-primer.md) §4).
 
-> `Runnable` in the interfaces below means "a piece of code with no arguments and no return value" (a method reference or lambda fits) — see [java-primer.md](../java-primer.md) §4 if that's new.
+## Type it — build it up
 
-A toy **counter** in three files, with the boundary done right. `playground/mvc/`:
+Four tiny files in `playground/mvc/`, one layer at a time. Compile with `javac -d out playground/mvc/*.java` and run `java -cp out Main`.
+
+**Step 1 — the Model: state + rules, no Swing.** `Counter.java` (interface) and `CounterModel.java`:
 
 ```java
-// Counter.java — Model + its boundary interface
-interface Counter {
+// Counter.java
+public interface Counter {
     void increment();
     int value();
 }
+```
 
-class CounterModel implements Counter {
+```java
+// CounterModel.java
+public class CounterModel implements Counter {
     private int value = 0;
     public void increment() { value++; }
     public int value() { return value; }
 }
+```
 
-// CounterView.java — View boundary interface
-interface CounterView {
-    void show(int value);
+**Step 2 — the View's boundary interface.** `CounterView.java`:
+
+```java
+public interface CounterView {
+    void show(int value);         // the View can display a number
 }
+```
 
-// CounterController.java — the only class that touches both sides
-class CounterController {
+Only `show(int)` — the controller doesn't need to know there are buttons.
+
+**Step 3 — the Controller: the only class that sees both sides.**
+
+```java
+// CounterController.java
+public class CounterController {
     private final Counter model;
-    private final CounterView view;
-    CounterController(Counter model, CounterView view) { this.model = model; this.view = view; }
-    void onIncrementClicked() {
-        model.increment();
-        view.show(model.value());
+    private CounterView view;                    // set after the view is created (see Step 5)
+
+    public CounterController(Counter model) {
+        this.model = model;
+    }
+
+    public void setView(CounterView view) {      // Main calls this once the view exists
+        this.view = view;
+    }
+
+    public void onIncrementClicked() {           // called by the View when + is pressed
+        model.increment();                       // 1. change the model
+        view.show(model.value());                // 2. tell the view what to display
     }
 }
 ```
 
-Then in `Main`: create `CounterModel`, create a Swing `CounterViewImpl` (a `JFrame` with a label and a button that calls `controller.onIncrementClicked()`), create the controller and wire them. Click +, the label shows the new number.
+**Step 4 — the Swing View implements the interface.** `SwingCounterView.java` — a `JFrame` built the lesson 09 way:
 
-Now **try the wrong version**: let the view call `model.increment()` directly and delete the controller. Everything still works — so why was it wrong? Because now two classes across the View/Model boundary know each other, and the view's button handler contains business logic. That's the rule you're protecting.
+```java
+import javax.swing.*;
+import java.awt.*;
+
+public class SwingCounterView implements CounterView {
+    private final JLabel label = new JLabel("0", SwingConstants.CENTER);
+
+    public SwingCounterView(CounterController controller) {
+        SwingUtilities.invokeLater(() -> {
+            JFrame f = new JFrame("Counter");
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            JButton plus = new JButton("+");
+            plus.addActionListener(e -> controller.onIncrementClicked());   // forward the click
+            JPanel root = new JPanel(new BorderLayout());
+            root.add(label, BorderLayout.CENTER);
+            root.add(plus, BorderLayout.SOUTH);
+            f.setContentPane(root);
+            f.pack();
+            f.setLocationRelativeTo(null);
+            f.setVisible(true);
+        });
+    }
+
+    @Override public void show(int value) {
+        SwingUtilities.invokeLater(() -> label.setText("" + value));
+    }
+}
+```
+
+**Step 5 — `Main` wires them together.** The controller needs the view, and the view needs the controller. The tiny fix is the `setView` method from Step 3 — `Main` creates everything and connects the last wire:
+
+```java
+public class Main {
+    public static void main(String[] args) {
+        Counter model = new CounterModel();
+        CounterController controller = new CounterController(model);
+        CounterView view = new SwingCounterView(controller);
+        controller.setView(view);
+    }
+}
+```
+
+Compile all four files (`javac -d out playground/mvc/*.java`) and run `java -cp out Main`.
+
+Compile, run, click **+** — the label counts up. The click goes: `+` button → lambda → `controller.onIncrementClicked()` → `model.increment()` → `view.show(value)` → label.
+
+**Step 6 — feel what the rule protects.** Delete the controller from the picture for a second: let the Swing view hold `CounterModel` and call `model.increment()` + `label.setText(...)` itself. It still works. So why was the first version better? Because now the *view* knows business logic, and the View→Model boundary has two classes crossing it. When Labb 3 asks for a console view, the wrong version has to be rewritten in two places; the right version just adds a new class.
 
 ## Exercise — build it yourself
 
-Turn the counter into a small **temperature converter** with the same three friendships: `ConverterModel`, `ConverterView`, `ConverterController`, each with its boundary interface.
+Turn the counter into a **temperature converter** with the same three boundaries.
 
-1. `ConverterModel` holds `private double celsius` with `setFromFahrenheit(double f)`, `celsius()`, `fahrenheit()`.
-2. `ConverterView` interface: `show(double celsius, double fahrenheit)` and `clear()`.
-3. A Swing view implements `ConverterView`: a text field, a `Konvertera` button, two labels.
-4. `ConverterController` is the only class that sees both. Wire the button via an `ActionListener` that calls the controller.
-5. `Main` creates model, view (Swing), controller; shows the window.
-6. Draw a design class diagram: `ConverterModel` ..|> `Converter` interface, `ConverterController` → `Converter` interface, `ConverterController` → `ConverterView` interface, `SwingConverterView` ..|> `ConverterView`. Add multiplicities and role labels (`model`, `view`). Render and embed.
-7. Draw a design sequence diagram of "user clicks Konvertera": one message to the view interface's listener → controller → model → back to view. Exactly **one class per layer crosses** a boundary.
-
-**Rules:** Swing imports only in the view class and `Main`. Controller has no `JLabel`/`JTextField` fields. Model has no Swing imports. All three boundaries are Java interfaces (except maybe `ConverterModel` if you prefer — say why).
-
-## Solution — compare after you finish
-
-```java
-interface ConverterModel {
-    void setFahrenheit(double f);
-    double celsius();
-    double fahrenheit();
-}
-
-class CelsiusModel implements ConverterModel {
-    private double celsius;
-    public void setFahrenheit(double f) { celsius = (f - 32) * 5 / 9; }
-    public double celsius() { return celsius; }
-    public double fahrenheit() { return celsius * 9 / 5 + 32; }
-}
-
-interface ConverterView {
-    void show(double celsius, double fahrenheit);
-    void onConvert(Runnable handler);
-}
-
-class ConverterController {
-    private final ConverterModel model;
-    private final ConverterView view;
-    ConverterController(ConverterModel model, ConverterView view) {
-        this.model = model;
-        this.view = view;
-    }
-    void convert(double fahrenheit) {
-        model.setFahrenheit(fahrenheit);
-        view.show(model.celsius(), model.fahrenheit());
-    }
-}
-```
+1. `ConverterModel` interface: `setFahrenheit(double f)`, `celsius()`, `fahrenheit()`. Implementation `CelsiusModel` (field `celsius`; `setFahrenheit(f)` stores `(f - 32) * 5 / 9`; `fahrenheit()` returns `celsius * 9 / 5 + 32`).
+2. `ConverterView` interface: `show(double celsius, double fahrenheit)`, `clear()`. A Swing view implements it: a `JTextField` (type Fahrenheit in), a `Konvertera` button, two `JLabel`s.
+3. `ConverterController` — fields `ConverterModel model`, `ConverterView view`, method `convert(double fahrenheit)`. The View's button calls the controller; the controller calls the model, then `view.show(...)`.
+4. `Main`: build model, controller, view; `controller.setView(view)`; run it. Type `212` → see `100.0 °C` and `212.0 °F`.
+5. Draw the **design class diagram** in `diagrams/converter-class.puml` (skeleton):
 
 ![Class diagram — MVC and layered architecture (1)](../diagrams/lesson-11-mvc-and-layers-1.svg)
 
@@ -139,7 +169,7 @@ interface ConverterModel {
 }
 interface ConverterView {
   + show(celsius : double, fahrenheit : double) : void
-  + onConvert(handler : Runnable) : void
+  + clear() : void
 }
 class CelsiusModel
 class SwingConverterView
@@ -156,6 +186,8 @@ ConverterController --> ConverterView : view >
 ```
 
 </details>
+
+6. Draw the **design sequence diagram** `diagrams/converter-sequence.puml` for one click:
 
 ![Sequence diagram — MVC and layered architecture (2)](../diagrams/lesson-11-mvc-and-layers-2.svg)
 
@@ -181,19 +213,50 @@ deactivate C
 
 </details>
 
+7. Render both (`java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/converter-class.puml" "$D/diagrams/converter-sequence.puml"`) and embed them with captions.
+
+**Rules:** Swing imports only in the view class and `Main`. Controller has no `JLabel`/`JTextField` fields. Model has no Swing imports. Exactly **one** class per layer crosses a boundary.
+
+## Solution — compare after you finish
+
+```java
+// ConverterModel.java
+public interface ConverterModel {
+    void setFahrenheit(double f);
+    double celsius();
+    double fahrenheit();
+}
+
+// CelsiusModel.java
+public class CelsiusModel implements ConverterModel {
+    private double celsius;
+    public void setFahrenheit(double f) { celsius = (f - 32) * 5 / 9; }
+    public double celsius() { return celsius; }
+    public double fahrenheit() { return celsius * 9 / 5 + 32; }
+}
+
+// ConverterView.java
+public interface ConverterView {
+    void show(double celsius, double fahrenheit);
+    void clear();
+}
+
+// ConverterController.java — the same as the counter version, one extra method
+```
+
 **Why it works:**
 
-- **Controller depends on interfaces** (`ConverterModel`, `ConverterView`), not on `CelsiusModel` or `SwingConverterView` — that's dependency inversion, and it's why you could swap the view for a console one.
-- **The View calls the Controller through `onConvert(Runnable)`** (or the controller attaches an `ActionListener`); the view doesn't know a model exists.
-- **The sequence diagram crosses one boundary at a time** and only through the controller — no View→Model line.
-- **`SwingConverterView` and `CelsiusModel` are the only implementations** the diagram shows implementing the boundary interfaces; if the diagram also drew `ConverterController` → `SwingConverterView` that would be the violation.
+- **The controller's field types are the interfaces** (`ConverterModel`, `ConverterView`) — dependency inversion: it never depends on `CelsiusModel` or `SwingConverterView`.
+- **The View forwards the click**: `button.addActionListener(e -> controller.convert(...))`. It doesn't know any model exists.
+- **The sequence diagram crosses exactly one boundary per message** and only through the controller's interfaces — no View→Model line, no Model→View line.
+- **The class diagram's `..|>` arrows** mean "implements", and every arrow from the controller points at an *interface*, never at a concrete class — if it pointed at `SwingConverterView`, that would be the violation.
 
 ## Check yourself
 
-1. What's wrong with a View class that has `model.setValue(...)` in its button handler?
-2. In the class diagram, should the controller's field type be `ConverterModel` (interface) or `CelsiusModel`? Why?
+1. What is wrong with a View whose button handler contains `model.setValue(...)`?
+2. Should the controller's field be declared as `ConverterModel` or `CelsiusModel`? Why?
 
-**Key:** 1. It bypasses the Controller and creates a View→Model dependency, breaking the one-boundary-class rule and putting business decisions in the UI. 2. The interface — the controller must not depend on a concrete implementation (dependency inversion), so the implementation can be swapped and tested.
+**Key:** 1. It bypasses the controller, creates a View→Model dependency, and puts the business decision in the UI (two classes cross a layer boundary). 2. The interface — the controller must not depend on a concrete implementation, so the view/model can be swapped and tested.
 
 ## You can now…
 

@@ -161,6 +161,7 @@ git clone https://github.com/karlstad-business-school/ISGC08-examples.git
 - [`java-primer.md`](java-primer.md) — **"Java you need"**: the extra Java syntax the lessons use (arrays, `List`, lambdas, `record`, `switch`, reading a compiler error). Keep it open in a tab while doing lessons 02–10.
 - [`eclipse-basics.md`](eclipse-basics.md) — the 10 minutes of Eclipse you need: create project/package/class, run, add a JAR, debug.
 - [`troubleshooting.md`](troubleshooting.md) — "when it doesn't work": every common error message (javac, PlantUML, GitHub, Eclipse) and its fix.
+- [`quiz.html`](quiz.html) — **60-question self-test** (4 parts, instant score, weak-spot list, best score remembered). Open the file in your browser — works offline. Good after lesson 19, and again the week before the oral exam.
 - [`diagrams/`](diagrams) — every diagram shown in the lessons, pre-rendered to `.svg` (with its `.puml` source next to it) so the pictures show on GitHub. (This is *this* repo's pictures; your own work goes in your notes repo's `diagrams/` folder.)
 - [`exercises/README.md`](exercises/README.md) — the extra exercises (3 per lesson), with the "only lessons 00–NN" rule.
 - [`resources.md`](resources.md) — every book chapter, tutorial and link in one place.

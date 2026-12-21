@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ISGC08 — Quiz</title>
+<style>
+  :root {
+    --bg: #1e1e2e; --panel: #282a3a; --panel2: #313244; --text: #cdd6f4; --muted: #a6adc8;
+    --accent: #89b4fa; --good: #a6e3a1; --goodbg: #263a2e; --bad: #f38ba8; --badbg: #3d2733;
+    --line: #45475a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    padding-bottom: 90px;
+  }
+  header, main, #result { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 34px; }
+  h1 { margin: 0 0 6px; font-size: 30px; letter-spacing: -0.02em; }
+  .sub { margin: 0 0 12px; color: var(--muted); }
+  .best { font-size: 14px; color: var(--accent); margin-bottom: 16px; min-height: 20px; }
+  nav { max-width: 900px; margin: 0 auto 18px; padding: 0 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+  nav a {
+    color: var(--text); text-decoration: none; font-size: 14px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px;
+  }
+  nav a:hover { border-color: var(--accent); color: var(--accent); }
+  section.part { margin: 34px 0 10px; }
+  section.part > h2 {
+    font-size: 20px; margin: 0 0 4px; padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .partdesc { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px 18px; margin-bottom: 14px;
+  }
+  .card.ok { border-color: var(--good); background: linear-gradient(0deg, var(--goodbg), var(--panel) 55%); }
+  .card.bad { border-color: var(--bad); background: linear-gradient(0deg, var(--badbg), var(--panel) 55%); }
+  .qhead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .num {
+    font-weight: 700; font-size: 13px; color: var(--bg); background: var(--accent);
+    border-radius: 6px; padding: 1px 7px;
+  }
+  .tag { font-size: 12px; color: var(--muted); }
+  .tag a { color: var(--muted); }
+  .tag a:hover { color: var(--accent); }
+  .verdict { margin-left: auto; font-size: 13px; font-weight: 600; }
+  .card.ok .verdict { color: var(--good); }
+  .card.bad .verdict { color: var(--bad); }
+  .qtext { margin: 0 0 10px; font-size: 16px; }
+  label.opt {
+    display: flex; gap: 10px; align-items: flex-start; cursor: pointer;
+    padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; margin: 3px 0;
+  }
+  label.opt:hover { background: var(--panel2); }
+  label.opt input { margin-top: 4px; accent-color: var(--accent); }
+  label.opt.correct { background: var(--goodbg); border-color: var(--good); }
+  label.opt.wrong { background: var(--badbg); border-color: var(--bad); }
+  .why {
+    margin: 10px 0 0; padding: 10px 12px; background: var(--panel2); border-radius: 8px;
+    font-size: 14px; color: var(--text);
+  }
+  .why b { color: var(--good); }
+  .why.whybad b { color: var(--bad); }
+  #result { margin-top: 20px; }
+  .scorecard {
+    background: var(--panel); border: 1px solid var(--accent); border-radius: 14px; padding: 20px 22px; margin-bottom: 18px;
+  }
+  .scorecard h2 { margin: 0 0 4px; font-size: 24px; }
+  .big { font-size: 34px; font-weight: 800; color: var(--accent); }
+  .parts { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 0; }
+  .pill { background: var(--panel2); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); }
+  .pill b { color: var(--text); }
+  .weak { margin: 10px 0 0; padding-left: 20px; }
+  .weak li { margin: 4px 0; font-size: 14px; }
+  .weak a { color: var(--accent); }
+  #bar {
+    position: fixed; left: 0; right: 0; bottom: 0; background: rgba(24,24,37,.94);
+    border-top: 1px solid var(--line); padding: 12px 20px;
+    display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap;
+    backdrop-filter: blur(8px);
+  }
+  #status { color: var(--muted); font-size: 14px; }
+  #score { font-weight: 700; }
+  button {
+    font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 8px 16px;
+  }
+  button:hover { border-color: var(--accent); }
+  #check { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  #check:hover { filter: brightness(1.08); }
+  #retry { background: transparent; }
+  footer { max-width: 900px; margin: 30px auto 10px; padding: 0 20px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ISGC08 — Quiz</h1>
+  <p class="sub">60 multiple-choice questions from lessons 00–19. Pick one answer per question, then press <b>Check answers</b> at the bottom. Unanswered = wrong.</p>
+  <div class="best" id="best"></div>
+</header>
+
+<nav>
+  <a href="#part1">Part 1 · Foundations (00–05)</a>
+  <a href="#part2">Part 2 · Java (06–10)</a>
+  <a href="#part3">Part 3 · Design (11–14)</a>
+  <a href="#part4">Part 4 · Patterns (15–19)</a>
+</nav>
+
+<main id="quiz"></main>
+<section id="result" hidden></section>
+
+<div id="bar">
+  <span id="status">0 / 60 answered</span>
+  <span id="score"></span>
+  <button id="check">Check answers</button>
+  <button id="retry" hidden>Try again</button>
+</div>
+
+<footer>
+  Part of the <a href="README.md" style="color:var(--muted)">isgc08-study-plan</a>. Works offline — open this file in any browser, or on GitHub Pages/raw if you prefer.
+</footer>
+
+<script>
+const SLUGS = {
+  "00":"00-uml-from-zero","01":"01-setup-and-first-diagram","02":"02-oo-theory-the-java-way",
+  "03":"03-use-cases-and-writing-the-problem","04":"04-class-diagrams-analysis-vs-design",
+  "05":"05-sequence-diagrams","06":"06-interfaces-abstract-polymorphism","07":"07-packages-jars-javadoc",
+  "08":"08-collections-and-generics","09":"09-swing-basics","10":"10-events-and-mouse",
+  "11":"11-mvc-and-layers","12":"12-design-principles-and-reading-patterns","13":"13-grasp-part-1",
+  "14":"14-grasp-part-2","15":"15-gof-and-factory","16":"16-adapter","17":"17-composite",
+  "18":"18-facade","19":"19-chain-of-responsibility"
+};
+
+// p = part 1..4 · ref = lesson number · q = question · o = options · a = index of correct option · why = explanation
+const QUESTIONS = [
+// ---------------------------------------------------------------- Part 1: Foundations (00–05) — 15 questions
+{p:1,ref:"00",q:"Which diagram shows who uses a system and what goals they can achieve?",
+ o:["Class diagram","Sequence diagram","Use-case diagram","State diagram"],a:2,
+ why:"A use-case diagram shows actors (outside the box) and their goals (ovals inside)."},
+{p:1,ref:"00",q:"In a class box, what does the minus sign in front of an attribute mean?",
+ o:["public","private","static","abstract"],a:1,
+ why:"`-` = private, `+` = public. A design class diagram always shows visibility."},
+{p:1,ref:"04",q:"Which line says \"one Library holds zero or more Books\"?",
+ o:["Library \"1\" -- \"0..*\" Book","Library \"0..*\" -- \"1\" Book","Library \"1\" -- \"1\" Book","Library \"*\" -- \"0..1\" Book"],a:0,
+ why:"The multiplicity sits at the end of the class it counts: `0..*` is next to Book."},
+{p:1,ref:"04",q:"In Library \"1\" -- \"0..*\" Book : holds >, how many libraries can one Book belong to?",
+ o:["0..*","1","0..1","1..*"],a:1,
+ why:"Read from the other end: each Book is held by exactly one (1) Library."},
+{p:1,ref:"05",q:"In a sequence diagram, a dashed arrow (-->) is…",
+ o:["A request/message","An answer coming back","An inheritance arrow","A mandatory loop"],a:1,
+ why:"Solid `->` = a message sent; dashed `-->` = the answer coming back."},
+{p:1,ref:"01",q:"Why must every diagram be committed as a rendered .svg and embedded with ![..](..)?",
+ o:["Because GitHub does not render PlantUML code blocks","Because SVG files are editable text","Because PlantUML only exports PNG","Because Markdown cannot contain links"],a:0,
+ why:"GitHub shows image files, not PlantUML source — that's why the repo stores .puml + .svg side by side."},
+{p:1,ref:"03",q:"Where do actors go in a use-case diagram?",
+ o:["Inside the system boundary","Outside the system boundary","In the class diagram only","In the title"],a:1,
+ why:"Actors are outside the rectangle; use cases are the ovals inside it."},
+{p:1,ref:"03",q:"An <<include>> arrow points…",
+ o:["from the included use case to the base use case","from the base use case to the use case it always needs","from the actor to the use case","both ways"],a:1,
+ why:"Base → included: the base use case always performs the included one."},
+{p:1,ref:"03",q:"<<extend>> means…",
+ o:["the base case always does it","an optional / conditional addition to the base case","the actor cannot do it","the use case is private"],a:1,
+ why:"The extending case happens only sometimes; the arrow points from the optional case to the base."},
+{p:1,ref:"04",q:"What does a design class diagram have that an analysis diagram does not?",
+ o:["Associations and multiplicities","Domain words only","Typed attributes, visibility and full method signatures","Stick figures"],a:2,
+ why:"Analysis = problem concepts; design adds visibility, types and full signatures."},
+{p:1,ref:"04",q:"A *-- B (filled diamond) means…",
+ o:["inheritance","composition — the whole owns the parts","aggregation — parts exist without the whole","dependency"],a:1,
+ why:"Filled diamond = composition; open diamond (o--) = aggregation."},
+{p:1,ref:"04",q:"In PlantUML, A <|-- B means…",
+ o:["A implements B","B extends A (B is a subtype of A)","A extends B","B depends on A"],a:1,
+ why:"The hollow triangle points at the superclass; dashed <|.. means implements."},
+{p:1,ref:"05",q:"The course's counting rule for sequence diagrams:",
+ o:["at least one design diagram per analysis diagram","one analysis diagram per use case","never more than three diagrams","design diagrams are optional"],a:0,
+ why:"Every analysis scenario needs a design twin — count them."},
+{p:1,ref:"05",q:"In a *design* sequence diagram, the lifelines are…",
+ o:["conceptual roles like :System","real classes from the design class diagram","the use cases","the actors only"],a:1,
+ why:"Analysis uses concepts; design uses real classes and real method signatures."},
+{p:1,ref:"03",q:"Which of these is NOT allowed inside a use-case diagram?",
+ o:["An actor","A use case oval","A class box with attributes","A system boundary"],a:2,
+ why:"Use-case diagrams contain actors, goals and the boundary — never classes."},
+
+// ---------------------------------------------------------------- Part 2: Java (06–10) — 16 questions
+{p:2,ref:"06",q:"Which keyword makes a class implement an interface?",
+ o:["extends","implements","interface","uses"],a:1,
+ why:"`class Invoice implements Payable` — the class promises the interface's methods."},
+{p:2,ref:"06",q:"You need to add a capability (\"can be saved\") to classes that already extend another class. Pick:",
+ o:["An abstract class","An interface","Either — they are the same","Neither is possible"],a:1,
+ why:"Java allows only one class `extends`; a capability goes in an interface."},
+{p:2,ref:"02",q:"Animal a = new Dog(); a.speak(); — whose speak() runs?",
+ o:["Animal's","Dog's — the object's real class decides","It doesn't compile","Neither"],a:1,
+ why:"The static type decides what compiles; the dynamic type (the real object) decides what runs."},
+{p:2,ref:"06",q:"A default method in an interface…",
+ o:["has a body, inherited by every implementor","is private","has no body","can only be static"],a:0,
+ why:"It gives implementors the method for free, so interfaces can gain methods without breaking code."},
+{p:2,ref:"07",q:"javac -d out Foo.java then java -cp out Foo does what?",
+ o:["compiles into out/ and runs class Foo using out as the classpath","runs Foo from the current folder only","deletes out/ first","runs every class in out/"],a:0,
+ why:"-d out = output folder; -cp out = where the JVM looks for classes; Foo is the class name only."},
+{p:2,ref:"07",q:"java -jar app.jar says \"no main manifest attribute\". What is missing?",
+ o:["a Main-Class line in the JAR's manifest","a package statement","an import","a README"],a:0,
+ why:"`jar cfe app.jar app.Main -C out .` sets it; without Main-Class, java -jar has no entry point."},
+{p:2,ref:"02",q:"private final String name; means the field…",
+ o:["is set once (in the constructor) and never reassigned","can be changed from anywhere","is static","is public"],a:0,
+ why:"final = assigned once; private = only this class touches it."},
+{p:2,ref:"08",q:"Equal objects must return the same…",
+ o:["toString()","hashCode()","class name","System.out"],a:1,
+ why:"Same equals → same hashCode, otherwise HashSet/HashMap can't find them."},
+{p:2,ref:"08",q:"Which collection keeps unique elements and gives fast lookup with no order?",
+ o:["ArrayList","HashSet","LinkedList","TreeMap"],a:1,
+ why:"Set = unique; HashSet = hashed (fast, unordered)."},
+{p:2,ref:"08",q:"list.removeIf(x -> x < 0) exists because…",
+ o:["removing with list.remove(x) inside a for-each throws ConcurrentModificationException","loops are slower","it sorts the list","it adds elements"],a:0,
+ why:"removeIf removes through the list's own iterator, so no crash."},
+{p:2,ref:"08",q:"Which list implementation has O(1) get(i)?",
+ o:["LinkedList","ArrayList","Neither","Both"],a:1,
+ why:"ArrayList is backed by an array; LinkedList has to walk the nodes."},
+{p:2,ref:"09",q:"Which layout gives \"the centre grows, the bottom stays put\"?",
+ o:["FlowLayout","GridLayout","BorderLayout","BoxLayout"],a:2,
+ why:"BorderLayout: CENTER takes the leftover space; NORTH/SOUTH/WEST/EAST keep theirs."},
+{p:2,ref:"09",q:"Why call super.paintComponent(g) first?",
+ o:["It clears the panel's background before you draw","It saves the image","It opens the window","Java forces it"],a:0,
+ why:"Without it old pixels stay behind — smears on repaint/resize."},
+{p:2,ref:"09",q:"Swing's threading rule says all UI work should run on…",
+ o:["the Event Dispatch Thread (e.g. via SwingUtilities.invokeLater)","a random thread","only the main thread","a background thread"],a:0,
+ why:"The EDT owns all Swing components; long work inside a handler freezes the UI."},
+{p:2,ref:"10",q:"You added a MouseAdapter with mousePressed/mouseDragged, but dragging never fires. What is missing?",
+ o:["addMouseMotionListener(mouse) — drag events come from MouseMotionListener","a KeyListener","setFocusable(true)","nothing; it's a Java bug"],a:0,
+ why:"Press/release come from MouseListener; drags from MouseMotionListener — add both."},
+{p:2,ref:"10",q:"To ask \"save before exit?\" when the window closes, you need:",
+ o:["EXIT_ON_CLOSE","DO_NOTHING_ON_CLOSE + a WindowAdapter overriding windowClosing","DISPOSE_ON_CLOSE","a MouseListener"],a:1,
+ why:"EXIT_ON_CLOSE can't be vetoed; DO_NOTHING hands the close event to your listener — dispose only on yes."},
+
+// ---------------------------------------------------------------- Part 3: Design (11–14) — 12 questions
+{p:3,ref:"11",q:"Which MVC layer holds the data and rules and must not know widgets?",
+ o:["Model","View","Controller","Main"],a:0,
+ why:"The Model also must not import Swing; the View shows, the Controller coordinates."},
+{p:3,ref:"11",q:"The course's layer rule says:",
+ o:["only one class per layer may communicate across that layer's boundary","the View may call the Model directly","every class may call every layer","only the Model may be tested"],a:0,
+ why:"Each layer has one boundary class (often behind an interface); nobody calls around it."},
+{p:3,ref:"12",q:"Low coupling / high cohesion means:",
+ o:["few dependencies between classes / one clear job per class","many dependencies / many jobs","both are the same thing","more inheritance / fewer interfaces"],a:0,
+ why:"Coupling = how much one change forces elsewhere; cohesion = how focused a class is."},
+{p:3,ref:"12",q:"Which SOLID principle is \"open for extension, closed for modification\"?",
+ o:["Single responsibility","Open/closed","Liskov substitution","Interface segregation"],a:1,
+ why:"Add a new type without editing tested code — the tax example switched on this."},
+{p:3,ref:"12",q:"A subclass that throws on a method it inherits violates:",
+ o:["Single responsibility","Open/closed","Liskov substitution","Dependency inversion"],a:2,
+ why:"A subtype must be usable wherever its supertype is expected (Square/Rectangle)."},
+{p:3,ref:"12",q:"A service that does new MySqlDatabase() inside itself violates:",
+ o:["Single responsibility","Dependency inversion","Liskov substitution","Interface segregation"],a:1,
+ why:"High-level code should depend on an abstraction (an interface), not construct a concrete database."},
+{p:3,ref:"13",q:"GRASP Information Expert says:",
+ o:["give the operation to the class that has the information needed","give everything to the UI","always create a new class","prefer inheritance"],a:0,
+ why:"Who has the data does the work — then check cohesion/coupling didn't suffer."},
+{p:3,ref:"13",q:"GRASP Creator — B should create A if (first criteria):",
+ o:["B contains, aggregates or records A","A is the biggest class","the UI needs A","A has a main method"],a:0,
+ why:"Then: B closely uses A, or B has the data to initialise A."},
+{p:3,ref:"13",q:"A user clicks \"Book room\". Under GRASP Controller, who receives that system event?",
+ o:["The JButton","A class representing the system or the use case (e.g. a booking controller)","The Room","The database"],a:1,
+ why:"The UI widget doesn't receive system events under GRASP — a system/usecase class does."},
+{p:3,ref:"14",q:"GRASP Pure Fabrication is…",
+ o:["a class invented to keep cohesion/coupling sane that is not a domain concept","a class copied from the textbook","a class in the UI layer","an abstract class"],a:0,
+ why:"e.g. FeeTable, Repository, Logger — invented so domain classes stay focused."},
+{p:3,ref:"14",q:"GRASP Protected Variations says:",
+ o:["find points of instability and put an interface in front of them","make all fields public","hard-code the expected case","avoid interfaces"],a:0,
+ why:"Wrap what changes behind an abstraction; the rest of the design stays unchanged."},
+{p:3,ref:"13",q:"GRASP vs GoF patterns:",
+ o:["GRASP = responsibility heuristics; GoF = named structural solutions that satisfy them","they are the same list","GRASP is only for UML","GoF is only for Java"],a:0,
+ why:"Facade ≈ Indirection + Low Coupling + Protected Variations; Factory ≈ Creator + Protected Variations."},
+
+// ---------------------------------------------------------------- Part 4: Patterns (15–19) — 17 questions
+{p:4,ref:"15",q:"GoF divides its 23 patterns into:",
+ o:["5 creational, 7 structural, 11 behavioural","3 creational, 3 structural, 3 behavioural","10 creational, 10 structural, 3 behavioural","5 behavioural, 5 structural, 13 creational"],a:0,
+ why:"Creational (creation), Structural (composition), Behavioural (responsibility/communication)."},
+{p:4,ref:"15",q:"Factory Method intent:",
+ o:["define an interface for creating an object, but let subclasses decide which class to instantiate","simplify a subsystem","convert one interface into another","compose objects into trees"],a:0,
+ why:"The creator subclass overrides factoryMethod(); the base works against the product interface."},
+{p:4,ref:"15",q:"Abstract Factory intent:",
+ o:["an interface for creating families of related objects without specifying their concrete classes","a factory that builds one object","a factory with one static method","a factory in another process"],a:0,
+ why:"One concrete factory per family (e.g. Win/Mac widget kits) keeps families consistent."},
+{p:4,ref:"15",q:"A liability of Abstract Factory:",
+ o:["adding a new kind of product changes the abstract factory and every concrete factory","clients can mix families","it removes interfaces","it cannot be used with interfaces"],a:0,
+ why:"Family consistency is bought with cost of adding new product kinds."},
+{p:4,ref:"15",q:"Adding a product to a Simple Factory with a switch means:",
+ o:["editing the factory's switch (one place)","editing every client","adding a new abstract factory","nothing to edit"],a:0,
+ why:"One place to change — but the factory itself gets edited (OCP is only relative to the products)."},
+{p:4,ref:"16",q:"Adapter intent:",
+ o:["convert the interface of a class into another interface clients expect","simplify access to many classes","give several objects a chance to handle a request","compose part-whole trees"],a:0,
+ why:"One existing class re-fitted so the client's expected interface is satisfied."},
+{p:4,ref:"16",q:"In Adapter, the interface the client calls is the…",
+ o:["Adaptee","Target","Adapter's private method","Facade"],a:1,
+ why:"Target = what the client expects; Adaptee = the incompatible class; Adapter = the translator."},
+{p:4,ref:"16",q:"Adapter vs Facade:",
+ o:["Adapter converts one class's interface; Facade gives one simple doorway to many classes","they are the same","Facade converts; Adapter simplifies","both add behaviour around one object"],a:0,
+ why:"Adapter = interface conversion for one class; Facade = simplified unified access to a subsystem."},
+{p:4,ref:"16",q:"Object adapter vs class adapter in Java:",
+ o:["object adapter holds the adaptee and delegates — no multiple inheritance needed","class adapter is the only Java option","object adapter extends the adaptee","there is no difference"],a:0,
+ why:"Class adapter needs to inherit both the Adaptee and the Target; Java only allows one class parent."},
+{p:4,ref:"17",q:"Composite intent:",
+ o:["compose objects into tree structures; treat individual objects and compositions uniformly","make one interface from many classes","pass a request down a chain","convert an incompatible interface"],a:0,
+ why:"Leaf and container share the Component interface; the client never asks which it is."},
+{p:4,ref:"17",q:"In Composite, who implements the recursion?",
+ o:["the Composite's operation loops its children and calls the same Component method on each","the Client type-checks each node","the Leaf","the Adapter"],a:0,
+ why:"`for (Component c : children) c.render(...)` — recursion goes through the abstraction."},
+{p:4,ref:"17",q:"The transparent Composite variant puts add/remove…",
+ o:["on the Component — leaves must reject them at runtime","only on the Composite","on the Client","in a separate factory"],a:0,
+ why:"Transparent = uniform at compile time, leaf misuse at runtime. Safe = only on Composite, clients cast."},
+{p:4,ref:"17",q:"Why return List.copyOf(children) from children()?",
+ o:["so clients cannot add/remove children and break the tree's guards","it is faster","it sorts the children","it removes duplicates"],a:0,
+ why:"An exposed list lets clients bypass add() — breaking the cycle guard or corrupting the tree."},
+{p:4,ref:"18",q:"Facade intent:",
+ o:["provide a unified, simpler interface to a set of interfaces in a subsystem","convert one interface into another","add behaviour to one object keeping the same interface","chain handlers"],a:0,
+ why:"One goal-named doorway in front of a whole subsystem."},
+{p:4,ref:"18",q:"The main liability of Facade:",
+ o:["it can grow into a god class if every feature is added to it","the client has to learn more classes","it removes the subsystem","it cannot be layered"],a:0,
+ why:"Keep methods goal-named, one audience per facade; add a second facade rather than widening the first."},
+{p:4,ref:"19",q:"Chain of Responsibility intent:",
+ o:["give more than one object a chance to handle the request; pass it along the chain until one handles it","wrap an object with a new interface","build a tree of objects","apply one algorithm to a list"],a:0,
+ why:"The sender is decoupled from the receiver; each handler handles or forwards to its successor."},
+{p:4,ref:"19",q:"A request reaches the end of the chain and nobody handles it. GoF says:",
+ o:["there is no guarantee of handling — it falls off the end (returns null/nothing)","an exception is thrown automatically","the chain starts over","the first handler handles it"],a:0,
+ why:"Fix: add a catch-all handler at the tail, or return an explicit \"unhandled\" result the caller checks."}
+];
+
+const PARTS = {
+  1: { title: "Part 1 · Foundations — lessons 00–05", desc: "UML from zero, your first picture, OO theory, use cases, class diagrams, sequence diagrams." },
+  2: { title: "Part 2 · Java — lessons 06–10", desc: "Interfaces & polymorphism, packages/JARs/javadoc, collections, Swing, events." },
+  3: { title: "Part 3 · Design — lessons 11–14", desc: "MVC and layers, design principles & reading patterns, GRASP 1 & 2." },
+  4: { title: "Part 4 · Patterns — lessons 15–19", desc: "Factory, Adapter, Composite, Facade, Chain of Responsibility." }
+};
+
+const quizEl = document.getElementById("quiz");
+const statusEl = document.getElementById("status");
+const scoreEl = document.getElementById("score");
+const bestEl = document.getElementById("best");
+const checkBtn = document.getElementById("check");
+const retryBtn = document.getElementById("retry");
+const resultEl = document.getElementById("result");
+
+const LETTERS = ["A","B","C","D"];
+let checked = false;
+
+function lessonLink(ref) {
+  const slug = SLUGS[ref];
+  return `<a href="lessons/${slug}.md" target="_blank" rel="noopener">Lesson ${ref}</a>`;
+}
+
+function render() {
+  checked = false;
+  quizEl.innerHTML = "";
+  resultEl.hidden = true;
+  resultEl.innerHTML = "";
+  retryBtn.hidden = true;
+  checkBtn.hidden = false;
+  scoreEl.textContent = "";
+  statusEl.textContent = `0 / ${QUESTIONS.length} answered`;
+
+  [1,2,3,4].forEach(p => {
+    const idxs = QUESTIONS.map((q,i) => ({q,i})).filter(x => x.q.p === p);
+    const sec = document.createElement("section");
+    sec.className = "part";
+    sec.id = "part" + p;
+    sec.innerHTML = `<h2>${PARTS[p].title}</h2><p class="partdesc">${PARTS[p].desc}</p>`;
+    idxs.forEach(({q,i}) => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.dataset.i = i;
+      card.innerHTML =
+        `<div class="qhead"><span class="num">Q${i+1}</span>` +
+        `<span class="tag">${lessonLink(q.ref)}</span>` +
+        `<span class="verdict"></span></div>` +
+        `<p class="qtext">${q.q}</p>` +
+        q.o.map((opt,j) =>
+          `<label class="opt" data-j="${j}">` +
+          `<input type="radio" name="q${i}" value="${j}">` +
+          `<span><b>${LETTERS[j]}.</b> ${opt}</span></label>`
+        ).join("") +
+        `<div class="why" hidden></div>`;
+      card.addEventListener("change", updateStatus);
+      sec.appendChild(card);
+    });
+    quizEl.appendChild(sec);
+  });
+  updateStatus();
+  showBest();
+}
+
+function answeredCount() {
+  let n = 0;
+  for (let i = 0; i < QUESTIONS.length; i++) {
+    if (document.querySelector(`input[name="q${i}"]:checked`)) n++;
+  }
+  return n;
+}
+
+function updateStatus() {
+  if (checked) return;
+  statusEl.textContent = `${answeredCount()} / ${QUESTIONS.length} answered`;
+}
+
+function showBest() {
+  let b = null;
+  try { b = JSON.parse(localStorage.getItem("isgc08-quiz-best") || "null"); } catch(e) {}
+  if (b && typeof b.score === "number") {
+    const pct = Math.round(100 * b.score / b.total);
+    bestEl.textContent = `Best so far: ${b.score} / ${b.total} (${pct}%) — ${b.date}`;
+  } else {
+    bestEl.textContent = "";
+  }
+}
+
+function check() {
+  checked = true;
+  let score = 0;
+  const partScores = {1:[0,0],2:[0,0],3:[0,0],4:[0,0]};
+  const wrong = [];
+
+  for (let i = 0; i < QUESTIONS.length; i++) {
+    const q = QUESTIONS[i];
+    const card = document.querySelector(`.card[data-i="${i}"]`);
+    const picked = document.querySelector(`input[name="q${i}"]:checked`);
+    const pickedVal = picked ? Number(picked.value) : -1;
+    const verdict = card.querySelector(".verdict");
+    const why = card.querySelector(".why");
+
+    partScores[q.p][1]++;
+    card.querySelectorAll("label.opt").forEach(l => {
+      const j = Number(l.dataset.j);
+      l.querySelector("input").disabled = true;
+      if (j === q.a) l.classList.add("correct");
+      if (j === pickedVal && pickedVal !== q.a) l.classList.add("wrong");
+    });
+
+    if (pickedVal === q.a) {
+      score++;
+      partScores[q.p][0]++;
+      card.classList.add("ok");
+      verdict.textContent = "✓ Correct";
+      why.className = "why";
+      why.innerHTML = `<b>Why:</b> ${q.why}`;
+    } else {
+      card.classList.add("bad");
+      card.querySelectorAll("label.opt")[q.a].classList.add("correct");
+      verdict.textContent = pickedVal === -1 ? "— Not answered" : "✗ Wrong";
+      why.className = "why whybad";
+      why.innerHTML = `<b>Correct answer: ${LETTERS[q.a]}.</b> ${q.why}`;
+      wrong.push({i, q, pickedVal});
+    }
+    why.hidden = false;
+  }
+
+  const total = QUESTIONS.length;
+  const pct = Math.round(100 * score / total);
+
+  // best score
+  let best = null;
+  try { best = JSON.parse(localStorage.getItem("isgc08-quiz-best") || "null"); } catch(e) {}
+  const today = new Date().toISOString().slice(0,10);
+  if (!best || score > best.score) {
+    best = {score, total, date: today};
+    try { localStorage.setItem("isgc08-quiz-best", JSON.stringify(best)); } catch(e) {}
+    bestEl.textContent = `Best so far: ${score} / ${total} (${pct}%) — ${today} (new best!)`;
+  } else {
+    bestEl.textContent = `Best so far: ${best.score} / ${best.total} (${Math.round(100*best.score/best.total)}%) — ${best.date}`;
+  }
+
+  let html = `<div class="scorecard">
+    <h2>Result</h2>
+    <div class="big">${score} / ${total} <span style="font-size:18px;color:var(--muted)">(${pct}%)</span></div>
+    <div class="parts">` +
+    [1,2,3,4].map(p => `<span class="pill">Part ${p}: <b>${partScores[p][0]} / ${partScores[p][1]}</b></span>`).join("") +
+    `</div></div>`;
+
+  if (wrong.length === 0) {
+    html += `<div class="scorecard"><h2>Perfect 😄</h2><p>All ${total} correct. Try again on a different day — or go get a <a href="oral-exam-simulator.md" style="color:var(--accent)">mock oral</a>.</p></div>`;
+  } else {
+    html += `<h2 style="font-size:18px;margin:20px 0 6px">Weak spots (${wrong.length})</h2><ol class="weak">` +
+      wrong.map(w => {
+        const picked = w.pickedVal === -1 ? "not answered" : `you picked ${LETTERS[w.pickedVal]}`;
+        return `<li>Q${w.i+1} · ${lessonLink(w.q.ref)} · ${w.q.q} <span style="color:var(--muted)">(${picked})</span></li>`;
+      }).join("") + `</ol>`;
+  }
+  resultEl.innerHTML = html;
+  resultEl.hidden = false;
+  scoreEl.textContent = `${score} / ${total}`;
+  statusEl.textContent = `Checked — ${pct}%`;
+  checkBtn.hidden = true;
+  retryBtn.hidden = false;
+  window.scrollTo({top: resultEl.offsetTop - 20, behavior: "smooth"});
+}
+
+checkBtn.addEventListener("click", check);
+retryBtn.addEventListener("click", () => { render(); window.scrollTo({top: 0, behavior: "smooth"}); });
+
+render();
+</script>
+</body>
+</html>

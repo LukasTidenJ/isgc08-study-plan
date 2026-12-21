@@ -1,0 +1,22 @@
+@startuml
+class Computer
+class ComputerFacade {
+  + start() : void
+  + shutdown() : void
+}
+class Cpu {
+  + freeze() : void
+  + jump(pos : long) : void
+  + execute() : void
+}
+class Memory {
+  + load(pos : long, data : byte[]) : void
+}
+class HardDrive {
+  + read(sector : long, size : int) : byte[]
+}
+Computer --> ComputerFacade : facade >
+ComputerFacade --> Cpu
+ComputerFacade --> Memory
+ComputerFacade --> HardDrive
+@enduml
