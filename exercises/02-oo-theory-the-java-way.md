@@ -9,12 +9,12 @@ No interfaces (06), no collections (08) — use arrays. Code goes in `playground
 **Goal:** Three classes in an `extends` chain, each overriding one method.
 
 **Build:**
-1. `ShapeDemo.java`: `abstract class Shape` with `private final String name`, constructor, `String name()`, `abstract double area()`.
+1. `ShapeDemo.java`: `class Shape` with `private final String name`, constructor, `String name()`, and `double area() { return 0; }` (each subclass overrides it).
 2. `Circle extends Shape` (`radius`), `Rect extends Shape` (`w`, `h`) and `Square extends Rect` (one side).
 3. `main`: a `Shape[]` array with all three; print `name + ": " + area()` for each; no `instanceof`.
 4. Add a `Triangle` and change only the new class + the list.
 
-**Rules:** `radius`/`w`/`h` are `private`. `area()` is `abstract` on `Shape`.
+**Rules:** `radius`/`w`/`h` are `private`. Every subclass overrides `area()`; the base just returns `0`.
 
 ## Exercise 2 — Make it a composition
 
@@ -43,11 +43,11 @@ No interfaces (06), no collections (08) — use arrays. Code goes in `playground
 ### Exercise 1
 
 ```java
-abstract class Shape {
+class Shape {
     private final String name;
     Shape(String name) { this.name = name; }
     String name() { return name; }
-    abstract double area();
+    double area() { return 0; }
 }
 class Circle extends Shape {
     private final double radius;
@@ -106,11 +106,11 @@ class Player {
 
 ```plantuml
 @startuml
-abstract class Shape {
+class Shape {
   - name : String
   + Shape(name : String)
   + name() : String
-  {abstract} + area() : double
+  + area() : double
 }
 class Circle {
   - radius : double

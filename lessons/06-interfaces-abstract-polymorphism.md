@@ -39,7 +39,7 @@ p.amountDue();                  // runs Invoice's amountDue()
 
 A class can implement **many** interfaces. An **abstract class** is the other option: a half-built class with fields and constructors, where some methods are left as `abstract` for subclasses to write. You can `extends` only **one** class.
 
-- Classes share a real **family with shared data** ("a SavingsAccount *is an* Account") → **abstract class** (like `Account` in lesson 02).
+- Classes share a real **family with shared data** ("a SavingsAccount *is an* Account") → **abstract class** (a normal base class like `Account` in lesson 02, plus `abstract` on the methods subclasses must fill in).
 - You want to add a **capability** to classes that already have a parent ("can be paid", "can be saved", "can be drawn") → **interface**.
 
 **Polymorphism replaces the `if` chain.** Without an interface:

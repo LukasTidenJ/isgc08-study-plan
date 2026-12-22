@@ -83,7 +83,7 @@ Use them when the lesson exercise felt short, or when you want one more rep befo
 |---:|---|---|---|
 | 00 | [UML from zero](lessons/00-uml-from-zero.md) | Read three diagram types (no software) | [ ] |
 | 01 | [Setup and first diagram](lessons/01-setup-and-first-diagram.md) | One `.puml` → `.svg` picture shown in a GitHub README | [ ] |
-| 02 | [OO theory, the Java way](lessons/02-oo-theory-the-java-way.md) | `AnimalDemo` + an `Account` hierarchy, step by step | [ ] |
+| 02 | [OO theory, the Java way](lessons/02-oo-theory-the-java-way.md) | `Hello` → `Dog` → `AnimalDemo` → an `Account` hierarchy, one word at a time | [ ] |
 | 03 | [Use-case diagrams](lessons/03-use-cases-and-writing-the-problem.md) | Your first use-case diagram, built line by line + one written use case | [ ] |
 | 04 | [Class diagrams: analysis vs design](lessons/04-class-diagrams-analysis-vs-design.md) | One class box → attributes → methods → a line: pet clinic, analysis + design | [ ] |
 | 05 | [Sequence diagrams](lessons/05-sequence-diagrams.md) | Two columns → answer arrow → `alt`: ATM withdrawal, analysis + design pair | [ ] |

@@ -1,9 +1,9 @@
 @startuml
-abstract class Account {
+class Account {
   - balance : long
   + balance() : long
   + deposit(cents : long) : void
-  {abstract} + kind() : String
+  + kind() : String
 }
 class SavingsAccount
 class CheckingAccount

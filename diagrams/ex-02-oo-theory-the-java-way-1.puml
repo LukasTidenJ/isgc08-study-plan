@@ -1,9 +1,9 @@
 @startuml
-abstract class Shape {
+class Shape {
   - name : String
   + Shape(name : String)
   + name() : String
-  {abstract} + area() : double
+  + area() : double
 }
 class Circle {
   - radius : double

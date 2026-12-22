@@ -1,6 +1,6 @@
 # Java you need — a tiny primer
 
-**Who this is for:** you know variables, `if`, loops and methods, and that's about it. Keep this page open in a tab while you work through lessons 02–10. If a code sample uses something you don't recognise, look here first.
+**Who this is for:** you're new to Java. Lesson 02 starts from a 5-line program, so nothing here is required up front — this page explains the pieces that lessons 02–10 point at. Keep it open in a tab while you work through lessons 02–10, and read a section when a lesson links to it or when a code sample uses something you don't recognise.
 
 Each section is a *reading* skill: you don't have to write these from memory, just be able to read them.
 
