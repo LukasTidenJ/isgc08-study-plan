@@ -71,7 +71,13 @@ TheaterFacade --> Lights
 
 ## Type it — build it up
 
-`playground/TheaterDemo.java` — build the subsystem first, then the facade over it.
+One file `playground/TheaterDemo.java`: the four subsystem classes first, then `TheaterFacade`, then `public class TheaterDemo` with `main`. In the playground folder:
+
+```bash
+cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
+javac TheaterDemo.java
+java TheaterDemo
+```
 
 **Step 1 — the subsystem (4 classes, each with 2–3 small methods).**
 

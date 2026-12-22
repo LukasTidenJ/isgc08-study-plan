@@ -43,19 +43,27 @@
 ```java
 interface Expr { long eval(); String print(); }
 
-record Num(long v) implements Expr {
+class Num implements Expr {
+    private final long v;
+    Num(long v) { this.v = v; }
     public long eval() { return v; }
     public String print() { return Long.toString(v); }
 }
-record Add(Expr left, Expr right) implements Expr {
+class Add implements Expr {
+    private final Expr left, right;
+    Add(Expr left, Expr right) { this.left = left; this.right = right; }
     public long eval() { return left.eval() + right.eval(); }
     public String print() { return "(" + left.print() + " + " + right.print() + ")"; }
 }
-record Mul(Expr left, Expr right) implements Expr {
+class Mul implements Expr {
+    private final Expr left, right;
+    Mul(Expr left, Expr right) { this.left = left; this.right = right; }
     public long eval() { return left.eval() * right.eval(); }
     public String print() { return "(" + left.print() + " * " + right.print() + ")"; }
 }
-record Neg(Expr inner) implements Expr {
+class Neg implements Expr {
+    private final Expr inner;
+    Neg(Expr inner) { this.inner = inner; }
     public long eval() { return -inner.eval(); }
     public String print() { return "-(" + inner.print() + ")"; }
 }

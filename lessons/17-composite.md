@@ -70,11 +70,19 @@ Pick one and say why: building the tree in one place (loader/facade/controller) 
 
 **So guard the tree:** reject `null`, reject `this`, reject ancestors; keep `children` private and return `List.copyOf(children)`; keep an ordered list (draw order = order).
 
+`List.copyOf(children)` makes a **read-only copy** of the list. Calling `add`/`remove` on the returned list throws `UnsupportedOperationException` — so no client can sneak a child in behind `add()`'s guards, and no client can delete a child while something is looping over it.
+
 **Composite vs Decorator:** a Decorator wraps **one** component with the **same interface** and adds behaviour; a Composite holds **many** children and treats whole and part uniformly.
 
 ## Type it — build it up
 
-`playground/CompositeMenu.java`. Compile + run after each step.
+`playground/CompositeMenu.java`. In the playground folder, compile and run is always:
+
+```bash
+cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
+javac CompositeMenu.java
+java CompositeMenu
+```
 
 **Step 1 — Component + Leaf.**
 

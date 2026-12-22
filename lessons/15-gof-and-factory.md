@@ -38,7 +38,13 @@ From lesson 13–14: Factory = **Creator + Protected Variations** ("shield which
 
 ## Type it — build it up
 
-A **card payment** toy. Four small steps in `playground/PaymentDemo.java` — run after each.
+A **card payment** toy. Five small steps — the first three edit `playground/PaymentDemo.java`, step 4 adds `PaymentCreatorDemo.java`, step 5 adds `AbstractFactoryDemo.java`. In the playground folder, compile and run is always:
+
+```bash
+cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
+javac PaymentDemo.java
+java PaymentDemo
+```
 
 **Step 1 — the naive version.** Payment types and a checkout full of `if`:
 
@@ -106,9 +112,22 @@ class PaymentFactory {
 }
 ```
 
-In `main`, before checkout: `PaymentFactory.register("card", () -> new CardPayment());` (+ invoice). `Supplier<Payment>` is "a function with no arguments that returns a Payment" — `() -> new CardPayment()` is one ([java-primer.md](../java-primer.md) §4). Now adding `klarna` is one `register(...)` line.
+In `main`, before checkout:
 
-**Step 4 — Factory Method: let a subclass decide.** New file `playground/PaymentCreatorDemo.java`:
+```java
+PaymentFactory.register("card", () -> new CardPayment());
+PaymentFactory.register("invoice", () -> new InvoicePayment());
+```
+
+Three things to know here:
+
+- **`Supplier<Payment>`** is like the `Runnable` you met in lesson 10, but instead of *doing* something it **returns** a value: "a piece of code with no arguments that gives back a `Payment`". `() -> new CardPayment()` is one ([java-primer.md](../java-primer.md) §4). `s.get()` runs it.
+- **`static final Map<...> REGISTRY`** — one map shared by the whole class; `static` methods (`register`, `create`) belong to the class, so you call them as `PaymentFactory.create(...)` without `new`.
+- The map starts empty; the `register` calls in `main` fill it. So call `register` before `create` (order matters).
+
+Now adding `klarna` is one `register(...)` line. Run it: same output as before.
+
+**Step 4 — Factory Method: let a subclass decide.** New file `playground/PaymentCreatorDemo.java`. It reuses `Payment`, `CardPayment` and `InvoicePayment` from `PaymentDemo.java`, so compile both files together:
 
 ```java
 abstract class PaymentCreator {
@@ -124,22 +143,78 @@ class CardCreator extends PaymentCreator {
 class InvoiceCreator extends PaymentCreator {
     Payment factoryMethod() { return new InvoicePayment(); }
 }
-// in main — the ONE place that knows a concrete creator:
-PaymentCreator creator = new CardCreator();
-System.out.println(creator.charge(500));
+
+public class PaymentCreatorDemo {
+    public static void main(String[] args) {
+        PaymentCreator creator = new CardCreator();       // the ONE place that picks a creator
+        System.out.println(creator.charge(500));          // charged 500 via card: 500
+    }
+}
+```
+
+```bash
+javac PaymentDemo.java PaymentCreatorDemo.java
+java PaymentCreatorDemo
 ```
 
 Notice `charge()` never mentions `CardPayment`. But *somebody* had to do `new CardCreator()` — say that sentence out loud: **the chooser always exists; the pattern only moves it.**
 
-**Step 5 — Abstract Factory: families that must match.** Toy UI kit — two related products, two platforms:
+**Step 5 — Abstract Factory: families that must match.** Create `playground/AbstractFactoryDemo.java` — a toy UI kit with two related products and two platforms:
 
 ```java
 interface Button { String render(); }
 interface Checkbox { String render(); }
-interface GuiFactory { Button button(); Checkbox checkbox(); }
+
+interface GuiFactory {                 // one method per product kind
+    Button button();
+    Checkbox checkbox();
+}
+
+class WinButton implements Button {
+    public String render() { return "[ Win button ]"; }
+}
+class WinCheckbox implements Checkbox {
+    public String render() { return "[ Win checkbox ]"; }
+}
+class WinFactory implements GuiFactory {          // one factory per platform
+    public Button button() { return new WinButton(); }
+    public Checkbox checkbox() { return new WinCheckbox(); }
+}
+
+class MacButton implements Button {
+    public String render() { return "( Mac button )"; }
+}
+class MacCheckbox implements Checkbox {
+    public String render() { return "( Mac checkbox )"; }
+}
+class MacFactory implements GuiFactory {
+    public Button button() { return new MacButton(); }
+    public Checkbox checkbox() { return new MacCheckbox(); }
+}
+
+class Dialog {                                    // the Client: knows only the interfaces
+    private final Button button;
+    private final Checkbox checkbox;
+    Dialog(GuiFactory factory) {                  // handed a whole family at once
+        button = factory.button();
+        checkbox = factory.checkbox();
+    }
+    String show() { return button.render() + " + " + checkbox.render(); }
+}
+
+public class AbstractFactoryDemo {
+    public static void main(String[] args) {
+        GuiFactory win = new WinFactory();
+        GuiFactory mac = new MacFactory();
+        System.out.println(new Dialog(win).show());   // [ Win button ] + [ Win checkbox ]
+        System.out.println(new Dialog(mac).show());   // ( Mac button ) + ( Mac checkbox )
+    }
+}
 ```
 
-`WinButton`, `WinCheckbox`, `WinFactory`; `MacButton`, `MacCheckbox`, `MacFactory`. A `Dialog` takes a `GuiFactory` in its constructor and builds its button + checkbox from it — so it can never mix a Win button with a Mac checkbox. Then try to add a third product `Slider` and **count** the files touched (interface + both factories + products) — that's the Abstract Factory liability in numbers.
+Run it. **Notice:** `Dialog` can never mix a Win button with a Mac checkbox — it gets both from the same factory.
+
+**Now try the liability:** add a third product `Slider` (`interface Slider { String render(); }`, plus `WinSlider`/`MacSlider`). Count what you had to touch: the `GuiFactory` interface, both factories, and the new product classes. That number is the Abstract Factory liability.
 
 ## Exercise — build it yourself
 
@@ -155,26 +230,52 @@ interface GuiFactory { Button button(); Checkbox checkbox(); }
 ## Solution — compare after you finish
 
 ```java
-// Simple Factory + registry, full shape
+// NotificationDemo.java — Simple Factory with a registry
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Supplier;
+
 interface Notifier { String send(String msg); }
 class EmailNotifier implements Notifier { public String send(String m) { return "email: " + m; } }
 class SmsNotifier   implements Notifier { public String send(String m) { return "sms: " + m; } }
 
 class NotifierFactory {
-    private static final java.util.Map<String, java.util.function.Supplier<Notifier>> R =
-        new java.util.HashMap<>();
-    static void register(String k, java.util.function.Supplier<Notifier> s) { R.put(k, s); }
-    static Notifier create(String k) {
-        var s = R.get(k);
-        if (s == null) throw new IllegalArgumentException("unknown: " + k);
+    private static final Map<String, Supplier<Notifier>> REGISTRY = new HashMap<>();
+    static void register(String kind, Supplier<Notifier> supplier) { REGISTRY.put(kind, supplier); }
+    static Notifier create(String kind) {
+        Supplier<Notifier> s = REGISTRY.get(kind);
+        if (s == null) throw new IllegalArgumentException("unknown: " + kind);
         return s.get();
     }
 }
 
-// client
-class Sender {
+class Sender {                                       // the client
     String notifyBy(String kind, String msg) { return NotifierFactory.create(kind).send(msg); }
 }
+
+public class NotificationDemo {
+    public static void main(String[] args) {
+        NotifierFactory.register("email", () -> new EmailNotifier());
+        NotifierFactory.register("sms", () -> new SmsNotifier());
+        Sender sender = new Sender();
+        System.out.println(sender.notifyBy("email", "hej"));   // email: hej
+        System.out.println(sender.notifyBy("sms", "hej"));     // sms: hej
+    }
+}
+```
+
+**Factory Method version** (exercise step 2) — same output, different shape:
+
+```java
+abstract class NotifierCreator {
+    abstract Notifier factoryMethod();
+    String send(String msg) { return factoryMethod().send(msg); }
+}
+class EmailCreator extends NotifierCreator { Notifier factoryMethod() { return new EmailNotifier(); } }
+class SmsCreator   extends NotifierCreator { Notifier factoryMethod() { return new SmsNotifier(); } }
+// in main — the chooser: the ONE place that picks a creator
+NotifierCreator creator = new SmsCreator();
+System.out.println(creator.send("hej"));
 ```
 
 **Why it works:**

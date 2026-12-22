@@ -45,6 +45,8 @@ Read it in that order: Intent + Motivation give you *the idea*, Participants + C
 
 ## Type it — build it up
 
+In the playground folder, compile and run is always `cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"` once, then `javac TaxDemo.java` and `java TaxDemo`.
+
 **Step 1 — feel an OCP violation.** Put this in `playground/TaxDemo.java`:
 
 ```java
@@ -63,19 +65,23 @@ public class TaxDemo {
 
 Run it. Now add a `"student"` rate (0.10). You had to **edit `tax()`** — adding a type modified tested code. That's the OCP smell.
 
-**Step 2 — make it open for extension.** Add an interface and a `Map` of rules; the method never changes again:
+**Step 2 — make it open for extension.** Add an interface and a `Map` of rules; the method never changes again. Replace `TaxDemo.java` with:
 
 ```java
 import java.util.*;
 
-public class TaxDemo {
-    interface TaxRule { double tax(double net); }
+interface TaxRule {                                 // one method → a lambda can implement it
+    double tax(double net);
+}
 
+public class TaxDemo {
+    // one map for the whole class (static = belongs to the class, final = always this map)
     static final Map<String, TaxRule> RULES = new HashMap<>();
-    static {
-        RULES.put("private", net -> net * 0.25);
+
+    static {                                        // runs once, at startup, before main
+        RULES.put("private", net -> net * 0.25);    // "net -> net * 0.25" IS a TaxRule
         RULES.put("company", net -> net * 0.20);
-        RULES.put("student", net -> net * 0.10);      // new type = one line, tax() untouched
+        RULES.put("student", net -> net * 0.10);    // new type = one line, tax() untouched
     }
 
     static double tax(String customerType, double net) {
@@ -92,13 +98,19 @@ public class TaxDemo {
 }
 ```
 
+Three new things in that code, all worth one line each:
+
+- **`static final Map<String, TaxRule> RULES`** — a field that belongs to the class (one map shared by everyone), set once and never reassigned ([java-primer.md](../java-primer.md) §9).
+- **`static { ... }`** — a block that runs once, when the class is loaded, before `main`. We use it just to fill the map.
+- **`net -> net * 0.25`** — a lambda that becomes a `TaxRule` (the interface has exactly one method, so Java accepts a lambda where a `TaxRule` is expected — lesson 06's "functional interface").
+
 Same output for the first two, new type added without touching `tax()`. (You may prefer an `interface` with three small implementing classes — same idea, a bit more typing.)
 
 **Step 3 — feel an LSP violation.** `playground/LspDemo.java`:
 
 ```java
 class Rectangle {
-    protected int width, height;
+    protected int width, height;         // protected = visible to this class and its subclasses
     void setWidth(int w) { width = w; }
     void setHeight(int h) { height = h; }
     int area() { return width * height; }

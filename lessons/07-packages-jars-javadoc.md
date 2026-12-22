@@ -39,10 +39,12 @@ and the layer check is one terminal command: `grep -rn "javax.swing" src/model` 
 **A JAR is a zip file with your classes inside** plus `META-INF/MANIFEST.MF`. If the manifest has `Main-Class: app.Main`, `java -jar app.jar` runs it. Three commands:
 
 ```bash
-javac -d out $(find src -name '*.java')    # compile everything into out/
-jar cfe app.jar app.Main -C out .          # c = create, f = file, e = main class, -C out . = take contents of out/
-java -jar app.jar                          # run
+javac -d out src/model/Greeter.java src/app/Main.java   # compile both files into out/
+jar cfe app.jar app.Main -C out .                       # c = create, f = file, e = main class, -C out . = take contents of out/
+java -jar app.jar                                       # run
 ```
+
+(More files later? `javac -d out src/model/*.java src/app/*.java` — the shell's `*` expands to every `.java` in that folder.)
 
 **Using someone else's JAR** (in this course: `Painter.jar`, the drawing engine): put it in `lib/`, then tell Java where it is. Terminal: `-cp lib/other.jar:out`; Eclipse: **right-click project ▸ Build Path ▸ Configure Build Path ▸ Libraries ▸ Add External JARs…** The `-cp` list is called the **classpath** — the places Java searches for classes.
 
@@ -81,13 +83,21 @@ public class Main {
 }
 EOF
 cd "$D/playground/pkg"
-javac -d out $(find src -name '*.java')
+javac -d out src/model/Greeter.java src/app/Main.java
 java -cp out app.Main
 ```
 
-*You should see:* `Hello, ISGC08`. Look: `java -cp out app.Main` uses the **full class name with package** (`app.Main`), and the compiled files land in `out/app/Main.class` and `out/model/Greeter.class`. `out` is not in any `package` line — `javac` recreates the package folders inside `out`.
+*You should see:* `Hello, ISGC08`.
 
-**Step 2 — make it a runnable JAR.** Same terminal, still in `playground/pkg`:
+Three things to notice:
+
+- `javac -d out` = "put the compiled `.class` files in `out/`". They land as `out/app/Main.class` and `out/model/Greeter.class` — `javac` recreates the package folders inside `out/`.
+- `java -cp out app.Main` = "look for classes in `out/`, then run **`app.Main`**" — the **full class name including the package**, not a file path.
+- `Main.java` says `import model.Greeter;` so it can write `Greeter` instead of `model.Greeter`. Both spellings work; the import is just shorthand.
+
+If the terminal says `error: cannot find symbol Greeter`, check that the first line of `Greeter.java` is `package model;` and that the file sits in the folder `src/model/` — the line and the folder must match exactly.
+
+**Step 2 — make it a runnable JAR.** Same terminal, still in `playground/pkg`. A JAR is just a zip file of your `.class` files. Read `cfe` as: **c**reate, **f**ile name `hello.jar`, **e**ntry point `app.Main`, then `-C out .` = "switch into `out/` and take everything in it":
 
 ```bash
 jar cfe hello.jar app.Main -C out .
@@ -108,7 +118,7 @@ It prints the line. Remove the import; grep prints nothing. That's your layer ch
 
 Build and document a small library in **Eclipse** (first time in Eclipse? read [eclipse-basics.md](../eclipse-basics.md) — the clicks below assume §2–4).
 
-1. **File ▸ New ▸ Java Project** → name `isgc08-lib` → Finish (no module-info).
+1. **File ▸ New ▸ Java Project** → name `isgc08-lib` → Finish (no module-info). *(First time in Eclipse? Do [eclipse-basics.md](../eclipse-basics.md) §2–4 first — it shows where the buttons are.)*
 2. Right-click `src` ▸ New ▸ Package → `app`, `domain`, `util`. One class in each:
    - `Book` in `domain`: `private String title; private String author;`, a constructor, `String label()` returning `title + " (" + author + ")"`.
    - `TextUtils` in `util`: `public static String initials(String name)` (returns e.g. `"AB"` for `"Anna Bo"`).
@@ -120,7 +130,7 @@ Build and document a small library in **Eclipse** (first time in Eclipse? read [
    javadoc -d build/doc -sourcepath src -subpackages domain,util
    ```
    Open `build/doc/index.html` in a browser, click through to `Book` → its constructor. It rendered your comments.
-5. Export a runnable JAR: right-click project ▸ **Export ▸ Java ▸ JAR file** → put it at `isgc08-lib.jar`, choose **Run Configuration** or hand-set the Main class `app.Main`, Finish. Then `java -jar isgc08-lib.jar` runs it.
+5. Export a runnable JAR: right-click project ▸ **Export ▸ Java ▸ JAR file** → put it at `isgc08-lib.jar`, choose **Run Configuration** or hand-set the Main class `app.Main`, Finish. Then `cd ~/eclipse-workspace/isgc08-lib && java -jar isgc08-lib.jar` runs it.
 6. Put a JAR into the build path: create `lib/`, drop your `plantuml.jar` or any jar there, right-click the project ▸ **Build Path ▸ Configure Build Path ▸ Libraries ▸ Add External JARs…** → choose it → Apply. The project must still build.
 7. Write the commands you used in `notes/ch07-commands.md`.
 

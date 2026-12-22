@@ -68,7 +68,13 @@ Handler --> Handler : successor >
 
 ## Type it — build it up
 
-`playground/ExpenseChain.java`. Compile + run after each step.
+`playground/ExpenseChain.java`. In the playground folder, compile and run is always:
+
+```bash
+cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
+javac ExpenseChain.java
+java ExpenseChain
+```
 
 **Step 1 — the Handler base class with the successor.**
 
@@ -135,24 +141,50 @@ Add the fallback and run again: now 500 000 prints the rejection. That's one dec
 
 **Step 6 — the other variant: everyone gets a chance.** New file `playground/ValidatorChain.java`: three validators over a `String` — `NotEmpty`, `MaxLength(20)`, `NoDigits` — all run, and each adds its complaint to a `List<String> problems`:
 
-Chain them in a loop (not a successor pointer) — here is the whole file:
+Chain them in a loop (not a successor pointer) — here is the whole file, with one small class per rule:
 
 ```java
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 interface Validator { void check(String s, List<String> problems); }
 
-public class ValidatorChain {
-    static void check(String s, List<String> p, Validator... vs) {
-        for (Validator v : vs) v.check(s, p);
+class NotEmpty implements Validator {
+    public void check(String s, List<String> problems) {
+        if (s.isEmpty()) problems.add("empty");
     }
+}
+
+class MaxLength implements Validator {
+    private final int max;
+    MaxLength(int max) { this.max = max; }
+    public void check(String s, List<String> problems) {
+        if (s.length() > max) problems.add("too long");
+    }
+}
+
+class NoDigits implements Validator {
+    public void check(String s, List<String> problems) {
+        for (int i = 0; i < s.length(); i++) {              // look at each character
+            if (Character.isDigit(s.charAt(i))) {
+                problems.add("contains digits");
+                break;                                       // one complaint is enough
+            }
+        }
+    }
+}
+
+public class ValidatorChain {
     public static void main(String[] args) {
-        Validator notEmpty = (s, p) -> { if (s.isBlank()) p.add("empty"); };
-        Validator max20    = (s, p) -> { if (s.length() > 20) p.add("too long"); };
-        Validator noDigits = (s, p) -> { if (s.matches(".*\\d.*")) p.add("contains digits"); };
+        List<Validator> chain = new ArrayList<>();
+        chain.add(new NotEmpty());
+        chain.add(new MaxLength(20));
+        chain.add(new NoDigits());
+
         List<String> problems = new ArrayList<>();
-        check("hello 12345678901234567890", problems, notEmpty, max20, noDigits);
-        System.out.println(problems);              // [too long, contains digits]
+        String text = "hello 12345678901234567890";
+        for (Validator v : chain) v.check(text, problems);    // every validator gets a turn
+        System.out.println(problems);                        // [too long, contains digits]
     }
 }
 ```
@@ -177,6 +209,18 @@ A **support ticket chain**, then the VG questions on paper.
 ## Solution — compare after you finish
 
 ```java
+class Ticket {
+    private final String category;
+    private final int priority;
+    private final String text;
+    Ticket(String category, int priority, String text) {
+        this.category = category; this.priority = priority; this.text = text;
+    }
+    String category() { return category; }
+    int priority() { return priority; }
+    String text() { return text; }
+}
+
 abstract class Handler {
     protected Handler successor;
     void setSuccessor(Handler next) { successor = next; }
@@ -200,6 +244,28 @@ class TechnicalHandler extends Handler {
 class FallbackHandler extends Handler {
     String handle(Ticket t) { return "general queue takes: " + t.text(); }  // never forwards
 }
+
+public class TicketChain {
+    public static void main(String[] args) {
+        Handler billing = new BillingHandler();
+        Handler tech = new TechnicalHandler();
+        Handler fallback = new FallbackHandler();
+        billing.setSuccessor(tech);
+        tech.setSuccessor(fallback);
+
+        System.out.println(billing.handle(new Ticket("billing", 1, "wrong invoice")));
+        System.out.println(billing.handle(new Ticket("tech", 5, "wifi down")));
+        System.out.println(billing.handle(new Ticket("other", 2, "hello?")));
+    }
+}
+```
+
+*You should see:*
+
+```
+billing team takes: wrong invoice
+tech team takes: wifi down
+general queue takes: hello?
 ```
 
 **Why it works:**

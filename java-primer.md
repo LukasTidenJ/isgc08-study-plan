@@ -137,6 +137,7 @@ switch (kind) {
 ## 9. `static` and `final` — two words that appear everywhere
 
 - `static` method = belongs to the **class**, called as `Math.max(1, 2)`, not `someObject.max(1,2)`. `main` is static.
+- `static final` field = one value shared by the whole class, e.g. `static final Map<String, TaxRule> RULES = new HashMap<>();`. `final` here means the field always points at the same map.
 - `final` field = set **once** (in the constructor) and never changed afterwards. `private final String name;`.
 
 ## 10. `try` / `catch` — not used much in this course
@@ -179,3 +180,25 @@ java -cp out ShapesDemo                     # run (just the class name, no .clas
 ---
 
 *You can also find "where am I stuck?" answers in [troubleshooting.md](troubleshooting.md) and Eclipse step-by-step in [eclipse-basics.md](eclipse-basics.md).*
+
+## 12. Object methods: `toString`, `equals`, `@Override`
+
+Every class you write silently **extends `Object`**, which already has a few methods: `toString()` (what `System.out.println(obj)` prints), `equals(Object)` (are these the same?) and `hashCode()`. You *override* them to give your class its own version.
+
+```java
+class Tag {
+    private final String name;
+    private final int weight;
+    Tag(String name, int weight) { this.name = name; this.weight = weight; }
+
+    @Override public String toString() { return name + ":" + weight; }
+}
+
+System.out.println(new Tag("sale", 2));      // sale:2
+```
+
+Without `toString()` you'd see `Tag@1a2b3c` (the class name and a hash) — that's `Object`'s default, and the reason you write your own.
+
+`@Override` is a note to the compiler: "this replaces an inherited method". If you typo the name or the parameters, `javac` says so instead of silently creating a new unrelated method. It's optional to type, but always write it.
+
+`equals` and `hashCode` are taught in lesson 08 (they must be overridden together).

@@ -45,9 +45,22 @@ import java.util.*;
 import java.util.function.Supplier;
 
 interface Shape { double area(); }
-record Circle(double r) implements Shape { public double area() { return Math.PI * r * r; } }
-record Rect(double w, double h) implements Shape { public double area() { return w * h; } }
-record Triangle(double b, double h) implements Shape { public double area() { return b * h / 2; } }
+
+class Circle implements Shape {
+    private final double r;
+    Circle(double r) { this.r = r; }
+    public double area() { return Math.PI * r * r; }
+}
+class Rect implements Shape {
+    private final double w, h;
+    Rect(double w, double h) { this.w = w; this.h = h; }
+    public double area() { return w * h; }
+}
+class Triangle implements Shape {
+    private final double b, h;
+    Triangle(double b, double h) { this.b = b; this.h = h; }
+    public double area() { return b * h / 2; }
+}
 
 class ShapeFactory {
     private final Map<String, Supplier<Shape>> registry = new HashMap<>();

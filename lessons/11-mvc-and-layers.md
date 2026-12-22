@@ -41,7 +41,15 @@ Three payoffs you will see in the labs:
 
 ## Type it — build it up
 
-Four tiny files in `playground/mvc/`, one layer at a time. Compile with `javac -d out playground/mvc/*.java` and run `java -cp out Main`.
+Five tiny files in `playground/mvc/`, one layer at a time. In the mvc folder, compile and run is always:
+
+```bash
+cd "$HOME/Documents/Skola/ISGC08 java och UML/playground/mvc"
+javac *.java        # the * means "all .java files here"
+java Main
+```
+
+`javac *.java` compiles every file in the folder together (they're all in the same package-less folder, so no `-d out` needed).
 
 **Step 1 — the Model: state + rules, no Swing.** `Counter.java` (interface) and `CounterModel.java`:
 
@@ -139,7 +147,7 @@ public class Main {
 }
 ```
 
-Compile all four files (`javac -d out playground/mvc/*.java`) and run `java -cp out Main`.
+Compile all five files with `javac *.java` (still in `playground/mvc`) and run `java Main`.
 
 Compile, run, click **+** — the label counts up. The click goes: `+` button → lambda → `controller.onIncrementClicked()` → `model.increment()` → `view.show(value)` → label.
 
@@ -149,10 +157,24 @@ Compile, run, click **+** — the label counts up. The click goes: `+` button �
 
 Turn the counter into a **temperature converter** with the same three boundaries.
 
+**Fastest way to start:** copy the counter files and rename them, then edit — don't start from a blank page.
+
+```bash
+cd "$HOME/Documents/Skola/ISGC08 java och UML/playground/mvc"
+cp Counter.java ConverterModel.java
+cp CounterModel.java CelsiusModel.java
+cp CounterView.java ConverterView.java
+cp CounterController.java ConverterController.java
+cp SwingCounterView.java SwingConverterView.java
+```
+
+Then edit one file at a time (keep `Main.java` as it is until step 4):
+
 1. `ConverterModel` interface: `setFahrenheit(double f)`, `celsius()`, `fahrenheit()`. Implementation `CelsiusModel` (field `celsius`; `setFahrenheit(f)` stores `(f - 32) * 5 / 9`; `fahrenheit()` returns `celsius * 9 / 5 + 32`).
 2. `ConverterView` interface: `show(double celsius, double fahrenheit)`, `clear()`. A Swing view implements it: a `JTextField` (type Fahrenheit in), a `Konvertera` button, two `JLabel`s.
-3. `ConverterController` — fields `ConverterModel model`, `ConverterView view`, method `convert(double fahrenheit)`. The View's button calls the controller; the controller calls the model, then `view.show(...)`.
-4. `Main`: build model, controller, view; `controller.setView(view)`; run it. Type `212` → see `100.0 °C` and `212.0 °F`.
+3. `ConverterController` — fields `ConverterModel model`, `ConverterView view`, method `convert(double fahrenheit)`. The View's button calls `controller.convert(Double.parseDouble(field.getText()))`; the controller calls the model, then `view.show(model.celsius(), model.fahrenheit())`.
+   (`Double.parseDouble("212")` turns the text in the field into the number `212.0`.)
+4. `Main`: build model, controller, view; `controller.setView(view)`; run it (`javac *.java`, `java Main`). Type `212` → see `100.0 °C` and `212.0 °F`.
 5. Draw the **design class diagram** in `diagrams/converter-class.puml` (skeleton):
 
 ![Class diagram — MVC and layered architecture (1)](../diagrams/lesson-11-mvc-and-layers-1.svg)
@@ -241,7 +263,73 @@ public interface ConverterView {
     void clear();
 }
 
-// ConverterController.java — the same as the counter version, one extra method
+// ConverterController.java
+public class ConverterController {
+    private final ConverterModel model;
+    private ConverterView view;
+
+    public ConverterController(ConverterModel model) { this.model = model; }
+    public void setView(ConverterView view) { this.view = view; }
+
+    public void convert(double fahrenheit) {
+        model.setFahrenheit(fahrenheit);
+        view.show(model.celsius(), model.fahrenheit());
+    }
+}
+
+// SwingConverterView.java
+import javax.swing.*;
+import java.awt.*;
+
+public class SwingConverterView implements ConverterView {
+    private final JTextField input = new JTextField("212", 8);
+    private final JLabel celsius = new JLabel("—", SwingConstants.CENTER);
+    private final JLabel fahrenheit = new JLabel("—", SwingConstants.CENTER);
+
+    public SwingConverterView(ConverterController controller) {
+        SwingUtilities.invokeLater(() -> {
+            JFrame f = new JFrame("Converter");
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            JButton convert = new JButton("Konvertera");
+            convert.addActionListener(e -> controller.convert(Double.parseDouble(input.getText())));
+            JPanel top = new JPanel();
+            top.add(input);
+            top.add(convert);
+            JPanel root = new JPanel(new BorderLayout());
+            root.add(top, BorderLayout.NORTH);
+            root.add(celsius, BorderLayout.CENTER);
+            root.add(fahrenheit, BorderLayout.SOUTH);
+            f.setContentPane(root);
+            f.pack();
+            f.setLocationRelativeTo(null);
+            f.setVisible(true);
+        });
+    }
+
+    @Override public void show(double c, double fahr) {
+        SwingUtilities.invokeLater(() -> {
+            celsius.setText(c + " °C");
+            fahrenheit.setText(fahr + " °F");
+        });
+    }
+
+    @Override public void clear() {
+        SwingUtilities.invokeLater(() -> {
+            celsius.setText("—");
+            fahrenheit.setText("—");
+        });
+    }
+}
+
+// Main.java
+public class Main {
+    public static void main(String[] args) {
+        ConverterModel model = new CelsiusModel();
+        ConverterController controller = new ConverterController(model);
+        ConverterView view = new SwingConverterView(controller);
+        controller.setView(view);
+    }
+}
 ```
 
 **Why it works:**

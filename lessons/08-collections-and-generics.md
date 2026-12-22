@@ -8,160 +8,191 @@
 
 ---
 
-> **Start in 2 minutes:** Create `playground/CollectionsDemo.java` and type the first two lines of `main`: `List<String> words = new ArrayList<>(List.of("pear", "fig", "apple", "fig"));` and `System.out.println(words);` — run it if you like.
+> **Start in 2 minutes:** In Terminal:
+> ```bash
+> cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
+> ```
+> Create `CollectionsDemo.java` with the 10-line program in Step 1 and run it (`javac CollectionsDemo.java`, `java CollectionsDemo`). You'll see your first `List`.
 
 ## The idea
 
-A **collection** stores many objects so you don't have to write arrays everywhere. **Always declare the variable as the interface type** (`List`, `Set`, `Map`) and pick the implementation (`ArrayList`, `HashSet`, `HashMap`) separately:
+A **collection** stores many objects and gives you methods to add, look up, remove and loop — so you don't have to write arrays everywhere. **Always declare the variable as the interface type** (`List`, `Set`, `Map`) and pick the implementation (`ArrayList`, `HashSet`, `HashMap`) separately:
 
 ```java
 List<String> names = new ArrayList<>();   // "a list of Strings, backed by an array list"
 ```
 
-Read `List<String>` as **"a list of String"** — the `<String>` is the type inside the list (generics); the compiler stops you adding anything else.
+Read `List<String>` as **"a list of String"**. The `<String>` part is called **generics**: the compiler stops you adding anything else to the list, so `names.get(0)` is already a `String` — no cast.
 
 | You need | Interface | Implementation | Why |
 |---|---|---|---|
 | ordered, indexable, duplicates allowed | `List` | `ArrayList` | fast `get(i)`, fast append — the default choice |
-| add/remove at the ends a lot | `List`/`Deque` | `LinkedList` | O(1) ends, but slow `get(i)` |
+| add/remove at the ends a lot | `List`/`Deque` | `LinkedList` | fast ends, slow `get(i)` |
 | unique elements | `Set` | `HashSet` | fast lookup, unsorted |
 | sorted unique | `Set` | `TreeSet` | needs comparable elements |
 | key → value | `Map` | `HashMap` | fast `get(key)`, unsorted |
-| sorted keys | `Map` | `TreeMap` | `get` is O(log n) |
+| sorted keys | `Map` | `TreeMap` | `get` is a bit slower |
 | old synchronized list | `List` | `Vector` | legacy; slower — prefer `ArrayList` |
 
-**The `equals`/`hashCode` rule.** `HashSet` and `HashMap` find things by `hashCode()` (which bucket?) and confirm with `equals()`. So if two objects are equal, they **must** have the same hash code — override **both** (or let Eclipse generate them: Source ▸ Generate hashCode() and equals()). Without them, two equal-looking tags both go into a `Set`, and `map.get(new Tag("sale", 2))` returns `null`.
-
-**Sorting** uses a `Comparator` — a little rule object you can write inline as a **lambda**:
+**Sorting** uses a `Comparator` — a rule for the order of two things. You write it inline as a **lambda**:
 
 ```java
-list.sort((a, b) -> a.weight() - b.weight());              // classic lambda
-list.sort(Comparator.comparingInt(t -> t.weight()));       // or the ready-made builder
-list.sort(Comparator.comparingInt(t -> t.weight()).reversed());
+list.sort((a, b) -> a.weight() - b.weight());
 ```
 
-New syntax here: `w -> w.equals("fig")` is a **lambda**, `Tag::weight` is a **method reference** (`t -> t.weight()` in short). Reading only — [java-primer.md](../java-primer.md) §4 and §6 (2 min).
+Read it as: "given two items `a` and `b`, return a number. **Negative** = `a` comes first, **zero** = same place, **positive** = `b` comes first." So `a.weight() - b.weight()` sorts lightest first. Java also has ready-made builders for common rules (you'll see `Comparator.comparingInt(t -> t.weight())` — same thing, shorter).
 
-**Removing while iterating:** `for (String s : list) if (bad(s)) list.remove(s);` throws `ConcurrentModificationException`. Use **`list.removeIf(s -> bad(s))`** instead.
+**Removing while iterating:** `for (String s : list) if (bad(s)) list.remove(s);` throws `ConcurrentModificationException` — you're changing a list while the loop is walking it. Use **`list.removeIf(s -> bad(s))`** instead.
 
-**`List.of(a, b)`** makes a fixed-size list on the spot; `new ArrayList<>(List.of(...))` makes a *growable* copy of it.
+**The `equals`/`hashCode` rule.** `HashSet` and `HashMap` find things in two steps: `hashCode()` picks a bucket, `equals()` confirms the match inside that bucket. So if two objects are equal, they **must** have the same hash code — override **both** on the same fields (or let Eclipse generate them: Source ▸ Generate hashCode() and equals()). Without them, two equal-looking tags both go into a `Set`, and `map.get(new Tag("sale", 2))` returns `null`.
+
+New syntax here: `w -> w.equals("fig")` is a **lambda**, `Tag::weight` is a **method reference** (`t -> t.weight()` in short). Reading only — [java-primer.md](../java-primer.md) §4 and §6 (2 min). `toString` and `@Override` are in §12.
 
 ## Type it — build it up
 
-`playground/CollectionsDemo.java` in six small steps. Compile after each (`javac -d out playground/CollectionsDemo.java`, then `java -cp out CollectionsDemo`).
+Six small steps in `playground/CollectionsDemo.java`. In the playground folder, compile and run is always:
 
-**Step 1 — a List you can change.**
+```bash
+javac CollectionsDemo.java
+java CollectionsDemo
+```
+
+**Step 1 — a List you can change.** Create `playground/CollectionsDemo.java`:
 
 ```java
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CollectionsDemo {
     public static void main(String[] args) {
-        List<String> words = new ArrayList<>(List.of("pear", "fig", "apple", "fig"));
-        words.add("kiwi");
-        System.out.println(words);             // [pear, fig, apple, fig, kiwi]
-        System.out.println(words.size());      // 5
-        System.out.println(words.get(0));      // pear
+        List<String> words = new ArrayList<>();   // an empty list of Strings
+        words.add("pear");
+        words.add("fig");
+        words.add("apple");
+        words.add("fig");
+
+        System.out.println(words);                // [pear, fig, apple, fig]
+        System.out.println(words.size());         // 4
+        System.out.println(words.get(0));         // pear
     }
 }
 ```
 
-**Step 2 — a Set drops duplicates.**
+Run it. A `List` keeps order and keeps duplicates.
+
+**Step 2 — a Set drops duplicates.** Add these two lines to `main`:
 
 ```java
-Set<String> unique = new HashSet<>(words);
-System.out.println(unique);                // 4 words — order may vary
+        Set<String> unique = new HashSet<>(words);  // copy every word into a set
+        System.out.println(unique);                 // 3 words (order not guaranteed), duplicates gone
 ```
 
-Notice the second `"fig"` disappeared. A `List` keeps order and duplicates; a `Set` doesn't.
+Add `import java.util.HashSet;` and `import java.util.Set;` at the top (or replace the two imports with `import java.util.*;` — the `*` means "everything in `java.util`"). Run it: the second `"fig"` disappeared.
 
-**Step 3 — a Map looks things up by key.**
+**Step 3 — a Map looks things up by key.** Add to `main`:
 
 ```java
-Map<String, Integer> weight = new HashMap<>();
-weight.put("pear", 3);
-weight.put("fig", 1);
-System.out.println(weight.get("fig"));             // 1
-System.out.println(weight.getOrDefault("kiwi", 0)); // 0  (no crash for a missing key)
+        Map<String, Integer> weight = new HashMap<>();
+        weight.put("pear", 3);
+        weight.put("fig", 1);
+        System.out.println(weight.get("fig"));              // 1
+        System.out.println(weight.getOrDefault("kiwi", 0)); // 0 — no crash for a missing key
 ```
 
-**Step 4 — remove by rule.**
+Add the imports for `Map` and `HashMap`. A `Map` stores **key → value** pairs; `get` returns the value for a key.
+
+**Step 4 — remove by rule.** Add to `main`:
 
 ```java
-words.removeIf(w -> w.equals("fig"));       // "remove every w where w equals fig"
-System.out.println(words);                  // [pear, apple, kiwi]
+        words.removeIf(w -> w.equals("fig"));       // "remove every w where w equals fig"
+        System.out.println(words);                  // [pear, apple]
 ```
 
-**Step 5 — sort your own objects.** Add a small class inside `CollectionsDemo`:
+`w -> w.equals("fig")` is a lambda: "given a word `w`, say yes or no". `removeIf` removes every word where it says yes — safe, unlike `words.remove(...)` inside a `for` loop.
+
+**Step 5 — sort your own objects.** Create a second file `playground/Tag.java` — one class, one file:
 
 ```java
-    static class Tag {
-        private final String name;
-        private final int weight;
-        Tag(String name, int weight) { this.name = name; this.weight = weight; }
-        String name() { return name; }
-        int weight() { return weight; }
-        @Override public String toString() { return name + ":" + weight; }
+public class Tag {
+    private final String name;
+    private final int weight;
+
+    public Tag(String name, int weight) {
+        this.name = name;
+        this.weight = weight;
     }
+
+    public String name() { return name; }
+    public int weight() { return weight; }
+
+    @Override public String toString() { return name + ":" + weight; }
+}
 ```
 
-and in `main`:
+`toString()` is what `System.out.println` calls on an object — without it you'd see `Tag@1a2b3c` instead of `sale:2` ([java-primer.md](../java-primer.md) §12).
+
+Now add to `CollectionsDemo.main`:
 
 ```java
-List<Tag> tags = new ArrayList<>(List.of(
-    new Tag("sale", 2), new Tag("new", 5), new Tag("eco", 3)));
-tags.sort(Comparator.comparingInt(t -> t.weight()).reversed());
-System.out.println(tags);                   // [new:5, eco:3, sale:2]
+        List<Tag> tags = new ArrayList<>();
+        tags.add(new Tag("sale", 2));
+        tags.add(new Tag("new", 5));
+        tags.add(new Tag("eco", 3));
+        System.out.println(tags);                       // [sale:2, new:5, eco:3]
+
+        tags.sort((a, b) -> a.weight() - b.weight());   // lightest first
+        System.out.println(tags);                       // [sale:2, eco:3, new:5]
 ```
+
+Compile and run with `javac CollectionsDemo.java` — `javac` finds `Tag.java` in the same folder automatically (if not, `javac CollectionsDemo.java Tag.java`).
 
 **Step 6 — prove the `equals` rule.** Still in `main`:
 
 ```java
-System.out.println(new Tag("sale", 2).equals(new Tag("sale", 2)));  // false — no equals()!
-Set<Tag> tagSet = new HashSet<>();
-tagSet.add(new Tag("sale", 2));
-tagSet.add(new Tag("sale", 2));
-System.out.println(tagSet.size());          // 2 — two "equal" tags both kept
+        System.out.println(new Tag("sale", 2).equals(new Tag("sale", 2)));  // false — no equals() yet!
+        Set<Tag> tagSet = new HashSet<>();
+        tagSet.add(new Tag("sale", 2));
+        tagSet.add(new Tag("sale", 2));
+        System.out.println(tagSet.size());          // 2 — two "equal" tags both kept
 ```
 
-Now add `equals` + `hashCode` inside `Tag` (copy from the cheat sheet above — `Objects.equals(name, t.name) && weight == t.weight`, `Objects.hash(name, weight)`), rerun: `true` and `1`. That's the contract.
+Now open `Tag.java`, add `import java.util.Objects;` at the top, and add these two methods inside the class:
+
+```java
+    @Override public boolean equals(Object o) {
+        if (!(o instanceof Tag)) return false;      // not a Tag → not equal
+        Tag t = (Tag) o;                            // it is a Tag: look inside
+        return weight == t.weight && name.equals(t.name);
+    }
+
+    @Override public int hashCode() { return Objects.hash(name, weight); }
+```
+
+Read `equals` line by line: `o` arrives as an `Object` (any type), so first check "is it a Tag?" (`instanceof`), then cast it to `Tag` to read its fields. The cast is safe because of the check above. `Objects.hash(name, weight)` turns the same two fields into one number — **the same fields `equals` compares**, that's the contract.
+
+Compile and run again: `true` and `1`.
 
 ## Exercise — build it yourself
 
-`playground/TagBook.java` — do the six steps yourself, slightly differently.
+`playground/TagBook.java` (plus your `Tag.java` from Step 5) — do the same ideas yourself, slightly differently.
 
-1. `class Tag` with `private final String name; private final int weight;`, a constructor, `name()`, `weight()`, `toString()`. **No** `equals`/`hashCode` yet.
-2. Make a `Set<Tag>` and add `new Tag("sale", 2)` **twice**. Print the size — expect **2** (that's the bug you are about to fix).
-3. Add `equals` and `hashCode`; rerun → size **1**.
-4. Make a `Map<String, Tag>` keyed by name, put 3 tags in it, and do `get` with a freshly made key string. Print the result.
-5. Sort a `List<Tag>` by weight ascending, then by name length descending using two different `Comparator`s; print both orders.
-6. Filter out weight < 2 with `removeIf`; print the list.
+1. `Tag` already has `name()`, `weight()` and `toString()`. **Remove** `equals`/`hashCode` from `Tag.java` for now (you'll add them in step 3).
+2. In `TagBook.main`: make a `Set<Tag>`, add `new Tag("sale", 2)` **twice**. Print the size — expect **2** (that's the bug you are about to fix).
+3. Put `equals` and `hashCode` back in `Tag.java`; rerun → size **1**.
+4. Make a `Map<String, Tag>` keyed by name, put 3 tags in it, then `get("eco")` and print the result.
+5. Make a `List<Tag>` of the 3 tags. Sort it by weight ascending, print. Then sort it by name length, longest first, print.
+   (Hint: `(a, b) -> b.name().length() - a.name().length()`.)
+6. Remove every tag with weight **2 or less** using `removeIf`; print the list.
 
-**Rules:** variables declared as `Set`/`Map`/`List` (interfaces); no `instanceof`, no casts, no raw types; `equals` and `hashCode` must use the same fields.
+**Rules:** variables declared as `Set`/`Map`/`List` (interfaces); no `instanceof`, no casts in `main`; `equals` and `hashCode` must use the same fields.
 
 ## Solution — compare after you finish
 
 ```java
+// TagBook.java
 import java.util.*;
 
 public class TagBook {
-    static class Tag {
-        private final String name;
-        private final int weight;
-        Tag(String name, int weight) { this.name = name; this.weight = weight; }
-        String name() { return name; }
-        int weight() { return weight; }
-
-        @Override public boolean equals(Object o) {
-            if (this == o) return true;
-            if (!(o instanceof Tag)) return false;
-            Tag t = (Tag) o;
-            return weight == t.weight && Objects.equals(name, t.name);
-        }
-        @Override public int hashCode() { return Objects.hash(name, weight); }
-        @Override public String toString() { return name + ":" + weight; }
-    }
-
     public static void main(String[] args) {
         Set<Tag> set = new HashSet<>();
         set.add(new Tag("sale", 2));
@@ -169,40 +200,48 @@ public class TagBook {
         System.out.println("set size: " + set.size());         // 1
 
         Map<String, Tag> byName = new HashMap<>();
-        for (Tag t : List.of(new Tag("sale", 2), new Tag("new", 5), new Tag("eco", 3)))
-            byName.put(t.name(), t);
+        byName.put("sale", new Tag("sale", 2));
+        byName.put("new", new Tag("new", 5));
+        byName.put("eco", new Tag("eco", 3));
         System.out.println(byName.get("eco"));                 // eco:3
 
-        List<Tag> tags = new ArrayList<>(byName.values());
+        List<Tag> tags = new ArrayList<>();
+        tags.add(new Tag("sale", 2));
+        tags.add(new Tag("new", 5));
+        tags.add(new Tag("eco", 3));
 
-        List<Tag> byWeight = new ArrayList<>(tags);
-        byWeight.sort(Comparator.comparingInt(Tag::weight));
-        System.out.println(byWeight);                          // sale:2, eco:3, new:5 (HashMap order may vary)
+        List<Tag> byWeight = new ArrayList<>(tags);            // a copy, so tags stays unsorted
+        byWeight.sort((a, b) -> a.weight() - b.weight());
+        System.out.println(byWeight);                          // [sale:2, eco:3, new:5]
 
         List<Tag> byNameLen = new ArrayList<>(tags);
-        byNameLen.sort(Comparator.comparingInt((Tag t) -> t.name().length()).reversed());
-        System.out.println(byNameLen);                         // sale:2, eco:3, new:5
+        byNameLen.sort((a, b) -> b.name().length() - a.name().length());
+        System.out.println(byNameLen);                         // [sale:2, new:5, eco:3] (sale is longest)
 
-        tags.removeIf(t -> t.weight() < 2);
-        System.out.println(tags);
+        tags.removeIf(t -> t.weight() <= 2);
+        System.out.println(tags);                              // [new:5, eco:3]
     }
 }
 ```
 
+(and `Tag.java` as in Step 6, with `equals` + `hashCode` + `toString`).
+
 **Why it works:**
 
-- **`Set<Tag> set = new HashSet<>()`** — declared as the interface, built as an implementation; changing to `TreeSet` would be a one-line edit in the constructor.
+- **`Set<Tag> set = new HashSet<>()`** — declared as the interface, built as an implementation; changing to `TreeSet` would be a one-word edit.
 - **`HashSet` calls `hashCode()` then `equals()`**: with both overridden on the same fields (`name`, `weight`), the second `sale:2` is seen as already present → size 1.
-- **`byName.get("eco")`** works because the *key* is a `String` and `String` already implements `equals`/`hashCode`.
-- **`Comparator.comparingInt(Tag::weight)`** builds a sort rule from a method; the rule lives outside `Tag`, so the same list can be sorted differently later without touching the class.
+- **`byName.get("eco")`** works because the *key* is a `String`, and `String` already implements `equals`/`hashCode`.
+- **`new ArrayList<>(tags)`** copies the list so sorting a copy doesn't disturb the original order.
+- **`(a, b) -> a.weight() - b.weight()`** is a `Comparator` lambda: negative means `a` before `b`. The rule lives outside `Tag`, so the same list can be sorted differently later without touching the class. `Comparator.comparingInt(t -> t.weight())` is the same thing, shorter.
 - **`removeIf`** removes through the list's own iterator — no `ConcurrentModificationException`.
 
 ## Check yourself
 
 1. Why must `equals` and `hashCode` use the same fields?
-2. `for (Tag t : list) if (t.weight() < 2) list.remove(t);` — what goes wrong, and what do you use instead?
+2. `for (Tag t : list) if (t.weight() <= 2) list.remove(t);` — what goes wrong, and what do you use instead?
+3. `List<String> names = new ArrayList<>();` — why write `List` on the left instead of `ArrayList`?
 
-**Key:** 1. A `HashMap`/`HashSet` picks the bucket from `hashCode` and only compares `equals` inside that bucket; equal objects with different hash codes land in different buckets and are never found. 2. `ConcurrentModificationException` — the iterator notices the list changed; use `list.removeIf(...)`.
+**Key:** 1. A `HashMap`/`HashSet` picks the bucket from `hashCode` and only compares `equals` inside that bucket; equal objects with different hash codes land in different buckets and are never found. 2. `ConcurrentModificationException` — the iterator notices the list changed; use `list.removeIf(...)`. 3. `List` is the interface: the rest of the code only needs "a list", so swapping `ArrayList` for `LinkedList` is a one-word change in the constructor line.
 
 ## You can now…
 

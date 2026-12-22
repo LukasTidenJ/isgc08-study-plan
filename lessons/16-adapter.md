@@ -72,6 +72,14 @@ LoggerAdapter --> LegacyLogger : delegates >
 
 ## Type it — build it up
 
+In the playground folder, compile and run is always:
+
+```bash
+cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
+javac LoggerDemo.java
+java LoggerDemo
+```
+
 **Step 1 — see the mismatch.** `playground/LoggerDemo.java`:
 
 ```java
@@ -113,7 +121,7 @@ public class LoggerDemo {
 }
 ```
 
-Compile + run (`javac -d out playground/LoggerDemo.java`, `java -cp out LoggerDemo`). *Expected:* `INFO: started`. Notice **`App` never names `LegacyLogger`**.
+Compile + run (`javac LoggerDemo.java`, `java LoggerDemo`). *Expected:* `INFO: started`. Notice **`App` never names `LegacyLogger`**.
 
 **Step 3 — semantic translation: money.** New file `playground/PaymentAdapterDemo.java` — Target wants cents, Adaptee wants whole kronor and returns error codes:
 
@@ -161,7 +169,12 @@ public class PaymentAdapterDemo {
 }
 ```
 
-Run it: the legacy API prints `12 SEK` for 1250 cents, and the declined call throws an exception the Shop can catch. **That division is the point of the exercise** — a rename-only adapter would have sent 1250 "kronor".
+Compile and run (`javac PaymentAdapterDemo.java`, `java PaymentAdapterDemo`): the legacy API prints `12 SEK` for 1250 cents, and the declined call throws an exception the Shop can catch. **That division is the point of the exercise** — a rename-only adapter would have sent 1250 "kronor".
+
+Two bits of syntax you haven't typed before, both small:
+
+- **`class PaymentException extends RuntimeException`** — a custom exception is just a class that extends `RuntimeException`; `super(message)` stores the message that `e.getMessage()` returns later.
+- **`try { ... } catch (PaymentException e) { ... }`** — "try this; if it throws, jump here instead of crashing" ([java-primer.md](../java-primer.md) §10).
 
 **Step 4 — walk the course example.** Open `ISGC08-examples/example_adapter`: find the Target (what `TargetClient` calls), the Adaptee (in `Painter.jar`, see `doc/index.html`), and `PaintAdapter`'s delegation. Write the four roles in a note.
 

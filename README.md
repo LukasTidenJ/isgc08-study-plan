@@ -38,7 +38,7 @@ Render any diagram from anywhere — the `.svg` lands next to the `.puml`:
 java -jar ~/tools/plantuml.jar -tsvg "$HOME/Documents/Skola/ISGC08 java och UML/diagrams/hello.puml"
 ```
 
-6. **Barely know Java?** Skim [`java-primer.md`](java-primer.md) first (15 min) — it explains the few Java features the lessons lean on beyond variables/if/loops (arrays, `List`, lambdas, `record`, reading compiler errors). And when a lesson uses Java you don't recognise, that page is the first place to look. Eclipse clicks are in [`eclipse-basics.md`](eclipse-basics.md); error messages are in [`troubleshooting.md`](troubleshooting.md).
+6. **Barely know Java?** You need no Java at all before lesson 02 — it starts with a 5-line `Hello` program and adds **one thing per step**; the Java lessons 06–19 are the same kind of build-along. Keep [`java-primer.md`](java-primer.md) open in a tab and read a section when a lesson links to it (arrays, `List`, lambdas, `toString`/`equals`, reading compiler errors). Eclipse clicks are in [`eclipse-basics.md`](eclipse-basics.md); error messages are in [`troubleshooting.md`](troubleshooting.md).
 7. **Never drawn a UML diagram before? Start with [`lessons/00-uml-from-zero.md`](lessons/00-uml-from-zero.md).** It's 25 minutes of just *looking* at three pictures — no software, no syntax. Then open **`lessons/01-setup-and-first-diagram.md`** and follow it. Do not read ahead.
 
 If setup fails, the troubleshooting list at the bottom of lesson 01 covers the usual suspects. Do not install anything else yet.
@@ -78,6 +78,8 @@ Use them when the lesson exercise felt short, or when you want one more rep befo
 ### Part 1 — Tools and foundations (lessons 00–05)
 
 > **Go slow here.** Lessons 00–05 assume you have never seen a UML diagram. Lesson 00 is reading only; lesson 01 is just getting one picture onto GitHub; lessons 03–05 each build **one diagram type, one small step at a time**. If a lesson feels like too much, stop after *Type it* and come back tomorrow.
+>
+> **And the Java lessons assume no Java.** Lesson 02 starts with a 5-line program and adds one OO word per step; lessons 06–10 each start with the smallest file that runs and grow it step by step; 11–19 keep the same rhythm. Every `Type it` block is meant to be typed, compiled and run **before** you read the next step.
 
 | # | Lesson | You make | Done |
 |---:|---|---|---|

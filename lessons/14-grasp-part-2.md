@@ -33,7 +33,15 @@ Plus the guideline **Don't talk to strangers** (a.k.a. Law of Demeter): a method
 
 The fee problem from lesson 13: `Ticket` doesn't own the rate table and shouldn't learn it.
 
-**Step 1 — the abstraction (Pure Fabrication).** `playground/GarageFee.java`:
+All the classes in this lesson go in **one file**, `playground/GarageFee.java`, in this order: `FeeTable`, `SeasonRates`, `Garage`, `Ticket`, and last `public class GarageFee` with `main`. Only the class whose name matches the file name gets `public`; the others stay plain. In the playground folder:
+
+```bash
+cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
+javac GarageFee.java
+java GarageFee
+```
+
+**Step 1 — the abstraction (Pure Fabrication).** Start `playground/GarageFee.java` with:
 
 ```java
 interface FeeTable {                               // invented class — not a domain concept
@@ -84,7 +92,7 @@ public class GarageFee {
 }
 ```
 
-Add the `public` class wrapper properly (put the four types inside one file with `public class GarageFee` around them). *Expected:* `3000` twice.
+Put the four classes in that one file and compile it (`javac GarageFee.java`). *Expected:* `3000` twice.
 
 **Step 4 — a new season without touching `Garage`.** Add a second class in the same file:
 

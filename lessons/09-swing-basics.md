@@ -8,11 +8,15 @@
 
 ---
 
-> **Start in 2 minutes:** Create `playground/NotepadShape.java` with the empty skeleton `public class NotepadShape { public static void main(String[] args) { } }` — you'll paste the window code into it from Type it.
+> **Start in 2 minutes:** In Terminal:
+> ```bash
+> cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
+> ```
+> Create `NotepadShape.java` with the empty skeleton `public class NotepadShape { public static void main(String[] args) { } }`. Step 1 turns it into a window — 8 lines away.
 
 ## The idea
 
-A Swing window is three kinds of object:
+A Swing window is made of three kinds of object:
 
 - a **`JFrame`** — the actual window (title bar, close button, content area);
 - **`JPanel`s** — invisible rectangles that *hold* things and *lay them out* (a root panel, a palette panel, a canvas panel);
@@ -27,21 +31,34 @@ You build all of it from code: `new JFrame("title")`, `new JButton("Save")`, `pa
 | `GridLayout` | equal cells | keypads, button grids |
 | `BoxLayout` | stacks vertically or horizontally | vertical palettes, forms |
 
-**Everything you see in a window is built on the Event Dispatch Thread (EDT)** — Swing's one UI thread. So build the window inside:
+**Every Swing program starts the same way.** A window is built on Swing's one UI thread (the **EDT**, Event Dispatch Thread), so the build code goes inside:
 
 ```java
 SwingUtilities.invokeLater(() -> { ... build the frame here ... });
 ```
 
-Read the `() -> { ... }` as "later, when the UI thread is ready, run this block". **Rule:** never do slow work (`Thread.sleep`, big loops) inside a button handler — it freezes the window while it runs.
+Read the `() -> { ... }` as "later, when the UI thread is ready, run this block". Copy this wrapper as-is in every Swing program — you don't need to understand it to use it. **Rule:** never do slow work (`Thread.sleep`, big loops) inside a button handler — it freezes the window while it runs.
 
-**Components you'll use:** `JTextArea` (multi-line text) always goes inside **`new JScrollPane(textArea)`** so it gets scrollbars. For menus: a `JMenuBar` → `JMenu("Arkiv")` → `JMenuItem("Nytt")`, then `frame.setJMenuBar(bar)`. For dialogs: `JOptionPane.showMessageDialog(..., "text")`, `JOptionPane.showConfirmDialog(...)`, and `JFileChooser` with `showOpenDialog(frame)` / `showSaveDialog(frame)`.
+**Clicking a button** uses a **listener**: a small piece of code you hand to the button, which Swing runs when the button is clicked:
+
+```java
+save.addActionListener(e -> System.out.println("save clicked"));
+```
+
+`e -> ...` is a lambda (a one-line method, [java-primer.md](../java-primer.md) §4): "given the click event `e`, do this". Lesson 10 goes deep on events; today one line is enough.
+
+**Components you'll use:** `JTextArea` (multi-line text) always goes inside **`new JScrollPane(textArea)`** so it gets scrollbars. For menus: a `JMenuBar` → `JMenu("Arkiv")` → `JMenuItem("Nytt")`, then `frame.setJMenuBar(bar)`. For dialogs later: `JOptionPane.showMessageDialog(...)`, `JOptionPane.showConfirmDialog(...)`, and `JFileChooser` with `showOpenDialog(frame)` / `showSaveDialog(frame)`.
 
 **Custom painting** = overriding `paintComponent(Graphics g)` on a `JPanel`. Your **state lives in fields**; the method only *draws the fields*; calling `repaint()` asks Swing to call it again. Always start with `super.paintComponent(g)` (clears the background). Coordinates: `(0,0)` top-left, y goes down.
 
 ## Type it — build it up
 
-Make `playground/NotepadShape.java`. After each step: compile (`javac -d out playground/NotepadShape.java`) and run (`java -cp out NotepadShape`).
+Make `playground/NotepadShape.java`. In the playground folder, compile and run is always:
+
+```bash
+javac NotepadShape.java
+java NotepadShape
+```
 
 **Step 1 — an empty window.**
 
@@ -51,19 +68,19 @@ import javax.swing.*;
 public class NotepadShape {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Anteckningar");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setSize(400, 300);
-            frame.setLocationRelativeTo(null);   // centre it on screen
-            frame.setVisible(true);
+            JFrame frame = new JFrame("Anteckningar");      // the window, with a title
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);  // red button ends the program
+            frame.setSize(400, 300);                        // width 400, height 300
+            frame.setLocationRelativeTo(null);              // centre it on screen
+            frame.setVisible(true);                         // show it
         });
     }
 }
 ```
 
-*You should see:* a 400×300 window titled *Anteckningar*. Close it with the red button — the program ends (`EXIT_ON_CLOSE`).
+Run it. *You should see:* a 400×300 window titled *Anteckningar*. Close it with the red button — the program ends (`EXIT_ON_CLOSE`).
 
-**Step 2 — put things in it with a layout.** Add a text area (in a scroll pane), a status label and a panel with a button:
+**Step 2 — a text area and a status label, placed with `BorderLayout`.** Replace the file with:
 
 ```java
 import javax.swing.*;
@@ -75,18 +92,15 @@ public class NotepadShape {
             JFrame frame = new JFrame("Anteckningar");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-            JTextArea text = new JTextArea(10, 30);
+            JTextArea text = new JTextArea(10, 30);         // 10 rows, about 30 characters wide
             JLabel status = new JLabel("status: ready");
-            JButton save = new JButton("Spara");
-            save.addActionListener(e -> System.out.println("save clicked"));
 
             JPanel root = new JPanel(new BorderLayout());
-            root.add(new JScrollPane(text), BorderLayout.CENTER);   // grows
-            root.add(save, BorderLayout.NORTH);                     // top
-            root.add(status, BorderLayout.SOUTH);                   // bottom
+            root.add(new JScrollPane(text), BorderLayout.CENTER);   // grows, gets scrollbars
+            root.add(status, BorderLayout.SOUTH);                   // pinned to the bottom
 
-            frame.setContentPane(root);
-            frame.pack();                                           // size to fit contents
+            frame.setContentPane(root);                     // the root panel fills the window
+            frame.pack();                                   // size the window to fit its contents
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
         });
@@ -94,41 +108,56 @@ public class NotepadShape {
 }
 ```
 
-Run it. **Resize** the window: the text area grows, the button and status stay put. Click **Spara** — the terminal prints `save clicked` (a first event listener; lesson 10 makes it do real work).
+Run it and **resize** the window: the text area grows, the status label stays at the bottom.
 
-**Step 3 — a menu bar.** Add before `frame.setContentPane(root);`:
+**Step 3 — a button with a listener.** Add these two lines just before `JPanel root = ...`:
 
 ```java
-JMenuBar bar = new JMenuBar();
-JMenu file = new JMenu("Arkiv");
-JMenuItem newItem = new JMenuItem("Nytt");
-newItem.addActionListener(e -> {
-    text.setText("");
-    status.setText("new document");
-});
-file.add(newItem);
-bar.add(file);
-frame.setJMenuBar(bar);
+            JButton save = new JButton("Spara");
+            save.addActionListener(e -> System.out.println("save clicked"));
 ```
 
-Run it: `Arkiv ▸ Nytt` clears the text area and updates the status — because `text` and `status` are variables the lambda can see.
+and add the button to the top of the root panel:
 
-**Step 4 — your own painted panel.** Create a second file `playground/PaintPanel.java`:
+```java
+            root.add(save, BorderLayout.NORTH);             // pinned to the top
+```
+
+Run it and click **Spara** — the terminal prints `save clicked`. (A first event listener; lesson 10 makes it do real work.)
+
+**Step 4 — a menu bar.** Add this block just before `frame.setContentPane(root);`:
+
+```java
+            JMenuBar bar = new JMenuBar();
+            JMenu file = new JMenu("Arkiv");
+            JMenuItem newItem = new JMenuItem("Nytt");
+            newItem.addActionListener(e -> {
+                text.setText("");                           // clear the text area
+                status.setText("new document");
+            });
+            file.add(newItem);
+            bar.add(file);
+            frame.setJMenuBar(bar);
+```
+
+Run it: `Arkiv ▸ Nytt` clears the text area and changes the status — because `text` and `status` are variables the lambda can see.
+
+**Step 5 — your own painted panel.** Create a second file `playground/PaintPanel.java`:
 
 ```java
 import javax.swing.*;
 import java.awt.*;
 
 public class PaintPanel extends JPanel {
-    private final int x = 40, y = 40, w = 120, h = 80;   // state in fields
+    private final int x = 40, y = 40, w = 120, h = 80;   // the state: where the rectangle is
 
     PaintPanel() {
-        setPreferredSize(new Dimension(300, 200));
+        setPreferredSize(new Dimension(300, 200));       // how much space it asks for
         setBackground(Color.WHITE);
     }
 
     @Override protected void paintComponent(Graphics g) {
-        super.paintComponent(g);              // clears the background first
+        super.paintComponent(g);              // clears the background first — always
         g.setColor(new Color(200, 220, 255));
         g.fillRect(x, y, w, h);
         g.setColor(Color.DARK_GRAY);
@@ -138,26 +167,30 @@ public class PaintPanel extends JPanel {
 }
 ```
 
-In `NotepadShape.main`, replace `new JScrollPane(text)` in `CENTER` with `new PaintPanel()`. Run it — you see the rectangle. Now **resize**: the drawing stays (it comes from the fields, drawn fresh every time). Delete `super.paintComponent(g)` and resize to see the smearing bug — put it back.
+Now in `NotepadShape.main`, change one thing: replace `new JScrollPane(text)` in the `CENTER` line with `new PaintPanel()`. Leave everything else as it is (`text` just isn't shown any more — harmless). Compile with `javac NotepadShape.java` — `javac` finds `PaintPanel.java` in the same folder by itself. Run it — you see the rectangle.
+
+Now **resize**: the drawing stays (it comes from the fields, drawn fresh every time). Delete `super.paintComponent(g);` and resize to see the smearing bug — then put it back.
 
 ## Exercise — build it yourself
 
 Build a **notepad-shaped window** — no file I/O yet.
 
 1. `playground/NotepadWindow.java`: `JFrame` titled `"Anteckningar"` with `EXIT_ON_CLOSE`.
-2. Menu bar `Arkiv` with five items: `Nytt`, `Öppna`, `Spara`, `Spara som…`, `Avsluta` — each **sets the status label** to its own name (see Step 3's lambda pattern; you can loop over an array of names and use that same name inside each lambda).
-3. A `JTextArea(10, 40)` inside a `JScrollPane` → `BorderLayout.CENTER`.
-4. A `JLabel` status in `BorderLayout.SOUTH` starting as `"status: ready"`.
-5. A **palette** in `BorderLayout.WEST`: a `JPanel` with `BoxLayout` stacked vertically (see the cheat sheet below) holding 3 buttons: `Linje`, `Rektangel`, `Cirkel` — each sets the status label to its name.
+2. A `JTextArea(10, 40)` inside a `JScrollPane` → `BorderLayout.CENTER`.
+3. A `JLabel` status in `BorderLayout.SOUTH` starting as `"status: ready"`.
+4. A **palette** in `BorderLayout.WEST`: a `JPanel` with `BoxLayout` stacked vertically holding 3 buttons: `Linje`, `Rektangel`, `Cirkel` — each sets the status label to its own name.
+5. A menu bar `Arkiv` with five items: `Nytt`, `Öppna`, `Spara`, `Spara som…`, `Avsluta` — each **sets the status label** to its own name.
 6. Run, resize, click every button and menu item.
 
-**Layout skeleton for the vertical palette:**
+**Palette skeleton** (fill in the listener lines yourself):
 
 ```java
 JPanel palette = new JPanel();
-palette.setLayout(new BoxLayout(palette, BoxLayout.Y_AXIS));
-palette.add(new JButton("Linje"));      // + addActionListener on each
-// ...
+palette.setLayout(new BoxLayout(palette, BoxLayout.Y_AXIS));   // stack top to bottom
+JButton line = new JButton("Linje");
+// TODO: line.addActionListener(e -> ...);
+palette.add(line);
+// TODO: two more buttons: Rektangel, Cirkel
 ```
 
 **Rules:** no file reading/writing. No custom painting in this exercise. All UI-building inside `invokeLater`.
@@ -177,16 +210,18 @@ public class NotepadWindow {
             JLabel status = new JLabel("status: ready");
             JTextArea text = new JTextArea(10, 40);
 
+            // menu bar: one item per name in the array
             JMenuBar bar = new JMenuBar();
             JMenu file = new JMenu("Arkiv");
             for (String name : new String[]{"Nytt", "Öppna", "Spara", "Spara som…", "Avsluta"}) {
                 JMenuItem item = new JMenuItem(name);
-                item.addActionListener(e -> status.setText(name));
+                item.addActionListener(e -> status.setText(name));   // each lambda remembers its own name
                 file.add(item);
             }
             bar.add(file);
             frame.setJMenuBar(bar);
 
+            // palette: three buttons stacked vertically
             JPanel palette = new JPanel();
             palette.setLayout(new BoxLayout(palette, BoxLayout.Y_AXIS));
             for (String shape : new String[]{"Linje", "Rektangel", "Cirkel"}) {
@@ -195,7 +230,7 @@ public class NotepadWindow {
                 palette.add(b);
             }
 
-            JPanel root = new JPanel(new BorderLayout(8, 8));
+            JPanel root = new JPanel(new BorderLayout(8, 8));   // 8 px gaps between the regions
             root.add(palette, BorderLayout.WEST);
             root.add(new JScrollPane(text), BorderLayout.CENTER);
             root.add(status, BorderLayout.SOUTH);
@@ -209,10 +244,12 @@ public class NotepadWindow {
 }
 ```
 
+*(Prefer writing the five menu items and three buttons out by hand? Totally fine — same behaviour, just more lines. The loop only saves typing.)*
+
 **Why it works:**
 
 - **`BorderLayout`** is what makes the notepad shape: `WEST` palette, `CENTER` growing text area, `SOUTH` status pinned to the bottom.
-- **The `for` loops create one listener per item**, and each lambda captures *its own* `name` — no `if (item == …)` anywhere.
+- **The `for` loops create one listener per item.** Each pass through the loop makes a new variable (`name` or `shape`), and that pass's lambda remembers its own — no `if (item == …)` anywhere.
 - **`JScrollPane` around the `JTextArea`** is what gives you scrollbars; without it long text just clips.
 - **`frame.pack()`** sizes the window to the preferred sizes of its content; `setLocationRelativeTo(null)` centres it.
 
@@ -220,8 +257,9 @@ public class NotepadWindow {
 
 1. Which layout gives "canvas in the middle grows, status bar at the bottom stays"?
 2. Why call `super.paintComponent(g)` first in a custom panel?
+3. What does `SwingUtilities.invokeLater(() -> { ... })` do, in one sentence?
 
-**Key:** 1. `BorderLayout` — `CENTER` gets the extra space, `SOUTH` keeps its height. 2. It clears the panel's background before you draw; without it, old pixels smear on repaint/resize.
+**Key:** 1. `BorderLayout` — `CENTER` gets the extra space, `SOUTH` keeps its height. 2. It clears the panel's background before you draw; without it, old pixels smear on repaint/resize. 3. It hands the block to Swing's UI thread to run when it's ready — the thread that all windows must be built and changed on.
 
 ## You can now…
 
