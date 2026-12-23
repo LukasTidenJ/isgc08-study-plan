@@ -8,11 +8,7 @@
 
 ---
 
-> **Start in 2 minutes:** In Terminal:
-> ```bash
-> cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
-> ```
-> Create `CollectionsDemo.java` with the 10-line program in Step 1 and run it (`javac CollectionsDemo.java`, `java CollectionsDemo`). You'll see your first `List`.
+> **Start in 2 minutes:** In Eclipse, right-click `src` in your `playground` project ▸ **New ▸ Package** ▸ `lesson08`. Then right-click `lesson08` ▸ **New ▸ Class** ▸ `CollectionsDemo`. Paste the 10-line Step 1 program under the `package lesson08;` line and press the green run (right-click in the editor ▸ Run As ▸ Java Application). You'll see your first `List`.
 
 ## The idea
 
@@ -50,14 +46,9 @@ New syntax here: `w -> w.equals("fig")` is a **lambda**, `Tag::weight` is a **me
 
 ## Type it — build it up
 
-Six small steps in `playground/CollectionsDemo.java`. In the playground folder, compile and run is always:
+All six steps are in package **`lesson08`** of your `playground` project. Create a class, paste the code below Eclipse's `package lesson08;` line, save (⌘S) and run it: right-click in the editor ▸ **Run As ▸ Java Application**. Eclipse compiles on save — there is no separate compile step.
 
-```bash
-javac CollectionsDemo.java
-java CollectionsDemo
-```
-
-**Step 1 — a List you can change.** Create `playground/CollectionsDemo.java`:
+**Step 1 — a List you can change.** In class `CollectionsDemo`:
 
 ```java
 import java.util.ArrayList;
@@ -110,7 +101,7 @@ Add the imports for `Map` and `HashMap`. A `Map` stores **key → value** pairs;
 
 `w -> w.equals("fig")` is a lambda: "given a word `w`, say yes or no". `removeIf` removes every word where it says yes — safe, unlike `words.remove(...)` inside a `for` loop.
 
-**Step 5 — sort your own objects.** Create a second file `playground/Tag.java` — one class, one file:
+**Step 5 — sort your own objects.** Create a second class `Tag` in the same package `lesson08` (right-click `lesson08` ▸ New ▸ Class ▸ `Tag`) — one class, one file:
 
 ```java
 public class Tag {
@@ -144,7 +135,7 @@ Now add to `CollectionsDemo.main`:
         System.out.println(tags);                       // [sale:2, eco:3, new:5]
 ```
 
-Compile and run with `javac CollectionsDemo.java` — `javac` finds `Tag.java` in the same folder automatically (if not, `javac CollectionsDemo.java Tag.java`).
+Save both files and run `CollectionsDemo` again — Eclipse compiles `Tag` automatically because it is in the same package `lesson08`.
 
 **Step 6 — prove the `equals` rule.** Still in `main`:
 
@@ -170,11 +161,11 @@ Now open `Tag.java`, add `import java.util.Objects;` at the top, and add these t
 
 Read `equals` line by line: `o` arrives as an `Object` (any type), so first check "is it a Tag?" (`instanceof`), then cast it to `Tag` to read its fields. The cast is safe because of the check above. `Objects.hash(name, weight)` turns the same two fields into one number — **the same fields `equals` compares**, that's the contract.
 
-Compile and run again: `true` and `1`.
+Save and run `CollectionsDemo` again: `true` and `1`.
 
 ## Exercise — build it yourself
 
-`playground/TagBook.java` (plus your `Tag.java` from Step 5) — do the same ideas yourself, slightly differently.
+Create a class `TagBook` in package `lesson08` (right-click `lesson08` ▸ New ▸ Class) — it reuses your `Tag` from Step 5. Do the same ideas yourself, slightly differently.
 
 1. `Tag` already has `name()`, `weight()` and `toString()`. **Remove** `equals`/`hashCode` from `Tag.java` for now (you'll add them in step 3).
 2. In `TagBook.main`: make a `Set<Tag>`, add `new Tag("sale", 2)` **twice**. Print the size — expect **2** (that's the bug you are about to fix).

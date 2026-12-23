@@ -72,15 +72,9 @@ LoggerAdapter --> LegacyLogger : delegates >
 
 ## Type it — build it up
 
-In the playground folder, compile and run is always:
+All three demos go in package **`lesson16`** of your `playground` project: classes `LoggerDemo`, `PaymentAdapterDemo`, `SensorAdapter`. Create each with right-click `lesson16` ▸ **New ▸ Class**, paste the code below Eclipse's `package lesson16;` line, save (⌘S) and run with right-click in the editor ▸ **Run As ▸ Java Application**.
 
-```bash
-cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
-javac LoggerDemo.java
-java LoggerDemo
-```
-
-**Step 1 — see the mismatch.** `playground/LoggerDemo.java`:
+**Step 1 — see the mismatch.** Create class `LoggerDemo` in package `lesson16`:
 
 ```java
 interface Logger {
@@ -121,9 +115,9 @@ public class LoggerDemo {
 }
 ```
 
-Compile + run (`javac LoggerDemo.java`, `java LoggerDemo`). *Expected:* `INFO: started`. Notice **`App` never names `LegacyLogger`**.
+Save and run `LoggerDemo`. *Expected:* `INFO: started`. Notice **`App` never names `LegacyLogger`**.
 
-**Step 3 — semantic translation: money.** New file `playground/PaymentAdapterDemo.java` — Target wants cents, Adaptee wants whole kronor and returns error codes:
+**Step 3 — semantic translation: money.** Create class `PaymentAdapterDemo` in package `lesson16` — Target wants cents, Adaptee wants whole kronor and returns error codes:
 
 ```java
 interface Payment { void charge(int cents); }
@@ -169,7 +163,7 @@ public class PaymentAdapterDemo {
 }
 ```
 
-Compile and run (`javac PaymentAdapterDemo.java`, `java PaymentAdapterDemo`): the legacy API prints `12 SEK` for 1250 cents, and the declined call throws an exception the Shop can catch. **That division is the point of the exercise** — a rename-only adapter would have sent 1250 "kronor".
+Save and run `PaymentAdapterDemo`: the legacy API prints `12 SEK` for 1250 cents, and the declined call throws an exception the Shop can catch. **That division is the point of the exercise** — a rename-only adapter would have sent 1250 "kronor".
 
 Two bits of syntax you haven't typed before, both small:
 
@@ -180,7 +174,7 @@ Two bits of syntax you haven't typed before, both small:
 
 ## Exercise — build it yourself
 
-Make `playground/SensorAdapter.java` — a thermometer that speaks Fahrenheit.
+Create class `SensorAdapter` in package `lesson16` — a thermometer that speaks Fahrenheit.
 
 1. Adaptee: `class OldThermometer { int readingFahrenheitTenths() { return 2120; } }` (tenths of °F: 2120 = 212 °F).
 2. Target: `interface Sensor { double celsius(); }`.

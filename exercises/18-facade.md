@@ -7,7 +7,9 @@
 **Goal:** One goal method hides four subsystem classes.
 
 **Build:**
-1. `playground/ChargerFacadeDemo.java`: subsystems `PowerSupply` (`enable()`), `Controller` (`setVoltage(double)`, `setCurrent(double)`), `Charger` (`startCharge()`, `stopCharge()`).
+In Eclipse, put this class in package `ex18` of your `playground` project (right-click `ex18` ▸ New ▸ Class; run with Run As ▸ Java Application).
+
+1. Create class `ChargerFacadeDemo` in package `ex18`: subsystems `PowerSupply` (`enable()`), `Controller` (`setVoltage(double)`, `setCurrent(double)`), `Charger` (`startCharge()`, `stopCharge()`).
 2. `ChargerFacade.charge(double volts, double amps)` — enables supply, sets voltage/current, starts charge.
 3. `ChargerFacade.stop()` — stops charge, disables supply.
 4. A `Driver` client calls only `charge`/`stop`; assert by code (no import of subsystems).

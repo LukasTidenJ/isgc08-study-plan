@@ -7,7 +7,9 @@
 **Goal:** Wrap a temperature sensor that speaks Fahrenheit and integers.
 
 **Build:**
-1. `playground/SensorAdapter.java`: Adaptee `class OldThermometer { int readingFahrenheitTenths() }` (−40°F = −400 tenths).
+In Eclipse, put this class in package `ex16` of your `playground` project (right-click `ex16` ▸ New ▸ Class; run with Run As ▸ Java Application).
+
+1. Create class `SensorAdapter` in package `ex16`: Adaptee `class OldThermometer { int readingFahrenheitTenths() }` (−40°F = −400 tenths).
 2. Target `interface Sensor { double celsius(); }`.
 3. Adapter `ThermometerAdapter implements Sensor`: convert tenths-of-F → °C: `(tenths / 10.0 - 32) * 5 / 9`.
 4. Test: an adaptee that returns `2120` (212°F) → `100.0 °C`; `320` → `0.0`; `-400` → `-40.0`.

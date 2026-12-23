@@ -1,21 +1,16 @@
 # 02 — OO theory, the Java way
 
-**Goal:** Understand the object-oriented words — class, object, encapsulation, inheritance, composition, polymorphism — by typing tiny Java programs that each add **one** word.
+**Goal:** Understand the object-oriented words — class, object, encapsulation, inheritance, composition, polymorphism — by typing tiny Java programs in Eclipse that each add **one** word.
 
 **Before this:** `lessons/01-setup-and-first-diagram.md` — you have a working diagrams folder and repo.
 
-> **Never written Java?** Good — this lesson starts with a 5-line program. No Java knowledge is assumed. Every step is typed, compiled and run before the next one.
+> **Never written Java?** Good — this lesson starts with a 5-line program. No Java knowledge is assumed. Every step is typed, saved and run before the next one.
 
 **Time:** 45–60 min (most of it typing and running, not reading).
 
 ---
 
-> **Start in 2 minutes:** In Terminal:
-> ```bash
-> D="$HOME/Documents/Skola/ISGC08 java och UML"
-> mkdir -p "$D/playground" && cd "$D/playground"
-> ```
-> You're now standing in the folder where this lesson's Java files live. Step 1 is 5 lines away.
+> **Start in 2 minutes:** Open Eclipse (workspace `~/eclipse-workspace`). In Step 1 you'll make the project `playground`, the package `lesson02` and the class `Hello` — the exact clicks are in [eclipse-basics.md](../eclipse-basics.md) §0–4.
 
 ## The idea
 
@@ -35,7 +30,7 @@ Read this once, then learn it by typing. Each word below has its own tiny progra
 The one sentence the whole course rests on:
 
 ```java
-Animal a = new Dog("Rex");   // variable declared Animal, object inside is a Dog
+Animal a = new Dog("Rex");   // variable type Animal, object is a Dog
 a.speak();                   // which speak() runs? Dog's! not Animal's
 ```
 
@@ -47,20 +42,13 @@ The variable's type is the **static type** (`Animal`) — it only decides that t
 
 ## Type it — six tiny steps
 
-You'll use the same three terminal commands every time. From `$D/playground`:
+How every step works in Eclipse: in the left panel (**Package Explorer**) right-click the package `lesson02` ▸ **New ▸ Class** ▸ type the name ▸ **Finish**. Eclipse opens the file with a first line `package lesson02;` — **keep that line**, delete the generated class skeleton, and paste the code from the lesson below it. Save (**⌘S**), then **right-click inside the editor ▸ Run As ▸ Java Application**. Output appears in the **Console** tab at the bottom. That's the whole loop — no terminal, no separate compiling.
 
-```bash
-javac Hello.java      # compiles the text file into Hello.class
-java Hello            # runs it
-```
+*(First class? The clicks are spelled out in [eclipse-basics.md](../eclipse-basics.md) §2–4.)*
 
-If you open a new terminal, get back in with:
+**Step 1 — the smallest Java program there is.**
 
-```bash
-cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
-```
-
-**Step 1 — the smallest Java program there is.** Create `playground/Hello.java`:
+First, once: **File ▸ New ▸ Java Project** ▸ name `playground` ▸ untick "Create module-info.java" ▸ **Finish**. Then right-click `src` ▸ **New ▸ Package** ▸ `lesson02`. Then right-click `lesson02` ▸ **New ▸ Class** ▸ Name `Hello` ▸ **Finish**. Paste:
 
 ```java
 public class Hello {
@@ -70,22 +58,21 @@ public class Hello {
 }
 ```
 
-Run it:
+Run it: right-click in the editor ▸ **Run As ▸ Java Application**.
 
-```bash
-javac Hello.java
-java Hello
-```
-
-*You should see:*
+*You should see* in the Console:
 
 ```
 Hello from Java
 ```
 
-Two copy-me rules: the **file name matches the class name** (`Hello.java` holds `public class Hello`), and `main` is where the program starts. Ignore `static` for now — every program has that line.
+Three copy-me rules:
 
-**Step 2 — a class with a field and a method.** Create `playground/Dog.java`:
+- Eclipse wrote `package lesson02;` at the top. Leave it — every lesson has its own package (`lesson06`, `lesson08`, …) so classes from different lessons can't collide. Lesson 07 explains packages properly.
+- The **file name matches the class name** (`Hello.java` holds `public class Hello`) — Eclipse names the file for you when you create the class.
+- `main` is where the program starts. Ignore `static` for now — every program has that line.
+
+**Step 2 — a class with a field and a method.** Right-click package `lesson02` ▸ New ▸ Class ▸ Name `Dog`. Paste:
 
 ```java
 public class Dog {
@@ -102,16 +89,13 @@ public class Dog {
 }
 ```
 
-```bash
-javac Dog.java
-java Dog
-```
+Run `Dog` (right-click in the editor ▸ Run As ▸ Java Application — *the class in the editor*, because this project now has two classes with `main`).
 
 *You should see:* `Rex: woof`.
 
 `Dog` is the recipe. `new Dog()` makes one actual dog. `d.speak()` calls its method. The dot means "ask this object".
 
-**Step 3 — two objects each have their own fields.** Replace the whole of `Dog.java`:
+**Step 3 — two objects each have their own fields.** Open `Dog.java` (double-click it in Package Explorer) and replace the class body below the `package lesson02;` line with:
 
 ```java
 public class Dog {
@@ -132,10 +116,7 @@ public class Dog {
 }
 ```
 
-```bash
-javac Dog.java
-java Dog
-```
+Save, run `Dog`.
 
 *You should see:*
 
@@ -170,10 +151,7 @@ public class Dog {
 }
 ```
 
-```bash
-javac Dog.java
-java Dog
-```
+Save, run `Dog`.
 
 *You should see:*
 
@@ -182,26 +160,40 @@ Rex: woof
 Rex
 ```
 
-**Step 5 — inheritance + polymorphism.** Create `playground/AnimalDemo.java`. One file can hold several classes; only the `public` one has to match the file name:
+**Step 5 — inheritance + polymorphism.** Now `Dog` gets promoted to a real pet family. Create three new classes in package `lesson02` and edit `Dog.java`:
+
+1. New class `Animal`:
 
 ```java
-class Animal {
+public class Animal {
     private String name;
     Animal(String name) { this.name = name; }
     String name() { return name; }
     void speak() { System.out.println(name() + " makes a sound"); }
 }
+```
 
-class Dog extends Animal {                       // Dog IS an Animal
-    Dog(String name) { super(name); }            // super(name) = run Animal's constructor
-    void speak() { System.out.println(name() + ": woof"); }
-}
+2. New class `Cat`:
 
-class Cat extends Animal {
+```java
+public class Cat extends Animal {
     Cat(String name) { super(name); }
-    void speak() { System.out.println(name() + ": meow"); }
+    @Override void speak() { System.out.println(name() + ": meow"); }
 }
+```
 
+3. Open `Dog.java` and replace everything below the `package lesson02;` line with (its `main` moves to `AnimalDemo` next, and `Dog` gains `extends Animal`):
+
+```java
+public class Dog extends Animal {              // Dog IS an Animal
+    Dog(String name) { super(name); }          // super(name) = run Animal's constructor
+    @Override void speak() { System.out.println(name() + ": woof"); }
+}
+```
+
+4. New class `AnimalDemo`:
+
+```java
 public class AnimalDemo {
     public static void main(String[] args) {
         Animal a = new Dog("Rex");               // variable type Animal, object is a Dog
@@ -210,10 +202,7 @@ public class AnimalDemo {
 }
 ```
 
-```bash
-javac AnimalDemo.java
-java AnimalDemo
-```
+Run `AnimalDemo`.
 
 *You should see:* `Rex: woof`.
 
@@ -224,30 +213,22 @@ Read the two lines in `main` again, slowly:
 
 The object's real class decides. That's polymorphism.
 
-**Now try to break it:** in `AnimalDemo`'s `main`, add the line `a.name = "Bosse";` just before `a.speak()` and compile again. `javac` says:
+**Now try to break it:** in `AnimalDemo`, add the line `a.name = "Bosse";` just before `a.speak()`. Eclipse underlines `name` in red — hover it (or open the **Problems** tab): `The field Animal.name is not visible`. That's the point: `AnimalDemo` lives *outside* `Animal`, so it can't touch the `private` field — outside code goes through the methods the class offers (`name()`, `speak()`). Delete the broken line again.
 
-```
-error: name has private access in Animal
-```
-
-That error is the point: `main` lives *outside* `Animal`, so it can't touch the `private` field — outside code goes through the methods the class offers (`name()`, `speak()`). Delete the broken line again.
-
-
-**Step 6 — polymorphism in a loop.** Change `main` in `AnimalDemo.java` to:
+**Step 6 — polymorphism in a loop.** Replace `AnimalDemo.java` with:
 
 ```java
+public class AnimalDemo {
     public static void main(String[] args) {
         Animal[] all = { new Dog("Fido"), new Cat("Misse") };
         for (Animal x : all) {
             x.speak();                           // one line, no if, no instanceof
         }
     }
+}
 ```
 
-```bash
-javac AnimalDemo.java
-java AnimalDemo
-```
+Run `AnimalDemo`.
 
 *You should see:*
 
@@ -258,11 +239,20 @@ Misse: meow
 
 The loop only knows `Animal` — it has never heard of `Cat`.
 
-**Now change one thing:** add a third class `Snake extends Animal` whose `speak()` prints `"hiss"`, and put `new Snake("Kaa")` in the array. Notice you did **not** touch the loop. That's polymorphism: the loop never learned the name `Snake`.
+**Now change one thing:** create a new class `Snake` and add `new Snake("Kaa")` to the array in `AnimalDemo`:
+
+```java
+public class Snake extends Animal {
+    Snake(String name) { super(name); }
+    @Override void speak() { System.out.println(name() + ": hiss"); }
+}
+```
+
+Notice you did **not** touch the loop. That's polymorphism: the loop never learned the name `Snake`.
 
 ## Exercise — build it yourself
 
-A tiny bank: one base class and two subclasses. Create `playground/AccountDemo.java` with this starter — the first class is written for you, fill in the rest.
+A tiny bank: one base class and two subclasses. Create a new class `AccountDemo` in package `lesson02` with this starter — the first class is written for you, fill in the rest.
 
 ```java
 class Account {
@@ -293,7 +283,7 @@ public class AccountDemo {
 }
 ```
 
-5. Run it (`javac AccountDemo.java` then `java AccountDemo`). *You should see:*
+5. Run `AccountDemo` (right-click in the editor ▸ Run As ▸ Java Application). *You should see:*
 
    ```
    savings: 10200 cents
@@ -324,7 +314,7 @@ Account <|-- CheckingAccount
 
 </details>
 
-7. Render it (`java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/account-class.puml"`) and embed it in your README with a caption:
+7. Render it: open the `.puml` in SproutStudio ▸ menu ▸ **Export ▸ SVG** (it writes `account-class.svg` next to the `.puml`), and embed it in your README with a caption:
    `*Analysis · class diagram · accounts*`.
 
 **Rules:** `balance` is `private`. No `if` checking the account type. The two `<|--` arrows stay in the diagram.
@@ -373,7 +363,7 @@ public class AccountDemo {
 
 *If you can't say one of these out loud without notes, go back to the section named in it.*
 
-- Compile and run a Java program from the terminal (`javac File.java`, `java Class`).
+- Create a class in Eclipse and run it (right-click ▸ Run As ▸ Java Application); read errors from the red underlines/Problems tab.
 - Explain class vs object, field, method, encapsulation, inheritance, composition and polymorphism with a Java example.
 - Predict which `speak()` runs, using "the object's real class decides".
 - Read an inheritance class diagram (`<|--`) and draw one.

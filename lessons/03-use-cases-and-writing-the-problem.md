@@ -69,7 +69,7 @@ Member -- UC1
 
 ![Use-case diagram — Use-case diagrams & writing the problem textually (1)](../diagrams/lesson-03-use-cases-and-writing-the-problem-1.svg)
 
-Render: `java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/library-use-case.puml"` and open the `.svg`.
+Render: open `library-use-case.puml` in SproutStudio ▸ menu ▸ **Export ▸ SVG** (writes `library-use-case.svg` next to it) and open the `.svg`.
 *You should see:* a stick figure `Member`, a box titled "Library system" with one oval, and a line between them.
 
 **Step 2 — more use cases.** Add three ovals inside the rectangle and one line per use case:

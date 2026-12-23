@@ -2,14 +2,14 @@
 
 **Allowed concepts:** lessons 00–06 — interfaces, abstract classes, `implements`, `extends`, polymorphism, default methods, functional interfaces (one-method interfaces + lambdas), class-diagram `..|>`.
 
-No collections (08) — use arrays. No Swing (09). Code goes in `playground/`.
+No collections (08) — use arrays. No Swing (09). In Eclipse, put these classes in package `ex06` of your `playground` project (right-click `ex06` ▸ New ▸ Class; run with Run As ▸ Java Application).
 
 ## Exercise 1 — A `Saveable` mixin
 
 **Goal:** Give saving to classes that already share an abstract superclass.
 
 **Build:**
-1. `playground/SaveableDemo.java`: `abstract class Figure { abstract double area(); }`, two subclasses `Square` and `Circle`.
+1. Create class `SaveableDemo` in package `ex06`: `abstract class Figure { abstract double area(); }`, two subclasses `Square` and `Circle`.
 2. Add `interface Saveable { String serialize(); }` and make **both** figures implement it without editing `Figure`.
 3. Add `static void saveAll(Saveable[] items)` that prints each `serialize()` with `System.out.println`.
 4. `main`: a `Figure[]` array and a `Saveable[]` array, print both.

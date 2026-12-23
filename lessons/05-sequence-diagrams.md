@@ -61,7 +61,7 @@ User -> M : insert coin
 
 ![Sequence diagram — Sequence diagrams (2)](../diagrams/lesson-05-sequence-diagrams-2.svg)
 
-Render (`java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/practice-sequence.puml"`) and open the `.svg`.
+Render (open `practice-sequence.puml` in SproutStudio ▸ menu ▸ **Export ▸ SVG**) and open the `.svg`.
 *You should see* `User` and `:Machine` across the top, and one solid arrow from User to `:Machine` with `insert coin` on it.
 
 **Step 2 — a third participant and an answer.**

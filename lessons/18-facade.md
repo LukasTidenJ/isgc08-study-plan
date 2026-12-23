@@ -71,13 +71,7 @@ TheaterFacade --> Lights
 
 ## Type it — build it up
 
-One file `playground/TheaterDemo.java`: the four subsystem classes first, then `TheaterFacade`, then `public class TheaterDemo` with `main`. In the playground folder:
-
-```bash
-cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
-javac TheaterDemo.java
-java TheaterDemo
-```
+Everything goes in package **`lesson18`** of your `playground` project, one file `TheaterDemo.java`: the four subsystem classes first, then `TheaterFacade`, then `public class TheaterDemo` with `main`. Create class `TheaterDemo` with right-click `lesson18` ▸ **New ▸ Class**, replace what Eclipse generated below the `package lesson18;` line with the classes, save (⌘S) and run `TheaterDemo` (right-click in the editor ▸ **Run As ▸ Java Application**).
 
 **Step 1 — the subsystem (4 classes, each with 2–3 small methods).**
 
@@ -163,7 +157,7 @@ Run it — identical output, but now the **client is two lines** and knows **no*
 
 ## Exercise — build it yourself
 
-A **computer start-up** facade (`playground/ComputerFacadeDemo.java`).
+A **computer start-up** facade — class `ComputerFacadeDemo` in package `lesson18`.
 
 1. Subsystem classes: `Cpu { void freeze(); void jump(long pos); void execute(); }`, `Memory { void load(long pos, byte[] data); }`, `HardDrive { byte[] read(long sector, int size); }` — just `println` inside each.
 2. `ComputerFacade.start()`: `cpu.freeze(); memory.load(0, disk.read(0, 1024)); cpu.jump(0); cpu.execute();`. `shutdown()`: a second short sequence.

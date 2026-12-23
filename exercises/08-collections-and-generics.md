@@ -2,14 +2,14 @@
 
 **Allowed concepts:** lessons 00–08 — `List`, `ArrayList`, `LinkedList`, `Vector`, `Set`, `HashSet`, `Map`, `HashMap`, `TreeMap`, `Comparator`, generics, `equals`/`hashCode`, `removeIf`.
 
-Code goes in `playground/`. In that folder: `javac File.java`, then `java Class`.
+In Eclipse, put these classes in package `ex08` of your `playground` project (right-click `ex08` ▸ New ▸ Class; run with Run As ▸ Java Application).
 
 ## Exercise 1 — Timing and choosing
 
 **Goal:** Feel the difference between `ArrayList`, `LinkedList` and `Vector`.
 
 **Build:**
-1. `playground/ListBench.java`: a `static void bench(String kind, List<String> list)` that inserts 100 000 strings at **index 0** and 100 000 at the **end**, timing each with `System.nanoTime()` and printing a line per kind.
+1. Create class `ListBench` in package `ex08`: a `static void bench(String kind, List<String> list)` that inserts 100 000 strings at **index 0** and 100 000 at the **end**, timing each with `System.nanoTime()` and printing a line per kind.
 2. `main` calls it three times: `bench("ArrayList", new ArrayList<>());`, then `LinkedList`, then `Vector`.
 3. Run it. Read: `LinkedList` wins at index 0, `ArrayList` wins at the end, `Vector` is slower than `ArrayList` at both.
 4. Write 3 sentences explaining which operation is O(1) vs O(n) for each and why `Vector` is legacy.
@@ -22,7 +22,7 @@ Code goes in `playground/`. In that folder: `javac File.java`, then `java Class`
 **Goal:** Sort a list of employees by two keys, both directions.
 
 **Build:**
-1. `playground/Comparators.java`: a plain `class Employee` with `private final String name, dept; private final int salary;` getters `name()`, `dept()`, `salary()` and a `toString()`.
+1. Create class `Comparators` in package `ex08`: a plain `class Employee` with `private final String name, dept; private final int salary;` getters `name()`, `dept()`, `salary()` and a `toString()`.
 2. Put 6 employees in an `ArrayList<Employee>` (2 depts).
 3. Sort by salary descending: `es.sort((a, b) -> b.salary() - a.salary());` — print.
 4. Sort by dept A→Z, then salary high→low in **one** lambda: first `int c = a.dept().compareTo(b.dept()); if (c != 0) return c;` then `return b.salary() - a.salary();` — print.

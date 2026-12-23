@@ -33,15 +33,9 @@ Plus the guideline **Don't talk to strangers** (a.k.a. Law of Demeter): a method
 
 The fee problem from lesson 13: `Ticket` doesn't own the rate table and shouldn't learn it.
 
-All the classes in this lesson go in **one file**, `playground/GarageFee.java`, in this order: `FeeTable`, `SeasonRates`, `Garage`, `Ticket`, and last `public class GarageFee` with `main`. Only the class whose name matches the file name gets `public`; the others stay plain. In the playground folder:
+All the classes in this lesson go in **one file**, `GarageFee.java`, in package **`lesson14`** of your `playground` project, in this order: `FeeTable`, `SeasonRates`, `Garage`, `Ticket`, and last `public class GarageFee` with `main`. Only the class whose name matches the file name gets `public`; the others stay plain. In Eclipse: right-click package `lesson14` ▸ **New ▸ Class** ▸ `GarageFee` ▸ Finish. Eclipse opens a file with `package lesson14;` on line 1 — replace everything below that line with the classes as you build them, save (⌘S), and run `GarageFee` (right-click in the editor ▸ **Run As ▸ Java Application**).
 
-```bash
-cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
-javac GarageFee.java
-java GarageFee
-```
-
-**Step 1 — the abstraction (Pure Fabrication).** Start `playground/GarageFee.java` with:
+**Step 1 — the abstraction (Pure Fabrication).** Paste this below the `package lesson14;` line:
 
 ```java
 interface FeeTable {                               // invented class — not a domain concept
@@ -92,7 +86,7 @@ public class GarageFee {
 }
 ```
 
-Put the four classes in that one file and compile it (`javac GarageFee.java`). *Expected:* `3000` twice.
+The file now holds `FeeTable`, `SeasonRates`, `Garage`, `Ticket` and (at the bottom) `public class GarageFee`. Run `GarageFee`. *Expected:* `3000` twice.
 
 **Step 4 — a new season without touching `Garage`.** Add a second class in the same file:
 

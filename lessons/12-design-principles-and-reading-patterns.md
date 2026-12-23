@@ -45,9 +45,9 @@ Read it in that order: Intent + Motivation give you *the idea*, Participants + C
 
 ## Type it — build it up
 
-In the playground folder, compile and run is always `cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"` once, then `javac TaxDemo.java` and `java TaxDemo`.
+Everything in this lesson goes in package **`lesson12`** of your `playground` project. Create each class with right-click `lesson12` ▸ **New ▸ Class**, paste the code below Eclipse's `package lesson12;` line, save (⌘S) and run with right-click in the editor ▸ **Run As ▸ Java Application**.
 
-**Step 1 — feel an OCP violation.** Put this in `playground/TaxDemo.java`:
+**Step 1 — feel an OCP violation.** Create class `TaxDemo` in package `lesson12`:
 
 ```java
 public class TaxDemo {
@@ -106,7 +106,7 @@ Three new things in that code, all worth one line each:
 
 Same output for the first two, new type added without touching `tax()`. (You may prefer an `interface` with three small implementing classes — same idea, a bit more typing.)
 
-**Step 3 — feel an LSP violation.** `playground/LspDemo.java`:
+**Step 3 — feel an LSP violation.** Create class `LspDemo` in package `lesson12`:
 
 ```java
 class Rectangle {

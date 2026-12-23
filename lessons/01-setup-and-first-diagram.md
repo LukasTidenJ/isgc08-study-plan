@@ -35,7 +35,7 @@ README.md       <- the page; one line embeds hello.svg so it shows as a picture
 |---|---|
 | Your notes repo (root) | `~/Documents/Skola/ISGC08 java och UML` |
 | Diagrams | `~/Documents/Skola/ISGC08 java och UML/diagrams` |
-| `plantuml.jar` (the PlantUML program, already installed) | `~/tools/plantuml.jar` |
+| `plantuml.jar` (the PlantUML engine; SproutStudio bundles its own — you only need this file for the optional terminal route) | `~/tools/plantuml.jar` |
 
 The folder name has a **space**, so always wrap the path in quotes: `"$HOME/Documents/Skola/ISGC08 java och UML/diagrams"`. A plain `diagrams/hello.puml` only works when the terminal is standing in the folder that contains `diagrams/`.
 
@@ -51,14 +51,14 @@ Then `"$D/diagrams/hello.puml"` means your diagram file until you close the term
 
 Do these in order, and look at the result after each step. If a step looks different from the "you should see" line, stop there and fix that step before moving on.
 
-**Step 1 — check the program is there.** Open Terminal (Spotlight `⌘Space` → "Terminal") and type:
+**Step 1 — open Terminal and set the short name.** Open Terminal (Spotlight `⌘Space` → "Terminal") and type:
 
 ```bash
 D="$HOME/Documents/Skola/ISGC08 java och UML"
 ls ~/tools/plantuml.jar
 ```
 
-*You should see:* `/Users/lukastidenjonsson/tools/plantuml.jar`.
+*You should see:* `/Users/lukastidenjonsson/tools/plantuml.jar` (that's the PlantUML engine — you won't need to call it in this lesson, SproutStudio does the rendering).
 
 **Step 2 — make the diagrams folder and the text file.** Copy-paste this whole block:
 
@@ -79,20 +79,15 @@ open -a SproutStudio "$D/diagrams/hello.puml"
 
 You should see three lines of text: `@startuml`, `Alice -> Bob : hello toolchain`, `@enduml`. Every PlantUML file starts with `@startuml` and ends with `@enduml`.
 
-**Step 3 — turn the text into a picture.** Back in the terminal:
-
-```bash
-java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/hello.puml"
-ls "$D/diagrams"
-```
-
-*You should see:* two files, `hello.puml` and `hello.svg`. Look at the picture:
+**Step 3 — turn the text into a picture.** In SproutStudio (the file is open): menu ▸ **Export ▸ SVG**. It writes `hello.svg` next to `hello.puml`. Check in Finder (or `ls "$D/diagrams"`) — two files, `hello.puml` and `hello.svg`. Open `hello.svg`:
 
 ```bash
 open "$D/diagrams/hello.svg"
 ```
 
 You should see a small diagram: the boxes **Alice** and **Bob** with one arrow from Alice to Bob labelled `hello toolchain`.
+
+*(From here on, "render" always means SproutStudio's **Export ▸ SVG** — that's how every lesson produces its picture. If you ever prefer a terminal: `java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/hello.puml"` does exactly the same thing.)*
 
 **Step 4 — put the picture in a README.** Copy-paste:
 
@@ -133,8 +128,6 @@ gh repo create isgc08-notes --public --source=. --remote=origin --push
 
 **Step 6 — check on GitHub.** Open the URL it printed (or `https://github.com/LukasTidenJ/isgc08-notes`). You should see the README with the little Alice→Bob picture. If you only see a row of raw text or a broken-image icon, the file didn't get committed or the path is wrong — run `git status` and `ls "$D/diagrams"`.
 
-> Don't want to touch the terminal for every render? You already have SproutStudio: it can export an `.svg` sitting next to your `.puml` (menu → Export → SVG). The terminal command above is the one we'll use in lessons, because it's the same every time.
-
 ## Exercise — build it yourself
 
 Make a **second** diagram, your own, and get it onto GitHub. No syntax to invent — copy, change two words.
@@ -145,7 +138,7 @@ Make a **second** diagram, your own, and get it onto GitHub. No syntax to invent
    cp diagrams/hello.puml diagrams/hello2.puml
    ```
 2. Open `diagrams/hello2.puml` in SproutStudio. Change `Alice` to your own name and `Bob` to a friend's name; change `hello toolchain` to `Hej!`. Save (`⌘S`).
-3. Render it: `java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/hello2.puml"`. Open the `.svg` to check.
+3. Render it: in SproutStudio menu ▸ **Export ▸ SVG** (it writes `hello2.svg` next to `hello2.puml`). Open the `.svg` to check.
 4. Add this to `README.md` **under** the first diagram (keep the first one):
 
    ```markdown
@@ -195,11 +188,9 @@ README section (both diagrams):
 *Demo · sequence diagram · my first change*
 ```
 
-Commands that work from anywhere:
+Render `hello2.puml` in SproutStudio (**Export ▸ SVG**), then commit from the terminal:
 
 ```bash
-D="$HOME/Documents/Skola/ISGC08 java och UML"
-java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/hello2.puml"
 cd "$D" && git add diagrams/ README.md && git commit -m "diagrams: hello2 with my name" && git push
 ```
 

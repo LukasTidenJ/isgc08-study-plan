@@ -1,6 +1,6 @@
 # 01 — Extra exercises
 
-**Allowed concepts:** lessons 00–01 — the diagrams folder, PlantUML render, `.svg` + `.puml`, embedding in `README.md`, commit + push.
+**Allowed concepts:** lessons 00–01 — the diagrams folder, SproutStudio export (`.puml` → `.svg`), embedding in `README.md`, commit + push.
 
 Same tiny sequence diagram as in the lesson — you only change names and text. No class diagrams yet (that's lesson 04).
 
@@ -11,7 +11,7 @@ Same tiny sequence diagram as in the lesson — you only change names and text. 
 **Build:**
 1. `cd "$D"` and copy: `cp diagrams/hello.puml diagrams/card.puml`.
 2. Open `diagrams/card.puml` in SproutStudio. Make it say `YourName -> Friend : Hej från mig!` (keep `@startuml` and `@enduml`).
-3. Render: `java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/card.puml"`.
+3. Render: open `card.puml` in SproutStudio ▸ menu ▸ **Export ▸ SVG** (writes `card.svg` next to it).
 4. Open the `.svg` — check both names are there.
 5. Add to `README.md` (with a caption):
    ```markdown
@@ -35,14 +35,15 @@ Same tiny sequence diagram as in the lesson — you only change names and text. 
 
 **Rules:** use one `->` and one `-->` at least.
 
-## Exercise 3 — The "No file found" fix (bonus)
+## Exercise 3 — Why relative paths break (bonus)
 
-**Goal:** Learn why a relative path sometimes fails, so it never surprises you again.
+**Goal:** See why a relative path only works from the right folder — you'll hit the same thing with git and `$D`.
 
 **Build:**
-1. In the terminal, from your home folder (`cd ~`), run `java -jar ~/tools/plantuml.jar -tsvg diagrams/hello.puml`. You should get "No file found" — because you're in `~`, where there is no `diagrams/` folder.
-2. Run the same command with the full path: `java -jar ~/tools/plantuml.jar -tsvg "$HOME/Documents/Skola/ISGC08 java och UML/diagrams/hello.puml"`. Works.
-3. Write two sentences in `notes/ex01.md` explaining the difference between `diagrams/hello.puml` and `"$D/diagrams/hello.puml"`.
+1. Open Terminal and go to your home folder: `cd ~`.
+2. Run `ls diagrams` → `ls: diagrams: No such file or directory` — there is no `diagrams/` folder in `~`.
+3. Run the same listing with the full path: `ls "$HOME/Documents/Skola/ISGC08 java och UML/diagrams"` → the files appear. (Once you've set `D`, that's `ls "$D/diagrams"`.)
+4. Write two sentences in `notes/ex01.md` explaining the difference between `diagrams` and `"$D/diagrams"` — and why the quotes are needed.
 
 **Rules:** no files changed in this exercise.
 

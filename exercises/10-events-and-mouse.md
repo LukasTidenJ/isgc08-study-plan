@@ -2,12 +2,14 @@
 
 **Allowed concepts:** lessons 00–10 — `ActionListener` (lambda/anonymous/inner class), `MouseAdapter`, `MouseMotionAdapter`, `KeyStroke` accelerators, `WindowAdapter`, `DocumentListener`, `JOptionPane`, `JFileChooser`, `repaint`, fields for gesture state.
 
+In Eclipse, put these classes in package `ex10` of your `playground` project (right-click `ex10` ▸ New ▸ Class; run with Run As ▸ Java Application).
+
 ## Exercise 1 — Move a rectangle by dragging
 
 **Goal:** Press *inside* the rectangle and drag it; the rectangle follows.
 
 **Build:**
-1. `playground/DragRect.java`: a `JPanel` holding one `Rectangle rect = new Rectangle(100, 100, 120, 80)`.
+1. Create class `DragRect` in package `ex10`: a `JPanel` holding one `Rectangle rect = new Rectangle(100, 100, 120, 80)`.
 2. `mousePressed`: if `rect.contains(e.getPoint())` store `offset = e.getPoint() - rect.topLeft` (store two ints or a `Point`), else set a `dragging = false` flag.
 3. `mouseDragged`: only if dragging, set `rect.setLocation(e.getX() - offX, e.getY() - offY)` and `repaint()`.
 4. `mouseReleased`: clear the flag.
@@ -20,7 +22,7 @@
 **Goal:** Five menu items and buttons with zero `if (e.getSource() == ...)`.
 
 **Build:**
-1. `playground/CommandTable.java`: a window with buttons `Öppna`, `Spara`, `Nytt`, `Avsluta`, `Hjälp` and a status label.
+1. Create class `CommandTable` in package `ex10`: a window with buttons `Öppna`, `Spara`, `Nytt`, `Avsluta`, `Hjälp` and a status label.
 2. Build a `Map<String, Runnable>` mapping each button's action command text to its behaviour (all set the status label except `Avsluta`).
 3. One shared `ActionListener` looks up `e.getActionCommand()` in the map and runs (or shows "okänd" if missing).
 4. Add a 6th button and change **no** existing handler — only the registration.
@@ -33,7 +35,7 @@
 **Goal:** Ask before the window closes; stay open unless the user confirms.
 
 **Build:**
-1. `playground/CloseGuard.java`: `JFrame` with `setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE)`.
+1. Create class `CloseGuard` in package `ex10`: a `JFrame` with `setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE)`.
 2. A `WindowAdapter` overriding `windowClosing` that calls `JOptionPane.showConfirmDialog(frame, "Stänga?", "Osparat", JOptionPane.YES_NO_CANCEL_OPTION)`.
 3. `YES` → `frame.dispose()`; `NO`/`CANCEL` → do nothing (window stays open). Print which constant came back during testing.
 4. Click the X twice: first NO (still there), then YES (closes).

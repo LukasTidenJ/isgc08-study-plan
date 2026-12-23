@@ -11,9 +11,9 @@ This is a self-study course for **ISGC08 Designmönster, Java och UML** (7.5 hp,
 ## Start here
 
 1. **JDK** — Java 25 is already on this machine (`java -version`). Any JDK 17+ works.
-2. **Eclipse IDE for Java Developers** — <https://www.eclipse.org/downloads/packages/>. Eclipse is **required** at the oral exam, so use it from day 1.
+2. **Eclipse IDE for Java Developers** — <https://www.eclipse.org/downloads/packages/>. **All the Java in lessons 02–19 is written and run in Eclipse** (right-click ▸ Run As ▸ Java Application — no `javac`/`java` in a terminal). Eclipse is also **required** at the oral exam, so you're using it from day 1.
 3. **git + GitHub** — installed (`git 2.54`, `gh` signed in as `LukasTidenJ`).
-4. **PlantUML** — already installed at `~/tools/plantuml.jar` (v1.2026.10). Optional: the PlantUML plugin for Eclipse, update site <https://plantuml.github.io/plantuml-eclipse/>.
+4. **Diagrams** — **SproutStudio** (already installed and the default app for `.puml`): open the `.puml` and use **menu ▸ Export ▸ SVG** — the `.svg` lands next to it. (The PlantUML engine is also at `~/tools/plantuml.jar`; optional Eclipse plugin: <https://plantuml.github.io/plantuml-eclipse/>.)
 5. **Clone this repo** (already at `~/Documents/Skola/ISGC08 java och UML/isgc08-study-plan`):
    ```bash
    git clone git@github.com:LukasTidenJ/isgc08-study-plan.git
@@ -26,17 +26,13 @@ These are the exact paths the lessons use. The folder name contains a **space**,
 
 | What | Path |
 |---|---|
-| **Notes repo** (root: `README.md`, `notes/`, `playground/`) | `~/Documents/Skola/ISGC08 java och UML` |
+| **Notes repo** (root: `README.md`, `notes/`) | `~/Documents/Skola/ISGC08 java och UML` |
 | **Diagrams** (every `.puml` + rendered `.svg`) | `~/Documents/Skola/ISGC08 java och UML/diagrams` |
 | **`plantuml.jar`** | `~/tools/plantuml.jar` |
-| Practice code (`playground/`, git-ignored) | `~/Documents/Skola/ISGC08 java och UML/playground` |
+| **Eclipse project `playground`** (all lesson Java; one package per lesson) | `~/eclipse-workspace/playground` |
 | This study plan (own repo, ignored by your notes repo) | `~/Documents/Skola/ISGC08 java och UML/isgc08-study-plan` |
 
-Render any diagram from anywhere — the `.svg` lands next to the `.puml`:
-
-```bash
-java -jar ~/tools/plantuml.jar -tsvg "$HOME/Documents/Skola/ISGC08 java och UML/diagrams/hello.puml"
-```
+Render a diagram: open the `.puml` in SproutStudio ▸ menu ▸ **Export ▸ SVG** — the `.svg` lands next to the `.puml`. (The same thing from a terminal, if you ever want it: `java -jar ~/tools/plantuml.jar -tsvg "$HOME/Documents/Skola/ISGC08 java och UML/diagrams/hello.puml"`.)
 
 6. **Barely know Java?** You need no Java at all before lesson 02 — it starts with a 5-line `Hello` program and adds **one thing per step**; the Java lessons 06–19 are the same kind of build-along. Keep [`java-primer.md`](java-primer.md) open in a tab and read a section when a lesson links to it (arrays, `List`, lambdas, `toString`/`equals`, reading compiler errors). Eclipse clicks are in [`eclipse-basics.md`](eclipse-basics.md); error messages are in [`troubleshooting.md`](troubleshooting.md).
 7. **Never drawn a UML diagram before? Start with [`lessons/00-uml-from-zero.md`](lessons/00-uml-from-zero.md).** It's 25 minutes of just *looking* at three pictures — no software, no syntax. Then open **`lessons/01-setup-and-first-diagram.md`** and follow it. Do not read ahead.
@@ -53,7 +49,7 @@ Every lesson has the same shape:
 |---|---|
 | **Start in 2 minutes** | One tiny concrete action at the top of each lesson — do it before you read anything. It removes the "where do I even begin" step. |
 | **The idea** | Read 3–5 short paragraphs. One new concept only. |
-| **Type it** | Make the small example yourself — a `.puml` diagram or a Java class. Run or render it. Change one thing. |
+| **Type it** | Make the small example yourself — a `.puml` diagram or a Java class. Render it in SproutStudio (Export ▸ SVG) or run it in Eclipse (right-click ▸ Run As ▸ Java Application). Change one thing. |
 | **Exercise** | Build one slightly bigger thing using only what you have learned. |
 | **Solution** | Compare after you finish. Read the **Why it works** bullets. |
 | **Check yourself** | Two quick questions with answers. |
@@ -79,7 +75,7 @@ Use them when the lesson exercise felt short, or when you want one more rep befo
 
 > **Go slow here.** Lessons 00–05 assume you have never seen a UML diagram. Lesson 00 is reading only; lesson 01 is just getting one picture onto GitHub; lessons 03–05 each build **one diagram type, one small step at a time**. If a lesson feels like too much, stop after *Type it* and come back tomorrow.
 >
-> **And the Java lessons assume no Java.** Lesson 02 starts with a 5-line program and adds one OO word per step; lessons 06–10 each start with the smallest file that runs and grow it step by step; 11–19 keep the same rhythm. Every `Type it` block is meant to be typed, compiled and run **before** you read the next step.
+> **And the Java lessons assume no Java.** Lesson 02 starts with a 5-line program and adds one OO word per step; lessons 06–10 each start with the smallest file that runs and grow it step by step; 11–19 keep the same rhythm. Every `Type it` block is meant to be typed into Eclipse and run (right-click ▸ Run As ▸ Java Application) **before** you read the next step. There are no terminal compile/run commands anywhere in the Java lessons: each lesson uses its own package (`lesson02`, `lesson06`, …) inside the Eclipse project `playground` — see [eclipse-basics.md](eclipse-basics.md).
 
 | # | Lesson | You make | Done |
 |---:|---|---|---|
@@ -97,7 +93,7 @@ Use them when the lesson exercise felt short, or when you want one more rep befo
 | # | Lesson | You make | Done |
 |---:|---|---|---|
 | 06 | [Interfaces, abstract classes, polymorphism](lessons/06-interfaces-abstract-polymorphism.md) | `Payable` interface + polymorphic total | [ ] |
-| 07 | [Packages, Eclipse, JARs, javadoc](lessons/07-packages-jars-javadoc.md) | A runnable JAR + your own javadoc HTML | [ ] |
+| 07 | [Packages, JARs & javadoc](lessons/07-packages-jars-javadoc.md) | A runnable JAR + your own javadoc HTML (Eclipse export dialogs) | [ ] |
 | 08 | [Collections and generics](lessons/08-collections-and-generics.md) | Sort, dedupe, look up, dispatch | [ ] |
 | 09 | [Swing basics](lessons/09-swing-basics.md) | A window with menu, text area, status bar | [ ] |
 | 10 | [Events, listeners and mouse](lessons/10-events-and-mouse.md) | Drag a rectangle on a canvas | [ ] |
@@ -161,8 +157,8 @@ git clone https://github.com/karlstad-business-school/ISGC08-examples.git
 ## Companion files
 
 - [`java-primer.md`](java-primer.md) — **"Java you need"**: the extra Java syntax the lessons use (arrays, `List`, lambdas, `record`, `switch`, reading a compiler error). Keep it open in a tab while doing lessons 02–10.
-- [`eclipse-basics.md`](eclipse-basics.md) — the 10 minutes of Eclipse you need: create project/package/class, run, add a JAR, debug.
-- [`troubleshooting.md`](troubleshooting.md) — "when it doesn't work": every common error message (javac, PlantUML, GitHub, Eclipse) and its fix.
+- [`eclipse-basics.md`](eclipse-basics.md) — the 10 minutes of Eclipse you need: create project/package/class, **run with Run As ▸ Java Application**, export JAR/javadoc, add a JAR, debug.
+- [`troubleshooting.md`](troubleshooting.md) — "when it doesn't work": every common error message (Eclipse, PlantUML, GitHub, terminal) and its fix.
 - [`quiz.html`](quiz.html) — **60-question self-test** (4 parts, instant score, weak-spot list, best score remembered). Open the file in your browser — works offline. Good after lesson 19, and again the week before the oral exam.
 - [`diagrams/`](diagrams) — every diagram shown in the lessons, pre-rendered to `.svg` (with its `.puml` source next to it) so the pictures show on GitHub. (This is *this* repo's pictures; your own work goes in your notes repo's `diagrams/` folder.)
 - [`exercises/README.md`](exercises/README.md) — the extra exercises (3 per lesson), with the "only lessons 00–NN" rule.

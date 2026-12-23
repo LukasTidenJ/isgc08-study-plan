@@ -8,11 +8,7 @@
 
 ---
 
-> **Start in 2 minutes:** In Terminal:
-> ```bash
-> cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
-> ```
-> Create `NotepadShape.java` with the empty skeleton `public class NotepadShape { public static void main(String[] args) { } }`. Step 1 turns it into a window — 8 lines away.
+> **Start in 2 minutes:** In Eclipse, right-click `src` in your `playground` project ▸ **New ▸ Package** ▸ `lesson09`. Right-click `lesson09` ▸ **New ▸ Class** ▸ `NotepadShape`. That's where the window code goes — Step 1 turns it into a window.
 
 ## The idea
 
@@ -53,12 +49,7 @@ save.addActionListener(e -> System.out.println("save clicked"));
 
 ## Type it — build it up
 
-Make `playground/NotepadShape.java`. In the playground folder, compile and run is always:
-
-```bash
-javac NotepadShape.java
-java NotepadShape
-```
+All the classes in this lesson go in package **`lesson09`** of your `playground` project. Create a class below the `package lesson09;` line Eclipse wrote, paste the code, save (⌘S) and run it: right-click in the editor ▸ **Run As ▸ Java Application**. (A window opens; the Console tab stays empty except for what you print.)
 
 **Step 1 — an empty window.**
 
@@ -123,7 +114,7 @@ and add the button to the top of the root panel:
             root.add(save, BorderLayout.NORTH);             // pinned to the top
 ```
 
-Run it and click **Spara** — the terminal prints `save clicked`. (A first event listener; lesson 10 makes it do real work.)
+Run it and click **Spara** — the Console prints `save clicked`. (A first event listener; lesson 10 makes it do real work.)
 
 **Step 4 — a menu bar.** Add this block just before `frame.setContentPane(root);`:
 
@@ -142,7 +133,7 @@ Run it and click **Spara** — the terminal prints `save clicked`. (A first even
 
 Run it: `Arkiv ▸ Nytt` clears the text area and changes the status — because `text` and `status` are variables the lambda can see.
 
-**Step 5 — your own painted panel.** Create a second file `playground/PaintPanel.java`:
+**Step 5 — your own painted panel.** Create a second class `PaintPanel` in the same package `lesson09` (right-click `lesson09` ▸ New ▸ Class ▸ `PaintPanel`):
 
 ```java
 import javax.swing.*;
@@ -167,7 +158,7 @@ public class PaintPanel extends JPanel {
 }
 ```
 
-Now in `NotepadShape.main`, change one thing: replace `new JScrollPane(text)` in the `CENTER` line with `new PaintPanel()`. Leave everything else as it is (`text` just isn't shown any more — harmless). Compile with `javac NotepadShape.java` — `javac` finds `PaintPanel.java` in the same folder by itself. Run it — you see the rectangle.
+Now in `NotepadShape.main`, change one thing: replace `new JScrollPane(text)` in the `CENTER` line with `new PaintPanel()`. Leave everything else as it is (`text` just isn't shown any more — harmless). Save and run `NotepadShape` again (right-click in `NotepadShape`'s editor ▸ Run As ▸ Java Application) — you see the rectangle.
 
 Now **resize**: the drawing stays (it comes from the fields, drawn fresh every time). Delete `super.paintComponent(g);` and resize to see the smearing bug — then put it back.
 
@@ -175,7 +166,7 @@ Now **resize**: the drawing stays (it comes from the fields, drawn fresh every t
 
 Build a **notepad-shaped window** — no file I/O yet.
 
-1. `playground/NotepadWindow.java`: `JFrame` titled `"Anteckningar"` with `EXIT_ON_CLOSE`.
+1. Create class `NotepadWindow` in package `lesson09`: a `JFrame` titled `"Anteckningar"` with `EXIT_ON_CLOSE`.
 2. A `JTextArea(10, 40)` inside a `JScrollPane` → `BorderLayout.CENTER`.
 3. A `JLabel` status in `BorderLayout.SOUTH` starting as `"status: ready"`.
 4. A **palette** in `BorderLayout.WEST`: a `JPanel` with `BoxLayout` stacked vertically holding 3 buttons: `Linje`, `Rektangel`, `Cirkel` — each sets the status label to its own name.

@@ -8,11 +8,7 @@
 
 ---
 
-> **Start in 2 minutes:** In Terminal:
-> ```bash
-> cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
-> ```
-> Create `Clicker.java` with the Step 1 program below and run it (`javac Clicker.java`, `java Clicker`). Click the button — you've handled your first event.
+> **Start in 2 minutes:** In Eclipse, right-click `src` in your `playground` project ▸ **New ▸ Package** ▸ `lesson10`. Right-click `lesson10` ▸ **New ▸ Class** ▸ `Clicker`, paste the Step 1 program below the `package lesson10;` line, and run it (right-click in the editor ▸ Run As ▸ Java Application). Click the button — you've handled your first event.
 
 ## The idea
 
@@ -65,9 +61,9 @@ canvas.addMouseMotionListener(mouse);
 
 ## Type it — build it up
 
-In the playground folder, compile and run is always `javac File.java` then `java File`. Four small files: `Clicker.java`, `ActionsDemo.java`, `RubberBand.java`, and edits to `RubberBand.java`.
+All four classes live in package **`lesson10`** of your `playground` project — create each with right-click `lesson10` ▸ **New ▸ Class**, paste the code below Eclipse's `package lesson10;` line, save (⌘S) and run it with right-click in the editor ▸ **Run As ▸ Java Application**. The classes are `Clicker`, `ActionsDemo`, `RubberBand` (edited twice), and you'll build `ClickSelect` in the exercise.
 
-**Step 1 — one button, one lambda.** Create `playground/Clicker.java`:
+**Step 1 — one button, one lambda.** Create class `Clicker` in package `lesson10`:
 
 ```java
 import javax.swing.*;
@@ -135,9 +131,9 @@ public class Clicker {
 }
 ```
 
-Run it, click a few times: 1, 2, 3 clicks. Try moving `int clicks = 0;` *inside* `build()` — `javac` says `local variables referenced from a lambda expression must be final or effectively final`. That error is why the counter lives in a field.
+Run it, click a few times: 1, 2, 3 clicks. Try moving `int clicks = 0;` *inside* `build()` — Eclipse underlines `clicks` in red: `Local variable clicks defined in an enclosing scope must be final or effectively final`. That error is why the counter lives in a field.
 
-**Step 3 — three buttons, one shared listener (a `Map` instead of `if`).** Create `playground/ActionsDemo.java`:
+**Step 3 — three buttons, one shared listener (a `Map` instead of `if`).** Create class `ActionsDemo` in package `lesson10`:
 
 ```java
 import javax.swing.*;
@@ -191,7 +187,7 @@ Run it and click the three buttons. Read the `shared` line in pieces:
 
 **Add a fourth button without touching the listener:** one more `actions.put("Skriv ut", () -> status.setText("skriver ut…"));` line — a new button appears automatically, because the loop builds a button for every entry in the map.
 
-**Step 4 — a mouse canvas that drags a rectangle.** Create `playground/RubberBand.java`:
+**Step 4 — a mouse canvas that drags a rectangle.** Create class `RubberBand` in package `lesson10`:
 
 ```java
 import javax.swing.*;
@@ -258,7 +254,7 @@ public class RubberBand extends JPanel {
 }
 ```
 
-Compile, run, **drag** a few rectangles. While you drag, a red outline follows the mouse; on release it becomes a filled blue rectangle and stays.
+Save and run `RubberBand`, then **drag** a few rectangles. While you drag, a red outline follows the mouse; on release it becomes a filled blue rectangle and stays.
 
 How it fits together, in one breath: `mousePressed` saves the start point → `mouseDragged` turns start + current point into `preview` and repaints → `mouseReleased` moves `preview` into `committed`. `paintComponent` only *draws the fields*.
 
@@ -318,7 +314,7 @@ Run it and press the red close button: a question appears. **No** keeps the wind
 
 ## Exercise — build it yourself
 
-Build `playground/ClickSelect.java` — click a rectangle to select it. Starter (fill in the TODOs):
+Create class `ClickSelect` in package `lesson10` — click a rectangle to select it. Starter (fill in the TODOs):
 
 ```java
 import javax.swing.*;

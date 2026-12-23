@@ -79,7 +79,7 @@ class Book
 
 ![Class diagram — Class diagrams: analysis vs design (1)](../diagrams/lesson-04-class-diagrams-analysis-vs-design-1.svg)
 
-Render: `java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/practice-class.puml"` → open the `.svg`. You see one box: `Book`.
+Render: open `practice-class.puml` in SproutStudio ▸ menu ▸ **Export ▸ SVG** → open the `.svg`. You see one box: `Book`.
 
 **Step 2 — add the data.** A box gets a curly-brace block. Inside it, one line per attribute. Start the attribute with `-` (private), then name, colon, type:
 

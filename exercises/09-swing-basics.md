@@ -4,12 +4,14 @@
 
 No events beyond "click runs code" (10): no mouse dragging, no key bindings, no file I/O.
 
+In Eclipse, put these classes in package `ex09` of your `playground` project (right-click `ex09` ▸ New ▸ Class; run with Run As ▸ Java Application).
+
 ## Exercise 1 — Keypad with GridLayout
 
 **Goal:** A 4×4 button grid that is correct at any window size.
 
 **Build:**
-1. `playground/Keypad.java`: `JFrame` 320×320 (client), `GridLayout(4, 4, 4, 4)`.
+1. Create class `Keypad` in package `ex09`: `JFrame` 320×320 (client), `GridLayout(4, 4, 4, 4)`.
 2. Buttons `7 8 9 /`, `4 5 6 *`, `1 2 3 -`, `0 . = +`, each prints its label.
 3. Set a larger font on the buttons; run, resize, confirm the grid stays square and fills the window.
 
@@ -20,7 +22,7 @@ No events beyond "click runs code" (10): no mouse dragging, no key bindings, no 
 **Goal:** A custom-painted panel that reads its data from fields and repaints on a button.
 
 **Build:**
-1. `playground/PaintPanelDemo.java`: a `JPanel` subclass with a `List<java.awt.Rectangle>` field and 3 rectangles added in the constructor.
+1. Create class `PaintPanelDemo` in package `ex09`: a `JPanel` subclass with a `List<java.awt.Rectangle>` field and 3 rectangles added in the constructor.
 2. Override `paintComponent(Graphics g)`: `super.paintComponent(g)`, then fill each rectangle with a colour, then draw a circle from a separate `Circle` field (use `java.awt.geom.Ellipse2D` or `drawOval`).
 3. Add a `Rita om` button that adds one random-position rectangle and calls `repaint()`.
 4. Run, resize, click `Rita om` several times.
@@ -33,7 +35,7 @@ No events beyond "click runs code" (10): no mouse dragging, no key bindings, no 
 **Goal:** A small form with labels above text fields and two buttons.
 
 **Build:**
-1. `playground/FormDemo.java`: a `JPanel` with `BoxLayout` vertical.
+1. Create class `FormDemo` in package `ex09`: a `JPanel` with `BoxLayout` vertical.
 2. `Namn` label + `JTextField(20)`; `E-post` label + `JTextField(20)`; a horizontal `JPanel` with `Spara` and `Avbryt` buttons.
 3. `Spara` copies the two fields into a `JLabel` `"Sparat: namn <namn>, e-post <epost>"`; `Avbryt` clears both fields.
 4. Add `setMaximumSize`/`setAlignmentX` if the fields stretch weirdly; run and resize.

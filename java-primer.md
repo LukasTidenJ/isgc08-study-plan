@@ -152,30 +152,27 @@ try {
 }
 ```
 
-## 11. Reading a compiler error
+## 11. Reading a compiler error (in Eclipse)
 
-`javac` prints lines like:
+Eclipse compiles on every save. When something is wrong:
 
-```
-ShapesDemo.java:12: error: ';' expected
-            sum += s.area()
-                             ^
-```
+1. A **red squiggle** appears under the offending word or line — hover it to read the message.
+2. The **Problems** tab at the bottom lists every message with its file and line; double-click a row to jump there.
+3. The **red X** on a file/project in Package Explorer means "this file won't compile" — start with the *first* error in Problems; later ones are often noise caused by it.
 
-Read the **file:line** first and look at that line in your editor. Top three beginner errors:
+Typical messages and fixes:
 
-| Message | Fix |
+| Message (hover text or Problems tab) | Fix |
 |---|---|
-| `';' expected` | a missing semicolon at the end of the line the error points at |
-| `cannot find symbol` — variable / method / class | a typo in a name, or you forgot an `import`, or the variable is spelled differently |
-| `class X is public, should be declared in a file named X.java` | the file name must match the public class name exactly (capitalisation counts) |
+| `Syntax error, insert ";" to complete Statement` | a missing semicolon at the end of the line |
+| `… cannot be resolved to a type` (class) | a typo in the class name, or a missing `import` — hover it and use the quick fix *Import '…'* |
+| `… cannot be resolved to a variable` / `The method … is undefined` | a typo in a name, or the variable/method is in another class/package |
+| `The declared package "lesson06" does not match the expected package "…"` | the `package` line and the folder disagree — create classes with right-click ▸ New ▸ Class so Eclipse keeps them in sync |
+| `The public type Foo must be defined in its own file` | rename the file to exactly the public class name (capitalisation counts) — or rename the class |
+| `Cannot instantiate the type Employee` | `Employee` is `abstract` — create a concrete subclass instead |
+| `Editor does not contain a main type` (when you press Run) | you ran a class with no `main` — right-click the class that *has* `main` ▸ Run As ▸ Java Application |
 
-And when compiling from the terminal, remember the two-step:
-
-```bash
-javac -d out playground/ShapesDemo.java     # compile → writes out/ShapesDemo.class
-java -cp out ShapesDemo                     # run (just the class name, no .class, no folder!)
-```
+A useful habit: fix the **first** red error, press ⌘S, look again — half the rest usually disappear.
 
 ---
 
@@ -199,6 +196,6 @@ System.out.println(new Tag("sale", 2));      // sale:2
 
 Without `toString()` you'd see `Tag@1a2b3c` (the class name and a hash) — that's `Object`'s default, and the reason you write your own.
 
-`@Override` is a note to the compiler: "this replaces an inherited method". If you typo the name or the parameters, `javac` says so instead of silently creating a new unrelated method. It's optional to type, but always write it.
+`@Override` is a note to the compiler: "this replaces an inherited method". If you typo the name or the parameters, the compiler tells you (`@Override` is underlined red) instead of silently creating a new unrelated method. It's optional to type, but always write it.
 
 `equals` and `hashCode` are taught in lesson 08 (they must be overridden together).

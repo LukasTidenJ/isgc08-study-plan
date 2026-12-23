@@ -36,7 +36,7 @@ If a solution needs something from a later lesson, the exercise is wrong. Simpli
 | 04 | [Class diagrams: analysis vs design](04-class-diagrams-analysis-vs-design.md) |
 | 05 | [Sequence diagrams](05-sequence-diagrams.md) |
 | 06 | [Interfaces, abstract classes, polymorphism](06-interfaces-abstract-polymorphism.md) |
-| 07 | [Packages, Eclipse, JARs, javadoc](07-packages-jars-javadoc.md) |
+| 07 | [Packages, JARs, javadoc](07-packages-jars-javadoc.md) |
 | 08 | [Collections and generics](08-collections-and-generics.md) |
 | 09 | [Swing basics](09-swing-basics.md) |
 | 10 | [Events, listeners and mouse](10-events-and-mouse.md) |

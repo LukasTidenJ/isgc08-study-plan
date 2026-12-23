@@ -68,13 +68,7 @@ Handler --> Handler : successor >
 
 ## Type it — build it up
 
-`playground/ExpenseChain.java`. In the playground folder, compile and run is always:
-
-```bash
-cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
-javac ExpenseChain.java
-java ExpenseChain
-```
+Everything in this lesson goes in package **`lesson19`** of your `playground` project. Create class `ExpenseChain` with right-click `lesson19` ▸ **New ▸ Class**, paste the code below Eclipse's `package lesson19;` line, save (⌘S), and run with right-click in the editor ▸ **Run As ▸ Java Application** — after every step.
 
 **Step 1 — the Handler base class with the successor.**
 
@@ -139,7 +133,7 @@ Add the fallback and run again: now 500 000 prints the rejection. That's one dec
 
 **Step 5 — order matters.** Swap `manager` and `lead` in the chain (manager first) and send 500. Now **Manager** approves it (10 000 ≥ 500) and `TeamLead` is never asked. That's not a bug in the code — it's the semantics of "first handler that *can* handles". Rule for approval chains: put the **least authority first**; for clicking elements: **topmost first**.
 
-**Step 6 — the other variant: everyone gets a chance.** New file `playground/ValidatorChain.java`: three validators over a `String` — `NotEmpty`, `MaxLength(20)`, `NoDigits` — all run, and each adds its complaint to a `List<String> problems`:
+**Step 6 — the other variant: everyone gets a chance.** Create a second class `ValidatorChain` in package `lesson19`: three validators over a `String` — `NotEmpty`, `MaxLength(20)`, `NoDigits` — all run, and each adds its complaint to a `List<String> problems`:
 
 Chain them in a loop (not a successor pointer) — here is the whole file, with one small class per rule:
 
@@ -195,7 +189,7 @@ public class ValidatorChain {
 
 A **support ticket chain**, then the VG questions on paper.
 
-1. `playground/TicketChain.java`: `class Ticket { String category; int priority; String text; }` (with a constructor and getters).
+1. Create class `TicketChain` in package `lesson19`: `class Ticket { String category; int priority; String text; }` (with a constructor and getters).
 2. `abstract class Handler { Handler successor; void setSuccessor(Handler h); abstract String handle(Ticket t); }` — `handle` returns a **non-null String** when handled, **`null`** when forwarded.
 3. Three handlers: `BillingHandler` (category `"billing"`), `TechnicalHandler` (category `"tech"`), `FallbackHandler` (everything else). Wire billing → tech → fallback. Test a ticket of each category.
 4. **Make it fail on purpose:** remove `FallbackHandler` and send a `"billing"` ticket with priority 9 but *link* the chain wrong (e.g. send the ticket to `TechnicalHandler` instead of billing) — observe `null` come back. Decide what `null` means and write the rule down.

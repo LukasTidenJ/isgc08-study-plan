@@ -8,7 +8,7 @@
 
 ---
 
-> **Start in 2 minutes:** Make the folder for the three toy files: `mkdir -p "$D/playground/mvc"`. Three small files (model, view, controller) go in there.
+> **Start in 2 minutes:** In Eclipse, right-click `src` in your `playground` project ▸ **New ▸ Package** ▸ `lesson11`. That package will hold the counter's model, view and controller classes.
 
 ## The idea
 
@@ -41,15 +41,7 @@ Three payoffs you will see in the labs:
 
 ## Type it — build it up
 
-Five tiny files in `playground/mvc/`, one layer at a time. In the mvc folder, compile and run is always:
-
-```bash
-cd "$HOME/Documents/Skola/ISGC08 java och UML/playground/mvc"
-javac *.java        # the * means "all .java files here"
-java Main
-```
-
-`javac *.java` compiles every file in the folder together (they're all in the same package-less folder, so no `-d out` needed).
+Six tiny classes in package **`lesson11`** of your `playground` project, one layer at a time: `Counter`, `CounterModel`, `CounterView`, `CounterController`, `SwingCounterView`, `Main`. Create each with right-click `lesson11` ▸ **New ▸ Class**, paste the code below Eclipse's `package lesson11;` line, save (⌘S). Because they're in the same package they see each other without imports. Run `Main`: right-click inside its editor ▸ **Run As ▸ Java Application**.
 
 **Step 1 — the Model: state + rules, no Swing.** `Counter.java` (interface) and `CounterModel.java`:
 
@@ -147,9 +139,9 @@ public class Main {
 }
 ```
 
-Compile all five files with `javac *.java` (still in `playground/mvc`) and run `java Main`.
+Create class `Main` in package `lesson11` and run it (right-click inside its editor ▸ Run As ▸ Java Application).
 
-Compile, run, click **+** — the label counts up. The click goes: `+` button → lambda → `controller.onIncrementClicked()` → `model.increment()` → `view.show(value)` → label.
+Click **+** — the label counts up. The click goes: `+` button → lambda → `controller.onIncrementClicked()` → `model.increment()` → `view.show(value)` → label.
 
 **Step 6 — feel what the rule protects.** Delete the controller from the picture for a second: let the Swing view hold `CounterModel` and call `model.increment()` + `label.setText(...)` itself. It still works. So why was the first version better? Because now the *view* knows business logic, and the View→Model boundary has two classes crossing it. When Labb 3 asks for a console view, the wrong version has to be rewritten in two places; the right version just adds a new class.
 
@@ -157,24 +149,23 @@ Compile, run, click **+** — the label counts up. The click goes: `+` button �
 
 Turn the counter into a **temperature converter** with the same three boundaries.
 
-**Fastest way to start:** copy the counter files and rename them, then edit — don't start from a blank page.
+**Fastest way to start:** don't write from a blank page — copy the counter code. For each new class, right-click package `lesson11` ▸ **New ▸ Class** with the name below, then paste the matching counter class's code into it and edit:
 
-```bash
-cd "$HOME/Documents/Skola/ISGC08 java och UML/playground/mvc"
-cp Counter.java ConverterModel.java
-cp CounterModel.java CelsiusModel.java
-cp CounterView.java ConverterView.java
-cp CounterController.java ConverterController.java
-cp SwingCounterView.java SwingConverterView.java
-```
+| New class | start from |
+|---|---|
+| `ConverterModel` (interface) | `Counter` |
+| `CelsiusModel` | `CounterModel` |
+| `ConverterView` (interface) | `CounterView` |
+| `ConverterController` | `CounterController` |
+| `SwingConverterView` | `SwingCounterView` |
 
-Then edit one file at a time (keep `Main.java` as it is until step 4):
+Then edit one class at a time (keep `Main` as it is until step 4):
 
 1. `ConverterModel` interface: `setFahrenheit(double f)`, `celsius()`, `fahrenheit()`. Implementation `CelsiusModel` (field `celsius`; `setFahrenheit(f)` stores `(f - 32) * 5 / 9`; `fahrenheit()` returns `celsius * 9 / 5 + 32`).
 2. `ConverterView` interface: `show(double celsius, double fahrenheit)`, `clear()`. A Swing view implements it: a `JTextField` (type Fahrenheit in), a `Konvertera` button, two `JLabel`s.
 3. `ConverterController` — fields `ConverterModel model`, `ConverterView view`, method `convert(double fahrenheit)`. The View's button calls `controller.convert(Double.parseDouble(field.getText()))`; the controller calls the model, then `view.show(model.celsius(), model.fahrenheit())`.
    (`Double.parseDouble("212")` turns the text in the field into the number `212.0`.)
-4. `Main`: build model, controller, view; `controller.setView(view)`; run it (`javac *.java`, `java Main`). Type `212` → see `100.0 °C` and `212.0 °F`.
+4. `Main`: build model, controller, view; `controller.setView(view)`; run `Main` (right-click inside it ▸ Run As ▸ Java Application). Type `212` → see `100.0 °C` and `212.0 °F`.
 5. Draw the **design class diagram** in `diagrams/converter-class.puml` (skeleton):
 
 ![Class diagram — MVC and layered architecture (1)](../diagrams/lesson-11-mvc-and-layers-1.svg)
@@ -235,7 +226,7 @@ deactivate C
 
 </details>
 
-7. Render both (`java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/converter-class.puml" "$D/diagrams/converter-sequence.puml"`) and embed them with captions.
+7. Render both: open each `.puml` in SproutStudio ▸ menu ▸ **Export ▸ SVG** (writes `converter-class.svg` and `converter-sequence.svg` next to them) and embed them with captions.
 
 **Rules:** Swing imports only in the view class and `Main`. Controller has no `JLabel`/`JTextField` fields. Model has no Swing imports. Exactly **one** class per layer crosses a boundary.
 

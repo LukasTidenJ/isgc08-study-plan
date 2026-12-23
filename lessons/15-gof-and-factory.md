@@ -38,15 +38,9 @@ From lesson 13–14: Factory = **Creator + Protected Variations** ("shield which
 
 ## Type it — build it up
 
-A **card payment** toy. Five small steps — the first three edit `playground/PaymentDemo.java`, step 4 adds `PaymentCreatorDemo.java`, step 5 adds `AbstractFactoryDemo.java`. In the playground folder, compile and run is always:
+A **card payment** toy in package **`lesson15`** of your `playground` project. Five small steps — the first three edit class `PaymentDemo`, step 4 adds class `PaymentCreatorDemo`, step 5 adds `AbstractFactoryDemo`. Create a class with right-click `lesson15` ▸ **New ▸ Class**, paste the code below Eclipse's `package lesson15;` line, save (⌘S) and run with right-click in the editor ▸ **Run As ▸ Java Application**.
 
-```bash
-cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
-javac PaymentDemo.java
-java PaymentDemo
-```
-
-**Step 1 — the naive version.** Payment types and a checkout full of `if`:
+**Step 1 — the naive version.** Create class `PaymentDemo` in package `lesson15` — payment types and a checkout full of `if`:
 
 ```java
 interface Payment { String pay(long cents); }
@@ -127,7 +121,7 @@ Three things to know here:
 
 Now adding `klarna` is one `register(...)` line. Run it: same output as before.
 
-**Step 4 — Factory Method: let a subclass decide.** New file `playground/PaymentCreatorDemo.java`. It reuses `Payment`, `CardPayment` and `InvoicePayment` from `PaymentDemo.java`, so compile both files together:
+**Step 4 — Factory Method: let a subclass decide.** Create class `PaymentCreatorDemo` in the same package `lesson15`. It reuses `Payment`, `CardPayment` and `InvoicePayment` from `PaymentDemo` — same package, so no import is needed:
 
 ```java
 abstract class PaymentCreator {
@@ -152,14 +146,11 @@ public class PaymentCreatorDemo {
 }
 ```
 
-```bash
-javac PaymentDemo.java PaymentCreatorDemo.java
-java PaymentCreatorDemo
-```
+Run `PaymentCreatorDemo` (right-click inside its editor ▸ Run As ▸ Java Application).
 
 Notice `charge()` never mentions `CardPayment`. But *somebody* had to do `new CardCreator()` — say that sentence out loud: **the chooser always exists; the pattern only moves it.**
 
-**Step 5 — Abstract Factory: families that must match.** Create `playground/AbstractFactoryDemo.java` — a toy UI kit with two related products and two platforms:
+**Step 5 — Abstract Factory: families that must match.** Create class `AbstractFactoryDemo` in package `lesson15` — a toy UI kit with two related products and two platforms:
 
 ```java
 interface Button { String render(); }
@@ -218,7 +209,7 @@ Run it. **Notice:** `Dialog` can never mix a Win button with a Mac checkbox — 
 
 ## Exercise — build it yourself
 
-1. **Notification toy** `playground/NotificationDemo.java`: `Notifier { String send(String msg); }` with `EmailNotifier` and `SmsNotifier`; a **Simple Factory** keyed by `"email"`/`"sms"`; a `Sender`/client with zero `new EmailNotifier()` or `new SmsNotifier()` lines.
+1. **Notification toy** — class `NotificationDemo` in package `lesson15`: `Notifier { String send(String msg); }` with `EmailNotifier` and `SmsNotifier`; a **Simple Factory** keyed by `"email"`/`"sms"`; a `Sender`/client with zero `new EmailNotifier()` or `new SmsNotifier()` lines.
 2. Refactor that toy to **Factory Method** (`NotifierCreator` abstract with `factoryMethod()` + `send(String)`; `EmailCreator`, `SmsCreator`). Write one line: who chooses the creator?
 3. From memory, write the **Intent** of Factory Method and Abstract Factory, and the participants of each (role → responsibility), in `notes/factory-notes.md`.
 4. Read the course's `example_factory` folder in `ISGC08-examples`: write `notes/ch15-example.md` — product abstraction, which factory flavour, the client, and what a 3rd variant would touch.

@@ -2,12 +2,14 @@
 
 **Allowed concepts:** lessons 00–15 — GoF catalogue/families, Factory Method, Abstract Factory, Simple Factory, consequences, `example_factory`.
 
+In Eclipse, put these classes in package `ex15` of your `playground` project (right-click `ex15` ▸ New ▸ Class; run with Run As ▸ Java Application).
+
 ## Exercise 1 — Simple Factory, built on a map
 
 **Goal:** Replace a `switch` factory with a table-driven one.
 
 **Build:**
-1. `playground/ShapeFactoryDemo.java`: `interface Shape { double area(); }` with `Circle`, `Rect`.
+1. Create class `ShapeFactoryDemo` in package `ex15`: `interface Shape { double area(); }` with `Circle`, `Rect`.
 2. First a `switch`-based `ShapeFactory.create(String)`.
 3. Rewrite as `Map<String, Supplier<Shape>>` with `create` looking up and throwing for unknown keys.
 4. Add a triangle **without editing `create`** — only the registration.
@@ -20,7 +22,7 @@
 **Goal:** One family of related UI products with two platforms; measure the extension cost.
 
 **Build:**
-1. `playground/WidgetFactoryDemo.java`: `Button` (`render()`), `Checkbox` (`render()`); `WinButton`, `WinCheckbox`, `MacButton`, `MacCheckbox`.
+1. Create class `WidgetFactoryDemo` in package `ex15`: `Button` (`render()`), `Checkbox` (`render()`); `WinButton`, `WinCheckbox`, `MacButton`, `MacCheckbox`.
 2. `interface GuiFactory { Button button(); Checkbox checkbox(); }`; `WinFactory`, `MacFactory`.
 3. A `Dialog` class with a constructor taking a `GuiFactory`, building and rendering its button and checkbox.
 4. In `main`, build one dialog per factory.

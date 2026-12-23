@@ -2,12 +2,14 @@
 
 **Allowed concepts:** lessons 00–19 — Chain of Responsibility (Handler/ConcreteHandler/Client, successor, stop-at-first vs all-chance, unhandled semantics, ordering), Composite + CoR, sequence diagrams, `example_chain_of_responsibility` step-debug.
 
+In Eclipse, put these classes in package `ex19` of your `playground` project (right-click `ex19` ▸ New ▸ Class; run with Run As ▸ Java Application).
+
 ## Exercise 1 — Logger levels chain
 
 **Goal:** A log line routes to exactly one logger by severity.
 
 **Build:**
-1. `playground/LoggerChain.java`: `class Log` with `level` and `text` (constructor + getters); levels `DEBUG < INFO < WARN < ERROR`.
+1. Create class `LoggerChain` in package `ex19`: `class Log` with `level` and `text` (constructor + getters); levels `DEBUG < INFO < WARN < ERROR`.
 2. `abstract Logger { next; abstract void write(Log log); }` with concrete `ConsoleLogger` (handles DEBUG), `FileLogger` (handles INFO and WARN), `EmailLogger` (handles ERROR) — use a small `rank(level)` helper that maps each level name to a number.
 3. Each handler: if its threshold covers the level, write and *stop*; else forward.
 4. Wire in the order console → file → email; send one log of each level; print who handled what.
@@ -20,7 +22,7 @@
 **Goal:** A pipeline where every handler can modify the request and pass it on.
 
 **Build:**
-1. `playground/RequestPipeline.java`: `class Request` with `user`, `path` and a `List<String> notes` field (an `ArrayList` you can add to).
+1. Create class `RequestPipeline` in package `ex19`: `class Request` with `user`, `path` and a `List<String> notes` field (an `ArrayList` you can add to).
 2. Three handlers: `AuthHandler` (rejects an empty user; otherwise adds "auth ok"), `RateLimitHandler` (adds "rate ok" if the path doesn't contain "admin"), `LoggingHandler` (always adds "logged").
 3. Chain all three; a request that passes gets all three notes; one that fails at Auth stops and returns the failure.
 4. Print results for a normal path and an `admin` path.

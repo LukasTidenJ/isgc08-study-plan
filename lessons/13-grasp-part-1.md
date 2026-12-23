@@ -100,7 +100,7 @@ Level "1" o-- "0..*" Spot : has >
 
 ![Class diagram — GRASP part 1 (1)](../diagrams/lesson-13-grasp-part-1-1.svg)
 
-Render it (`java -jar ~/tools/plantuml.jar -tsvg "$D/diagrams/garage-model.puml"`) and look at the `.svg`.
+Render it (open `garage-model.puml` in SproutStudio ▸ menu ▸ **Export ▸ SVG**) and look at the `.svg`.
 
 ## Exercise — build it yourself
 

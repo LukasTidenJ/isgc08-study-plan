@@ -2,7 +2,7 @@
 
 **Allowed concepts:** lessons 00–02 — classes, objects, encapsulation, inheritance, composition, polymorphism, class-diagram notation.
 
-No interfaces (06), no collections (08) — use arrays. Code goes in `playground/`.
+No interfaces (06), no collections (08) — use arrays. In Eclipse, put these classes in package `ex02` of your `playground` project (right-click `ex02` ▸ New ▸ Class; run with Run As ▸ Java Application).
 
 ## Exercise 1 — A shape hierarchy
 

@@ -7,7 +7,9 @@
 **Goal:** Arithmetic expressions as a Composite: numbers are leaves, operations are composites.
 
 **Build:**
-1. `playground/ExpressionTree.java`: `interface Expr { long eval(); String print(); }`.
+In Eclipse, put these classes in package `ex17` of your `playground` project (right-click `ex17` ▸ New ▸ Class; run with Run As ▸ Java Application).
+
+1. Create class `ExpressionTree` in package `ex17`: `interface Expr { long eval(); String print(); }`.
 2. Leaves `Num(long v)`; composites `Add(Expr l, Expr r)` and `Mul(Expr l, Expr r)`.
 3. Build `(2 + 3) * (4 + 1)` as a tree; print and evaluate → 25.
 4. Add a `Neg(Expr e)` wrapper — check: is that Composite or Decorator? Both have one child; say which role it plays here and why.
@@ -20,7 +22,7 @@
 **Goal:** Make a directory tree refuse self-containment and expose read-only children.
 
 **Build:**
-1. `playground/DirTree.java`: `Dir` with `add(Node)`, `children()`.
+1. Create class `DirTree` in package `ex17`: `Dir` with `add(Node)`, `children()`.
 2. Reject `null`, reject `this`, and reject adding an ancestor (walk *up* — so add a `parent` field on `Dir`, careful to keep it consistent; or reject repeated adding of the same node object).
 3. `children()` returns an unmodifiable copy; show the exception from `dir.children().add(...)`.
 4. Add a `find(String name)` that walks recursively and returns the first match; test a nested tree of depth 3.

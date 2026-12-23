@@ -76,13 +76,7 @@ Pick one and say why: building the tree in one place (loader/facade/controller) 
 
 ## Type it — build it up
 
-`playground/CompositeMenu.java`. In the playground folder, compile and run is always:
-
-```bash
-cd "$HOME/Documents/Skola/ISGC08 java och UML/playground"
-javac CompositeMenu.java
-java CompositeMenu
-```
+Everything here lives in package **`lesson17`** of your `playground` project. Create class `CompositeMenu` with right-click `lesson17` ▸ **New ▸ Class**, paste the code below Eclipse's `package lesson17;` line, save (⌘S), and run it with right-click in the editor ▸ **Run As ▸ Java Application** — after every step.
 
 **Step 1 — Component + Leaf.**
 
@@ -148,7 +142,7 @@ Run it → the nested menu prints with indentation. **Notice:** the loop in `Men
 
 ## Exercise — build it yourself
 
-Build a **file system** composite (`playground/FileTree.java`) and try to break it.
+Build a **file system** composite — class `FileTree` in package `lesson17` — and try to break it.
 
 1. `abstract class Node` with `abstract long size()` and `abstract void print(String indent)`.
 2. `FileNode extends Node`: fields `name`, `bytes`; `size()` returns `bytes`; `print` prints one line.
